@@ -2,6 +2,10 @@ import type { PagesData, QuranData, SegmentsData, SurahMeta, TafsirData } from '
 
 const cache = new Map<string, Promise<unknown>>()
 
+/** مسار الجذر — '/' في التطوير و'/quran-app/' على GitHub Pages */
+const BASE = import.meta.env.BASE_URL
+const dataUrl = (path: string) => `${BASE}data/${path}`
+
 function load<T>(url: string): Promise<T> {
   let p = cache.get(url) as Promise<T> | undefined
   if (!p) {
@@ -14,13 +18,13 @@ function load<T>(url: string): Promise<T> {
   return p
 }
 
-export const loadQuran = () => load<QuranData>('/data/quran.json')
-export const loadSurahs = () => load<SurahMeta[]>('/data/surahs.json')
-export const loadTafsir = (slug: string) => load<TafsirData>(`/data/tafsir-${slug}.json`)
-export const loadPages = () => load<PagesData>('/data/pages.json')
+export const loadQuran = () => load<QuranData>(dataUrl('quran.json'))
+export const loadSurahs = () => load<SurahMeta[]>(dataUrl('surahs.json'))
+export const loadTafsir = (slug: string) => load<TafsirData>(dataUrl(`tafsir-${slug}.json`))
+export const loadPages = () => load<PagesData>(dataUrl('pages.json'))
 /** توقيتات كلمات التلاوة لسورة (لتمييز الكلمات أثناء التشغيل) */
 export const loadSegments = (slug: string, surah: number) =>
-  load<SegmentsData>(`/data/seg/${slug}/${surah}.json`)
+  load<SegmentsData>(dataUrl(`seg/${slug}/${surah}.json`))
 
 /** الترقيم العالمي (1..6236) → [سورة، آية] */
 export function fromGlobal(g: number, all: SurahMeta[]): { s: number; a: number } | null {

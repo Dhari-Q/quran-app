@@ -15,6 +15,16 @@ This app is built **for the sake of Allah** to serve His Book. It is **fully ope
 monetization — feel free to use, fork, and extend it. Every contribution is an ongoing charity
 (*sadaqa jariya*) for its author, by Allah's permission.
 
+![CI](https://github.com/dhariq/quran-app/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/license-MIT-gold)
+![PWA](https://img.shields.io/badge/PWA-offline%20ready-2f8f76)
+
+## 🌐 جرّب الآن / Try it now
+
+**https://dhariq.github.io/quran-app/** — يعمل مباشرة من المتصفح على الجوال والحاسوب، ويُثبَّت كتطبيق (PWA).
+
+**Live demo** — runs straight in the browser on phone & desktop; installable as an app.
+
 ---
 
 <div dir="rtl">
