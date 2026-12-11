@@ -145,6 +145,40 @@ export default function Home() {
           <SurahCard key={s.number} s={s} />
         ))}
       </div>
+
+      <section className="dev-invite">
+        <div className="dev-invite-frame">
+          <Corner className="corner tl" />
+          <Corner className="corner tr" />
+          <Corner className="corner bl" />
+          <Corner className="corner br" />
+          <div className="dev-invite-ayah">
+            «مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»
+          </div>
+          <h2>مفتوح للمطوّرين المسلمين</h2>
+          <p>
+            صُنع هذا التطبيق <b>لوجه الله</b> كصدقة جارية — مفتوح المصدر بالكامل، ونرحّب بمساهمتك في تطويره
+            وإثرائه لخدمة كتاب الله.
+          </p>
+          <p className="en">
+            Built <b>for the sake of Allah</b> as ongoing charity — fully open source. Muslim developers are
+            warmly invited to contribute, improve and extend it.
+          </p>
+          <div className="dev-invite-actions">
+            <a className="btn gold" href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
+              شارك في التطوير ←
+            </a>
+            <a
+              className="btn"
+              href="https://github.com/dhariq/quran-app/issues"
+              target="_blank"
+              rel="noreferrer"
+            >
+              اقترح ميزة 🌟
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

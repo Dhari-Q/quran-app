@@ -61,7 +61,12 @@ function Footer() {
       النص القرآني برواية حفص عن عاصم · التفاسير:{' '}
       {TAFSIRS.map((t) => t.full).join('، ')}
       <br />
-      صُنع بِـ<span className="heart"> ♥ </span>لخدمة كتاب الله — البيانات من alquran.cloud
+      صُنع <span className="heart"> ♥ </span> <b>لوجه الله</b> — صدقة جارية · Made for the sake of Allah
+      <br />
+      مفتوح المصدر ومرحّب بمطوّري المسلمين للمساهمة فيه ·{' '}
+      <a href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
+        github.com/dhariq/quran-app
+      </a>
     </footer>
   )
 }

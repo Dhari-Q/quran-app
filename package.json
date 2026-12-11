@@ -2,7 +2,16 @@
   "name": "quran-app",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhariq/quran-app.git"
+  },
+  "homepage": "https://github.com/dhariq/quran-app#readme",
+  "bugs": {
+    "url": "https://github.com/dhariq/quran-app/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

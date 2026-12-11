@@ -1,0 +1,163 @@
+<div dir="rtl">
+
+# 📖 المصحف الشريف — Quran App
+
+### لوجه الله · صدقة جارية
+
+صُنع هذا التطبيق **لوجه الله** خدمةً لكتابه تعالى، وهو **مفتوح المصدر بالكامل** بلا أي حقوق مادية —
+يُشارَك فيه ويُنسخ ويُطوَّر بحرية، وكل مساهمة فيه صدقة جارية لصاحبها بإذن الله.
+
+</div>
+
+### For the sake of Allah · Sadaqa Jariya
+
+This app is built **for the sake of Allah** to serve His Book. It is **fully open source** with no
+monetization — feel free to use, fork, and extend it. Every contribution is an ongoing charity
+(*sadaqa jariya*) for its author, by Allah's permission.
+
+---
+
+<div dir="rtl">
+
+## ✨ المزايا
+
+- **قراءة كاملة** برواية حفص عن عاصم — ١١٤ سورة و٦٢٣٦ آية، بخط عربي فاخر
+- **مصحف صفحة بصفحة** كما في المطبوعات القياسية (٦٠٤ صفحات) مع وضع الآيات
+- **ستة تفاسير من أهل السنة والجماعة**: ابن كثير · السعدي · الميسر · الجلالين · البغوي · الوسيط
+  (بدون أي كلام للأشاعرة أو الصوفية أو الرافضة)
+- **تلاوة بصوت أشهر القراء** مع **تمييز الكلمة أثناء التلاوة** (كاريوكي) وانتقال تلقائي بين الآيات
+  — العفاسي · عبد الباسط · الحصري · المنشاوي · السديس · الشاطري
+- **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية
+- **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة
+- **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
+- وضع ليلي فاخر مستوحى من المصحف المطبوع (كحلي/زمردي + ذهبي)
+
+</div>
+
+## ✨ Features
+
+- **Complete Quran** (Hafs 'an Asim) — 114 surahs, 6,236 ayahs with elegant Arabic typography
+- **Page-by-page mushaf** like printed mushafs (604 pages) with ayah-level selection
+- **Six Sunni tafsirs** (Ibn Kathir, Sa'di, Muyassar, Jalalayn, Baghawi, Waseet) — Ahl al-Sunnah wal-Jama'ah only
+- **Recitation by renowned reciters** with **live word-by-word highlighting** and automatic ayah progression
+- **Full-text search** across the Quran + copy & share ayahs
+- **PWA** — installable and fully offline after the first visit
+- **Reading progress & bookmarks** saved locally
+- Luxury night UI inspired by printed mushafs
+
+---
+
+<div dir="rtl">
+
+## 🚀 التشغيل
+
+```bash
+git clone https://github.com/dhariq/quran-app.git
+cd quran-app
+npm install
+npm run dev      # التطوير على http://localhost:5173
+npm run build    # بناء الإنتاج في dist/
+```
+
+</div>
+
+## 🚀 Getting started
+
+```bash
+git clone https://github.com/dhariq/quran-app.git
+cd quran-app
+npm install
+npm run dev      # dev server on http://localhost:5173
+npm run build    # production build in dist/
+```
+
+**التقنيات / Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) — بلا أي خادم خلفي (static, backend-free).
+
+---
+
+<div dir="rtl">
+
+## 🤝 المساهمة — دعوة خاصة للمطوّرين المسلمين
+
+**﴿ مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ ﴾** — هذا المشروع صدقة جارية، ومساهمتك فيه عبادة وخدمة لكتاب الله.
+
+**كيف تشارك (لقطة سريعة):**
+
+1. اِفرَع المستودع (Fork) وأنشئ فرعاً باسم وضوح لغزك: `git checkout -b feature/اسم-الميزة`
+2. عدِّل وأضِف، ثم تأكد أن `npm run build` ينجح
+3. افتح طلب دمج (Pull Request) واشرح ما فعلته — أو افتح Issue لاقتراح فكرة
+
+**أفكار مرحّب بها (خارطة طريق مفتوحة):**
+
+| المجال | أفكار |
+|---|---|
+| 🌍 الترجمة (i18n) | واجهة إنجليزية كاملة، ثم إندونيسية/أوردو/تركية |
+| 🔊 التلاوة | روايات أخرى (ورش، قالون، الدوري)، تحميل السور للاستماع دون اتصال، وضع الترتيل |
+| 🕌 عبادات أخرى | أذكار الصباح والمساء، أوقات الصلاة، اتجاه القبلة، تقويم هجري |
+| 🎨 التصميم وتجربة المستخدم | تحسين وضع القراءة، مقارنة التفاسير، دعم الشاشات الصغيرة |
+| 📚 المحتوى | مصادر تفسير إضافية **من أهل السنة والجماعة فقط**، مقالات، تفسير موضوعي |
+| ⚡ الأداء والجودة | اختبارات آلية، تحسين حجم الحزم، إصلاح الأخطاء، دعم قارئات الشاشة |
+
+</div>
+
+## 🤝 Contributing — a special invitation to Muslim developers
+
+**"Whoever guides to good will have a reward like that of the one who does it"** — this project is an
+ongoing charity; contributing to it is an act of worship and service to the Book of Allah.
+
+**Quick start:** Fork → `git checkout -b feature/your-feature` → make sure `npm run build` passes →
+open a Pull Request (or an Issue to propose an idea first).
+
+**Open ideas (roadmap):** full English UI (i18n) · additional qira'at (Warsh, Qalun, Durri) · offline
+audio · adhan times & qibla · more **Sunni-only** tafsir sources · automated tests · a11y & small-screen
+polish.
+
+---
+
+<div dir="rtl">
+
+## 🗂 بنية المشروع
+
+```
+quran-app/
+├── public/
+│   ├── data/            # نص القرآن، التفاسير، صفحات المصحف (٦٠٤)، توقيتات كلمات التلاوة
+│   ├── fonts/           # خطوط عربية محلية (تعمل دون اتصال)
+│   └── sw.js            # Service Worker للعمل دون اتصال
+├── src/
+│   ├── pages/           # الواجهة، القراءة، المصحف صفحة بصفحة، البحث
+│   ├── components/      # المشغل الصوتي، لوحة التفسير، الزخارف
+│   ├── lib/             # البيانات، البحث، التمييز (karaoke)، التنسيق
+│   └── styles.css       # الهوية البصرية (ليل فاخر + ذهبي)
+└── scripts/             # سكربتات جلب البيانات والتحقق
+```
+
+## 🗂 Project structure
+
+```
+quran-app/
+├── public/data/     # Quran text, 6 tafsirs, 604-page mushaf, word-by-word timing files
+├── public/fonts/    # Local Arabic fonts (offline-ready)
+├── src/pages/       # Home, Reader, page-by-page Mushaf, Search
+├── src/components/  # Audio player, tafsir panel, ornaments
+├── src/lib/         # Data loading, search, karaoke highlighting, formatting
+└── scripts/         # Data fetch & validation scripts
+```
+
+## 📚 مصادر البيانات / Data sources
+
+- نص القرآن والتفاسير: [alquran.cloud](https://alquran.cloud) ومشاريع موثوقة مفتوحة المصدر
+- الصوت: [quranicaudio.com](https://quranicaudio.com) — ملفات السور الكاملة لكل قارئ
+- توقيتات الكلمات أثناء التلاوة: منصة [quran.com](https://quran.com) (QDC) — تُخزَّن محلياً للعمل دون اتصال
+
+## 📜 الرخصة / License
+
+[MIT](LICENSE) — رُخصّت **لوجه الله** لتعمل فيها الخير بلا استثناء · Licensed **for the sake of Allah** (MIT).
+
+---
+
+<div dir="rtl">
+
+> **﴿ وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ﴾** — إن كان هذا المشروع نفعك، فادعُ لمن كتبه.
+
+</div>

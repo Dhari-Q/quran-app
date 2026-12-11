@@ -563,6 +563,42 @@ footer {
   background: rgba(5, 10, 20, 0.6);
 }
 footer .heart { color: var(--gold); }
+footer a { color: var(--gold); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ------------------------- دعوة المطوّرين — صفحة الواجهة ------------------------- */
+.dev-invite { text-align: center; margin: 46px auto 14px; }
+.dev-invite-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 640px;
+  padding: 26px 34px 30px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(214, 178, 92, 0.07), rgba(12, 22, 40, 0.4));
+  box-shadow: var(--shadow), inset 0 0 40px rgba(214, 178, 92, 0.06);
+}
+.dev-invite-frame .corner { position: absolute; width: 30px; height: 30px; color: var(--gold); opacity: 0.9; }
+.dev-invite-frame .corner.tl { top: -8px; left: -8px; }
+.dev-invite-frame .corner.tr { top: -8px; right: -8px; transform: scaleX(-1); }
+.dev-invite-frame .corner.bl { bottom: -8px; left: -8px; transform: scaleY(-1); }
+.dev-invite-frame .corner.br { bottom: -8px; right: -8px; transform: scale(-1); }
+.dev-invite-ayah {
+  font-family: 'Amiri', serif;
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem);
+  color: var(--gold-bright);
+  margin-bottom: 4px;
+}
+.dev-invite h2 {
+  margin: 6px 0 8px;
+  font-family: 'Amiri', serif;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  color: #f7e9c2;
+}
+.dev-invite p { margin: 6px 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.8; }
+.dev-invite p b { color: #e8cd85; font-weight: 600; }
+.dev-invite p.en { font-size: 0.78rem; opacity: 0.75; direction: ltr; unicode-bidi: isolate; }
+.dev-invite-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 
 /* ---------------------------- المزايا الجديدة ---------------------------- */
 
