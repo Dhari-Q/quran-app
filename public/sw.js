@@ -1,0 +1,95 @@
+/* خدمة العمل — عمل التطبيق بدون إنترنت (PWA) */
+const VERSION = 'mushaf-v3'
+const CORE_CACHE = `${VERSION}-core`
+const DATA_CACHE = `${VERSION}-data`
+const FONTS_CACHE = `${VERSION}-fonts`
+
+// الملفات الأساسية المخبأة عند التثبيت
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png']
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CORE_CACHE)
+      await cache.addAll(CORE_ASSETS)
+      await self.skipWaiting()
+    })(),
+  )
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys()
+      await Promise.all(
+        keys
+          .filter((k) => !k.startsWith(VERSION))
+          .map((k) => caches.delete(k)),
+      )
+      await self.clients.claim()
+    })(),
+  )
+})
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event
+  if (request.method !== 'GET') return
+
+  const url = new URL(request.url)
+
+  // بيانات القرآن والتفاسير والخطوط: نسخة مخبأة أولاً ثم التحديث في الخلفية
+  if (url.origin === self.location.origin) {
+    const isData = url.pathname.includes('/data/')
+    const isFont = url.pathname.includes('/fonts/') || request.destination === 'font'
+    const isAsset = request.destination === 'script' || request.destination === 'style' || url.pathname.includes('/assets/')
+
+    if (isData || isFont || isAsset) {
+      const cacheName = isData ? DATA_CACHE : isFont ? FONTS_CACHE : CORE_CACHE
+      event.respondWith(staleWhileRevalidate(request, cacheName))
+      return
+    }
+
+    // التنقل بين الصفحات: الشبكة أولاً مع الرجوع للمخزن
+    if (request.mode === 'navigate') {
+      event.respondWith(
+        (async () => {
+          try {
+            const fresh = await fetch(request)
+            const cache = await caches.open(CORE_CACHE)
+            cache.put(request, fresh.clone()).catch(() => {})
+            return fresh
+          } catch {
+            const cached = await caches.match(request)
+            return cached || (await caches.match('./index.html')) || Response.error()
+          }
+        })(),
+      )
+      return
+    }
+  }
+
+  // بقية الطلبات (مثل التلاوة الصوتية): الشبكة مع مخزن احتياطي
+  event.respondWith(
+    (async () => {
+      try {
+        return await fetch(request)
+      } catch {
+        const cached = await caches.match(request)
+        if (cached) return cached
+        return Response.error()
+      }
+    })(),
+  )
+})
+
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName)
+  const cached = await cache.match(request)
+  const network = fetch(request)
+    .then((res) => {
+      if (res && res.status === 200) cache.put(request, res.clone()).catch(() => {})
+      return res
+    })
+    .catch(() => null)
+  return cached || (await network) || Response.error()
+}

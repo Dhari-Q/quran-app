@@ -1,0 +1,35 @@
+{
+  "name": "المصحف الشريف — تفاسير أهل السنة والجماعة",
+  "short_name": "المصحف الشريف",
+  "description": "قراءة القرآن كاملاً برواية حفص مع تفاسير أهل السنة والجماعة وتلاوة صوتية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#050a14",
+  "background_color": "#050a14",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["books", "education", "lifestyle"],
+  "prefer_related_applications": false
+}

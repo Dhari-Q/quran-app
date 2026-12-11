@@ -1,0 +1,407 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { globalAyahNumber, loadQuran, loadSurahs } from '../lib/data'
+import type { QuranData, SurahMeta } from '../types'
+import { ar, hasBasmalaBanner, isSajdah, stripBasmala } from '../lib/format'
+import { Corner, AyahMedallion } from '../components/Ornaments'
+import { TafsirPanel } from '../components/TafsirPanel'
+import { AudioPlayer } from '../components/AudioPlayer'
+import { copyAyah, shareAyah } from '../components/Toast'
+import { karaokeText, wordToToken } from '../lib/karaoke'
+import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark } from '../lib/store'
+
+const REVELATION: Record<string, string> = { Meccan: 'مكية', Medinan: 'مدنية' }
+const FONT_MIN = 1.4
+const FONT_MAX = 3.2
+
+export default function Reader() {
+  const { n } = useParams()
+  const num = Math.min(114, Math.max(1, Number(n) || 1))
+  const [params] = useSearchParams()
+
+  const [quran, setQuran] = useState<QuranData | null>(null)
+  const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
+  const [error, setError] = useState('')
+
+  const prefs = useRef(getPrefs())
+  const [reciter, setReciter] = useState(prefs.current.reciter)
+  const [fontSize, setFontSize] = useState(prefs.current.fontSize)
+  const [tafsirSlug, setTafsirSlug] = useState(prefs.current.tafsir)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [tafsirOpen, setTafsirOpen] = useState(false)
+  const [audioOn, setAudioOn] = useState(false)
+  const [currentAyah, setCurrentAyah] = useState<number | null>(null)
+  const [autoPlay, setAutoPlay] = useState(false)
+  const [bookmarks, setBookmarks] = useState(getBookmarks())
+  const [wordW, setWordW] = useState<number | null>(null)
+
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const shouldScroll = useRef(false)
+
+  useEffect(() => {
+    let alive = true
+    Promise.all([loadQuran(), loadSurahs()])
+      .then(([q, s]) => {
+        if (!alive) return
+        setQuran(q)
+        setSurahs(s)
+      })
+      .catch((e) => alive && setError(e.message))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const surah = quran?.surahs[num - 1] ?? null
+
+  // تغيير السورة: إعادة الضبط
+  useEffect(() => {
+    setSelected(null)
+    setTafsirOpen(false)
+    setCurrentAyah(null)
+    setAudioOn(false)
+    window.scrollTo({ top: 0 })
+    const a = Number(params.get('a'))
+    if (a && surah && a >= 1 && a <= surah.numberOfAyahs) {
+      shouldScroll.current = true
+      setSelected(a)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [num])
+
+  // حفظ آخر موضع قراءة
+  useEffect(() => {
+    if (surah) setLastRead(surah.number, selected ?? 1)
+  }, [surah, selected])
+
+  // التمرير إلى الآية المختارة عند طلبها من الرابط
+  useEffect(() => {
+    if (!shouldScroll.current || !selected) return
+    const el = bodyRef.current?.querySelector(`[data-ayah="${selected}"]`)
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    shouldScroll.current = false
+  }, [selected, quran])
+
+  const openTafsir = useCallback((ayahN: number) => {
+    setSelected(ayahN)
+    setTafsirOpen(true)
+  }, [])
+
+  const navigateAyah = useCallback(
+    (delta: number) => {
+      setSelected((cur) => {
+        if (!surah) return cur
+        const base = cur ?? 1
+        const next = Math.min(surah.numberOfAyahs, Math.max(1, base + delta))
+        return next
+      })
+    },
+    [surah],
+  )
+
+  const playFrom = useCallback(
+    (ayahN: number) => {
+      setWordW(null)
+      setCurrentAyah(ayahN)
+      setSelected(ayahN)
+      setAutoPlay(true)
+      setAudioOn(true)
+    },
+    [],
+  )
+
+  const stepAudio = useCallback(
+    (delta: number) => {
+      setWordW(null)
+      setCurrentAyah((cur) => {
+        if (!surah) return cur
+        const base = cur ?? selected ?? 1
+        const next = base + delta
+        if (next < 1) return 1
+        if (next > surah.numberOfAyahs) {
+          setAudioOn(false)
+          return cur
+        }
+        return next
+      })
+      setAutoPlay(true)
+    },
+    [surah, selected],
+  )
+
+  const changeFont = (delta: number) => {
+    setFontSize((f) => {
+      const next = Math.round((f + delta) * 10) / 10
+      const clamped = Math.min(FONT_MAX, Math.max(FONT_MIN, next))
+      setPrefs({ fontSize: clamped })
+      return clamped
+    })
+  }
+
+  const changeTafsir = (slug: string) => {
+    setTafsirSlug(slug)
+    setPrefs({ tafsir: slug })
+  }
+
+  const changeReciter = (id: string) => {
+    prefs.current = setPrefs({ reciter: id })
+    setReciter(id)
+  }
+
+  const isBookmarked = selected != null && bookmarks.some((b) => b.surah === num && b.ayah === selected)
+
+  const globalNum = useMemo(() => {
+    if (!surahs || !surah || !currentAyah) return null
+    const meta = surahs[num - 1]
+    return globalAyahNumber(meta, currentAyah, surahs)
+  }, [surahs, surah, currentAyah, num])
+
+  const audioLabel = surah && currentAyah ? `${surah.name} — ${ar(currentAyah)}` : ''
+
+  if (error) return <div className="container empty">تعذّر تحميل المصحف: {error}</div>
+  if (!quran || !surah)
+    return (
+      <div className="container loading">
+        <div className="spinner" />
+        جارٍ تحميل المصحف…
+      </div>
+    )
+
+  const prevNum = num > 1 ? num - 1 : null
+  const nextNum = num < 114 ? num + 1 : null
+
+  return (
+    <>
+      <div className="reader-head">
+        <div className="reader-head-inner">
+          <Link className="btn ghost" to="/">
+            ← الفهرس
+          </Link>
+          <span className="reader-title">
+            {surah.name}
+            <small>
+              {ar(surah.numberOfAyahs)} آية · {REVELATION[surah.revelationType]}
+            </small>
+          </span>
+          <span className="spacer" />
+          <div className="font-ctrl" role="group" aria-label="حجم الخط">
+            <button onClick={() => changeFont(-0.2)} aria-label="تصغير الخط">
+              أ−
+            </button>
+            <span>الخط</span>
+            <button onClick={() => changeFont(0.2)} aria-label="تكبير الخط">
+              +
+            </button>
+          </div>
+          <button
+            className={`btn ${selected && isBookmarked ? 'gold' : ''}`}
+            onClick={() => {
+              if (selected == null) return
+              setBookmarks(toggleBookmark(num, selected))
+            }}
+            disabled={selected == null}
+            title={selected == null ? 'اختر آية أولاً' : 'حفظ كعلامة مرجعية'}
+          >
+            {isBookmarked ? '★ محفوظة' : '☆ علامة'}
+          </button>
+          <button
+            className="btn gold"
+            onClick={() => {
+              if (selected == null) {
+                openTafsir(1)
+              } else {
+                setTafsirOpen(true)
+              }
+            }}
+          >
+            تفسير
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              setAutoPlay(true)
+              setAudioOn(true)
+              setCurrentAyah(selected ?? 1)
+            }}
+          >
+            ▶ تلاوة
+          </button>
+        </div>
+      </div>
+
+      <div className="container">
+        <header className="surah-banner">
+          <Corner className="corner tl" />
+          <Corner className="corner tr" />
+          <Corner className="corner bl" />
+          <Corner className="corner br" />
+          <h2>{surah.name}</h2>
+          <div className="sub">
+            {surah.englishName} — {surah.englishNameTranslation} · {ar(surah.numberOfAyahs)} آية ·{' '}
+            {REVELATION[surah.revelationType]}
+          </div>
+          {hasBasmalaBanner(num) && <div className="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>}
+        </header>
+
+        <div
+          className="mushaf"
+          ref={bodyRef}
+          style={{ fontSize: `${fontSize}rem` }}
+          onClick={(e) => {
+            const t = e.target as HTMLElement
+            const el = t.closest('[data-ayah]') as HTMLElement | null
+            if (el) openTafsir(Number(el.dataset.ayah))
+          }}
+        >
+          {surah.ayahs.map((a) => {
+            const text = stripBasmala(a.text, num, a.n)
+            const isPlayingAyah = audioOn && currentAyah === a.n
+            const tok = isPlayingAyah && wordW != null ? wordToToken(text, wordW) : null
+            return (
+              <span
+                key={a.n}
+                data-ayah={a.n}
+                className={`ayah ${selected === a.n ? 'active' : ''} ${
+                  isPlayingAyah ? 'playing' : ''
+                }`}
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  openTafsir(a.n)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    openTafsir(a.n)
+                  }
+                }}
+              >
+                {isPlayingAyah ? karaokeText(text, tok) : text}
+                {isSajdah(num, a.n) && <span className="sajdah-mark" title="آية سجدة">۩</span>}
+                <AyahMedallion n={a.n} />
+              </span>
+            )
+          })}
+        </div>
+
+        <nav
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: 12,
+            maxWidth: 860,
+            margin: '22px auto 0',
+          }}
+          aria-label="تنقل بين السور"
+        >
+          {prevNum ? (
+            <Link className="btn" to={`/surah/${prevNum}`}>
+              ← {quran.surahs[prevNum - 1].name}
+            </Link>
+          ) : (
+            <span />
+          )}
+          <button className="btn gold" onClick={() => playFrom(1)}>
+            ▶ استماع للسورة كاملة
+          </button>
+          {nextNum ? (
+            <Link className="btn" to={`/surah/${nextNum}`}>
+              {quran.surahs[nextNum - 1].name} →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+
+        {selected && (
+          <div
+            style={{
+              maxWidth: 860,
+              margin: '16px auto 0',
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
+            <button className="btn gold" onClick={() => openTafsir(selected)}>
+              فتح التفسير للآية {ar(selected)}
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                playFrom(selected)
+              }}
+            >
+              تشغيل تلاوة الآية {ar(selected)}
+            </button>
+            <button
+              className="btn"
+              onClick={() => copyAyah(surah.name, selected, surah.ayahs[selected - 1].text)}
+              title="نسخ نص الآية مع مرجعها"
+            >
+              📋 نسخ الآية
+            </button>
+            <button
+              className="btn"
+              onClick={() => shareAyah(surah.name, selected, surah.ayahs[selected - 1].text)}
+              title="مشاركة الآية"
+            >
+              ↗️ مشاركة
+            </button>
+          </div>
+        )}
+
+        {bookmarks.length > 0 && (
+          <div style={{ maxWidth: 860, margin: '34px auto 0' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--muted)', marginBottom: 10 }}>
+              علاماتك المرجعية في هذه السورة:
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {bookmarks
+                .filter((b) => b.surah === num)
+                .map((b) => (
+                  <button
+                    key={`${b.surah}:${b.ayah}`}
+                    className="btn"
+                    onClick={() => {
+                      shouldScroll.current = true
+                      setSelected(b.ayah)
+                    }}
+                  >
+                    آية {ar(b.ayah)}
+                  </button>
+                ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <TafsirPanel
+        open={tafsirOpen}
+        surah={surah}
+        ayahN={selected}
+        slug={tafsirSlug}
+        onSlugChange={changeTafsir}
+        onClose={() => setTafsirOpen(false)}
+        onNavigate={navigateAyah}
+      />
+
+      <AudioPlayer
+        visible={audioOn}
+        reciter={reciter}
+        surah={num}
+        ayah={currentAyah}
+        globalNumber={globalNum}
+        label={audioLabel}
+        autoPlay={autoPlay}
+        onReciterChange={changeReciter}
+        onNext={() => stepAudio(1)}
+        onPrev={() => stepAudio(-1)}
+        onClose={() => setAudioOn(false)}
+        onWord={setWordW}
+      />
+    </>
+  )
+}
