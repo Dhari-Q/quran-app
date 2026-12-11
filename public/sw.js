@@ -1,8 +1,10 @@
 /* خدمة العمل — عمل التطبيق بدون إنترنت (PWA) */
-const VERSION = 'mushaf-v3'
+const VERSION = 'mushaf-v4'
 const CORE_CACHE = `${VERSION}-core`
 const DATA_CACHE = `${VERSION}-data`
 const FONTS_CACHE = `${VERSION}-fonts`
+/** تنزيلات التلاوة الصوتية — اسم ثابت يبقى عبر تحديثات النسخ فلا تُحذف */
+const AUDIO_CACHE = 'quran-audio-v1'
 
 // الملفات الأساسية المخبأة عند التثبيت
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png']
@@ -23,7 +25,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys()
       await Promise.all(
         keys
-          .filter((k) => !k.startsWith(VERSION))
+          .filter((k) => !k.startsWith(VERSION) && k !== AUDIO_CACHE)
           .map((k) => caches.delete(k)),
       )
       await self.clients.claim()
@@ -68,7 +70,13 @@ self.addEventListener('fetch', (event) => {
     }
   }
 
-  // بقية الطلبات (مثل التلاوة الصوتية): الشبكة مع مخزن احتياطي
+  // التلاوة الصوتية: المخزن أولاً (الملفات المُنزَّلة تعمل فوراً ودون اتصال) ثم الشبكة
+  if (request.destination === 'audio' || url.pathname.endsWith('.mp3')) {
+    event.respondWith(audioFirst(request))
+    return
+  }
+
+  // بقية الطلبات: الشبكة مع مخزن احتياطي
   event.respondWith(
     (async () => {
       try {
@@ -81,6 +89,23 @@ self.addEventListener('fetch', (event) => {
     })(),
   )
 })
+
+/** الصوت: المخزن أولاً، وإن غاب فالشبكة مع حفظ نسخة عند توفّرها */
+async function audioFirst(request) {
+  const cached = await caches.match(request)
+  if (cached) return cached
+  try {
+    const res = await fetch(request)
+    // حفظ تلقائي ليعمّ الاستماع دون اتصال (الاستجابة الكاملة فقط، لا الأجزاء 206)
+    if (res && res.status === 200 && !request.headers.get('range')) {
+      const cache = await caches.open(AUDIO_CACHE)
+      cache.put(request, res.clone()).catch(() => {})
+    }
+    return res
+  } catch {
+    return Response.error()
+  }
+}
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName)

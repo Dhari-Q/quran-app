@@ -39,6 +39,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
   — العفاسي · عبد الباسط · الحصري · المنشاوي · السديس · الشاطري
 - **وضع التسميع والحفظ**: تكرار الآية (١/٣/٥/∞) بفاصل قصير بين الدورات مع عدّاد الدورات،
   و**إخفاء النص** لاختبار الحفظ (اضغط أي آية لكشفها)
+- **تنزيل التلاوة دون اتصال**: زر ⬇ في المشغل يحفظ صوت السورة كاملًا في الجهاز،
+  والنصوص والتوقيتات تُخبَّأ تلقائياً — استمع في أي مكان بلا إنترنت
 - **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية
 - **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة
 - **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
@@ -54,6 +56,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Recitation by renowned reciters** with **live word-by-word highlighting** and automatic ayah progression
 - **Memorization mode**: repeat an ayah (1/3/5/∞) with a short pause between cycles and a cycle counter,
   plus **hide-the-text** to test your memorization (tap any ayah to reveal it)
+- **Offline recitation audio**: the ⬇ button in the player saves the whole surah's audio on the device,
+  and texts/timings are cached automatically — listen anywhere without internet
 - **Full-text search** across the Quran + copy & share ayahs
 - **PWA** — installable and fully offline after the first visit
 - **Reading progress & bookmarks** saved locally
@@ -106,7 +110,7 @@ npm run build    # production build in dist/
 | المجال | أفكار |
 |---|---|
 | 🌍 الترجمة (i18n) | واجهة إنجليزية كاملة، ثم إندونيسية/أوردو/تركية |
-| 🔊 التلاوة | روايات أخرى (ورش، قالون، الدوري)، تحميل السور للاستماع دون اتصال، وضع الترتيل |
+| 🔊 التلاوة | روايات أخرى (ورش، قالون، الدوري)، وضع الترتيل، تسجيل التلاوة |
 | 🕌 عبادات أخرى | أذكار الصباح والمساء، أوقات الصلاة، اتجاه القبلة، تقويم هجري |
 | 🎨 التصميم وتجربة المستخدم | تحسين وضع القراءة، مقارنة التفاسير، دعم الشاشات الصغيرة |
 | 📚 المحتوى | مصادر تفسير إضافية **من أهل السنة والجماعة فقط**، مقالات، تفسير موضوعي |
@@ -122,9 +126,8 @@ ongoing charity; contributing to it is an act of worship and service to the Book
 **Quick start:** Fork → `git checkout -b feature/your-feature` → make sure `npm run build` passes →
 open a Pull Request (or an Issue to propose an idea first).
 
-**Open ideas (roadmap):** full English UI (i18n) · additional qira'at (Warsh, Qalun, Durri) · offline
-audio · adhan times & qibla · more **Sunni-only** tafsir sources · automated tests · a11y & small-screen
-polish.
+**Open ideas (roadmap):** full English UI (i18n) · additional qira'at (Warsh, Qalun, Durri) · adhan times
+& qibla · more **Sunni-only** tafsir sources · automated tests · a11y & small-screen polish.
 
 ---
 

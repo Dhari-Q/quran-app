@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { loadSegments } from '../lib/data'
 import { getPrefs, setPrefs } from '../lib/store'
 import { ar } from '../lib/format'
+import { downloadAudio, isAudioCached, removeAudio } from '../lib/audioCache'
+import { toast } from './Toast'
 import type { AyahTiming, SegmentsData } from '../types'
 
 /** ترتيب قيم التكرار: ١ ثم ٣ ثم ٥ ثم ∞ (الصفر = بلا حد) */
@@ -81,6 +83,9 @@ export function AudioPlayer({
   const [repeat, setRepeat] = useState(() => getPrefs().repeat)
   /** الدورات المكتملة للآية الحالية (للعرض) */
   const [cycle, setCycle] = useState(0)
+  /** هل تلاوة السورة الحالية مُنزَّلة للاستماع دون اتصال؟ */
+  const [hasAudio, setHasAudio] = useState(false)
+  const [dlBusy, setDlBusy] = useState(false)
 
   const rec = RECITERS.find((r) => r.id === reciter) ?? RECITERS[0]
   const active = surah != null && ayah != null
@@ -128,6 +133,26 @@ export function AudioPlayer({
 
   const changeRepeat = () => {
     setRepeat((prev) => REPEAT_ORDER[(REPEAT_ORDER.indexOf(prev) + 1) % REPEAT_ORDER.length])
+  }
+
+  const toggleDownload = async () => {
+    if (!src || dlBusy) return
+    setDlBusy(true)
+    try {
+      if (hasAudio) {
+        await removeAudio(src)
+        setHasAudio(false)
+        toast('أُزيلت التلاوة من التنزيلات')
+      } else {
+        await downloadAudio(src)
+        setHasAudio(true)
+        toast('تم تنزيل التلاوة ✓ — متاحة الآن دون اتصال')
+      }
+    } catch {
+      toast('تعذّر التنزيل — تحقق من الاتصال')
+    } finally {
+      setDlBusy(false)
+    }
   }
 
   // حفظ التكرار كتفضيل
@@ -228,6 +253,20 @@ export function AudioPlayer({
         .catch(() => setPlaying(false))
     } else {
       setPlaying(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src])
+
+  // 2.5) تحديث حالة التنزيل عند تغيّر المصدر (سورة أو قارئ جديدان)
+  useEffect(() => {
+    let alive = true
+    setHasAudio(false)
+    if (!src) return
+    isAudioCached(src).then((h) => {
+      if (alive) setHasAudio(h)
+    })
+    return () => {
+      alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src])
@@ -391,6 +430,19 @@ export function AudioPlayer({
           title={hidden ? 'إظهار النص' : 'أخفِ النص واختبر حفظك — اضغط أي آية لكشفها'}
         >
           {hidden ? '🙈' : '👁'}
+        </button>
+        <button
+          className={`icon-btn ${hasAudio ? 'on' : ''}`}
+          onClick={toggleDownload}
+          disabled={dlBusy}
+          aria-label={hasAudio ? 'حذف التلاوة من التنزيلات' : 'تنزيل التلاوة للاستماع دون اتصال'}
+          title={
+            hasAudio
+              ? 'مُنزَّلة — اضغط للحذف من الجهاز'
+              : 'تنزيل صوت السورة كاملة للاستماع دون اتصال'
+          }
+        >
+          {dlBusy ? '⏳' : hasAudio ? '✓' : '⬇'}
         </button>
         <div className="ayah-label">
           {label}
