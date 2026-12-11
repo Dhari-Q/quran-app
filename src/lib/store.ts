@@ -5,7 +5,7 @@ const LAST_KEY = 'quran.last.v1'
 const BM_KEY = 'quran.bookmarks.v1'
 const PAGE_KEY = 'quran.page.v1'
 
-const DEFAULT_PREFS: Prefs = { tafsir: 'muyassar', fontSize: 2, reciter: 'ar.alafasy' }
+const DEFAULT_PREFS: Prefs = { tafsir: 'muyassar', fontSize: 2, reciter: 'ar.alafasy', repeat: 1 }
 
 function read<T>(key: string, fallback: T): T {
   try {

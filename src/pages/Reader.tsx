@@ -34,6 +34,15 @@ export default function Reader() {
   const [autoPlay, setAutoPlay] = useState(false)
   const [bookmarks, setBookmarks] = useState(getBookmarks())
   const [wordW, setWordW] = useState<number | null>(null)
+  /** إخفاء النص لاختبار الحفظ */
+  const [hidden, setHidden] = useState(false)
+  /** الآية المكشوفة يدوياً أثناء الإخفاء */
+  const [revealed, setRevealed] = useState<number | null>(null)
+
+  const toggleHidden = () => {
+    setRevealed(null)
+    setHidden((h) => !h)
+  }
 
   const bodyRef = useRef<HTMLDivElement>(null)
   const shouldScroll = useRef(false)
@@ -263,16 +272,24 @@ export default function Reader() {
                 data-ayah={a.n}
                 className={`ayah ${selected === a.n ? 'active' : ''} ${
                   isPlayingAyah ? 'playing' : ''
-                }`}
+                } ${hidden && revealed !== a.n ? 'veil' : ''}`}
                 role="button"
                 tabIndex={0}
                 onClick={(e) => {
                   e.stopPropagation()
+                  if (hidden && revealed !== a.n) {
+                    setRevealed(a.n)
+                    return
+                  }
                   openTafsir(a.n)
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
+                    if (hidden && revealed !== a.n) {
+                      setRevealed(a.n)
+                      return
+                    }
                     openTafsir(a.n)
                   }
                 }}
@@ -401,6 +418,8 @@ export default function Reader() {
         onPrev={() => stepAudio(-1)}
         onClose={() => setAudioOn(false)}
         onWord={setWordW}
+        hidden={hidden}
+        onToggleHidden={toggleHidden}
       />
     </>
   )

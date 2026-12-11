@@ -43,6 +43,15 @@ export default function PageView() {
   const [autoPlay, setAutoPlay] = useState(false)
   const [wordW, setWordW] = useState<number | null>(null)
   const [jump, setJump] = useState(String(pageNum))
+  /** إخفاء النص لاختبار الحفظ */
+  const [hidden, setHidden] = useState(false)
+  /** الآية المكشوفة يدوياً أثناء الإخفاء */
+  const [revealed, setRevealed] = useState<string | null>(null)
+
+  const toggleHidden = () => {
+    setRevealed(null)
+    setHidden((h) => !h)
+  }
 
   useEffect(() => {
     let alive = true
@@ -205,16 +214,29 @@ export default function PageView() {
       const isPlaying = playing?.s === s && playing?.a === a
       const karaoke = isPlaying && audioOn
       const tok = karaoke && wordW != null ? wordToToken(text, wordW) : null
+      const veil = hidden && revealed !== `${s}:${a}`
       out.push(
         <span
           key={`${s}:${a}`}
-          className={`ayah ${isSel ? 'active' : ''} ${isPlaying ? 'playing' : ''}`}
+          className={`ayah ${isSel ? 'active' : ''} ${isPlaying ? 'playing' : ''} ${
+            veil ? 'veil' : ''
+          }`}
           role="button"
           tabIndex={0}
-          onClick={() => openTafsir(s, a)}
+          onClick={() => {
+            if (veil) {
+              setRevealed(`${s}:${a}`)
+              return
+            }
+            openTafsir(s, a)
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault()
+              if (veil) {
+                setRevealed(`${s}:${a}`)
+                return
+              }
               openTafsir(s, a)
             }
           }}
@@ -226,7 +248,7 @@ export default function PageView() {
       )
     })
     return out
-  }, [quran, page, sel, playing, audioOn, wordW, openTafsir])
+  }, [quran, page, sel, playing, audioOn, wordW, hidden, revealed, openTafsir])
 
   if (error) return <div className="container empty">تعذّر تحميل المصحف: {error}</div>
   if (!quran || !pages || !page)
@@ -381,6 +403,8 @@ export default function PageView() {
         onPrev={() => stepAudio(-1)}
         onClose={() => setAudioOn(false)}
         onWord={setWordW}
+        hidden={hidden}
+        onToggleHidden={toggleHidden}
       />
     </>
   )

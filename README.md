@@ -37,6 +37,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
   (بدون أي كلام للأشاعرة أو الصوفية أو الرافضة)
 - **تلاوة بصوت أشهر القراء** مع **تمييز الكلمة أثناء التلاوة** (كاريوكي) وانتقال تلقائي بين الآيات
   — العفاسي · عبد الباسط · الحصري · المنشاوي · السديس · الشاطري
+- **وضع التسميع والحفظ**: تكرار الآية (١/٣/٥/∞) بفاصل قصير بين الدورات مع عدّاد الدورات،
+  و**إخفاء النص** لاختبار الحفظ (اضغط أي آية لكشفها)
 - **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية
 - **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة
 - **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
@@ -50,6 +52,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Page-by-page mushaf** like printed mushafs (604 pages) with ayah-level selection
 - **Six Sunni tafsirs** (Ibn Kathir, Sa'di, Muyassar, Jalalayn, Baghawi, Waseet) — Ahl al-Sunnah wal-Jama'ah only
 - **Recitation by renowned reciters** with **live word-by-word highlighting** and automatic ayah progression
+- **Memorization mode**: repeat an ayah (1/3/5/∞) with a short pause between cycles and a cycle counter,
+  plus **hide-the-text** to test your memorization (tap any ayah to reveal it)
 - **Full-text search** across the Quran + copy & share ayahs
 - **PWA** — installable and fully offline after the first visit
 - **Reading progress & bookmarks** saved locally

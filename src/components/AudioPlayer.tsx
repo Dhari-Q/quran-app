@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadSegments } from '../lib/data'
+import { getPrefs, setPrefs } from '../lib/store'
+import { ar } from '../lib/format'
 import type { AyahTiming, SegmentsData } from '../types'
+
+/** ترتيب قيم التكرار: ١ ثم ٣ ثم ٥ ثم ∞ (الصفر = بلا حد) */
+const REPEAT_ORDER = [1, 3, 5, 0]
+/** فاصل قصير بين دورات تكرار الآية (مللي ثانية) */
+const REPEAT_GAP_MS = 1400
 
 export interface Reciter {
   id: string
@@ -36,6 +43,9 @@ interface Props {
   onPlayingChange?: (playing: boolean) => void
   /** رقم الكلمة الجارية (1-based) حسب توقيتات التلاوة، أو null */
   onWord?: (w: number | null) => void
+  /** إخفاء نص المصحف لاختبار الحفظ */
+  hidden: boolean
+  onToggleHidden: () => void
 }
 
 interface SegState {
@@ -58,6 +68,8 @@ export function AudioPlayer({
   onClose,
   onPlayingChange,
   onWord,
+  hidden,
+  onToggleHidden,
 }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -65,6 +77,10 @@ export function AudioPlayer({
   const [duration, setDuration] = useState(0)
   const [err, setErr] = useState(false)
   const [segState, setSegState] = useState<SegState | null>(null)
+  /** عدد تكرارات الآية: ١ | ٣ | ٥ | ٠ = ∞ (محفوظ كتفضيل) */
+  const [repeat, setRepeat] = useState(() => getPrefs().repeat)
+  /** الدورات المكتملة للآية الحالية (للعرض) */
+  const [cycle, setCycle] = useState(0)
 
   const rec = RECITERS.find((r) => r.id === reciter) ?? RECITERS[0]
   const active = surah != null && ayah != null
@@ -89,6 +105,37 @@ export function AudioPlayer({
   const lastWordRef = useRef<number | null>(null)
   const advancedRef = useRef<number | null>(null)
 
+  const repeatRef = useRef(repeat)
+  repeatRef.current = repeat
+  const cycleRef = useRef(0)
+  const ayahRef = useRef(ayah)
+  ayahRef.current = ayah
+  /** مؤقّت الفاصل بين دورات التكرار */
+  const gapTimer = useRef<number | null>(null)
+
+  const clearGap = () => {
+    if (gapTimer.current != null) {
+      window.clearTimeout(gapTimer.current)
+      gapTimer.current = null
+    }
+  }
+
+  const resetCycle = () => {
+    clearGap()
+    cycleRef.current = 0
+    setCycle(0)
+  }
+
+  const changeRepeat = () => {
+    setRepeat((prev) => REPEAT_ORDER[(REPEAT_ORDER.indexOf(prev) + 1) % REPEAT_ORDER.length])
+  }
+
+  // حفظ التكرار كتفضيل
+  useEffect(() => {
+    setPrefs({ repeat })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [repeat])
+
   const seekEntry = () => {
     const el = audioRef.current
     if (!el || !entry) return
@@ -109,8 +156,35 @@ export function AudioPlayer({
   }
 
   const advance = () => {
-    if (advancedRef.current === ayah) return
+    if (advancedRef.current === ayah || ayah == null) return
+    // في وسط الفاصل بين الدورات: لا تتكرر الدعوة (تُستدعى من حلقة الإطارات)
+    if (gapTimer.current != null) return
+    const el = audioRef.current
+    const target = repeatRef.current
+    // تكرار الآية: فاصل قصير ثم العودة إلى بداها
+    if (entry && el && (target === 0 || cycleRef.current + 1 < target)) {
+      cycleRef.current += 1
+      setCycle(cycleRef.current)
+      reportWord(null)
+      el.pause()
+      const myAyah = ayah
+      gapTimer.current = window.setTimeout(() => {
+        gapTimer.current = null
+        // غادرت الآية أثناء الفاصل — لا شيء يُعاد
+        if (ayahRef.current !== myAyah) return
+        try {
+          el.currentTime = entry[0] / 1000
+        } catch {
+          /* تجاهل */
+        }
+        el.play()
+          .then(() => setPlaying(true))
+          .catch(() => setPlaying(false))
+      }, REPEAT_GAP_MS)
+      return
+    }
     advancedRef.current = ayah
+    resetCycle()
     onNextRef.current()
   }
 
@@ -145,6 +219,7 @@ export function AudioPlayer({
     setErr(false)
     setProgress(0)
     setDuration(0)
+    resetCycle()
     el.load()
     seekEntry()
     if (autoPlay) {
@@ -157,9 +232,10 @@ export function AudioPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src])
 
-  // 3) تغيّر الآية: ضبط الموضع + إعادة ضبط تمييز الكلمات
+  // 3) تغيّر الآية: ضبط الموضع + إعادة ضبط تمييز الكلمات ودورات التكرار
   useEffect(() => {
     advancedRef.current = null
+    resetCycle()
     reportWord(null)
     const el = audioRef.current
     if (!el || !src) return
@@ -178,6 +254,7 @@ export function AudioPlayer({
     if (!el) return
     if (!visible) {
       el.pause()
+      resetCycle()
       reportWord(null)
       return
     }
@@ -238,9 +315,21 @@ export function AudioPlayer({
     return () => window.removeEventListener('keydown', onKey)
   }, [visible, playing])
 
+  // 8) تنظيف مؤقّت الفاصل عند مغادرة الصفحة
+  useEffect(() => clearGap, [])
+
   const toggle = () => {
     const el = audioRef.current
     if (!el || !src) return
+    // أثناء الفاصل بين دورات التكرار: إلغاء المؤقّت وبدء الدورة التالية فوراً
+    if (gapTimer.current != null) {
+      clearGap()
+      seekEntry()
+      el.play()
+        .then(() => setPlaying(true))
+        .catch(() => setErr(true))
+      return
+    }
     if (playing) el.pause()
     else el.play().catch(() => setErr(true))
   }
@@ -273,7 +362,7 @@ export function AudioPlayer({
           // ضمان موضع الآية بعد جهوزية الملف (خاصة مع الملفات الكبيرة)
           seekEntry()
         }}
-        onEnded={onNext}
+        onEnded={advance}
         onError={() => setErr(true)}
       />
       <div className="player-row">
@@ -286,9 +375,32 @@ export function AudioPlayer({
         <button className="icon-btn" onClick={onNext} aria-label="الآية التالية" title="التالية">
           ⏭
         </button>
+        <button
+          className={`icon-btn ${repeat !== 1 ? 'on' : ''}`}
+          onClick={changeRepeat}
+          aria-label={`تكرار الآية — حالياً ${repeat === 0 ? 'بلا حد' : ar(repeat) + ' مرات'}`}
+          title="عدد تكرارات الآية — اضغط للتبديل (١ / ٣ / ٥ / ∞)"
+        >
+          {repeat === 0 ? '∞' : `×${ar(repeat)}`}
+        </button>
+        <button
+          className={`icon-btn ${hidden ? 'on' : ''}`}
+          onClick={onToggleHidden}
+          aria-pressed={hidden}
+          aria-label={hidden ? 'إظهار النص' : 'إخفاء النص لاختبار الحفظ'}
+          title={hidden ? 'إظهار النص' : 'أخفِ النص واختبر حفظك — اضغط أي آية لكشفها'}
+        >
+          {hidden ? '🙈' : '👁'}
+        </button>
         <div className="ayah-label">
           {label}
-          <small>{err ? 'تعذّر التحميل — تحقق من الاتصال' : rec.name}</small>
+          <small>
+            {err
+              ? 'تعذّر التحميل — تحقق من الاتصال'
+              : cycle > 0
+                ? `الدورة ${ar(cycle + 1)}${repeat === 0 ? '' : ` من ${ar(repeat)}`}`
+                : rec.name}
+          </small>
         </div>
         <select
           value={reciter}

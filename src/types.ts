@@ -47,6 +47,8 @@ export interface Prefs {
   tafsir: string
   fontSize: number
   reciter: string
+  /** تكرار الآية أثناء التسميع: 1 | 3 | 5 أو 0 = ∞ (صفر لأن Infinity لا يُحفظ في JSON) */
+  repeat: number
 }
 
 /** صفحة من صفحات المصحف القياسي (٦٠٤) — ayahs: [رقم السورة، رقم الآية] */
