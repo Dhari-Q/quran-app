@@ -4,10 +4,12 @@ import { loadQuran, loadSurahs } from '../lib/data'
 import { getSearchIndex, searchQuran, type SearchHit } from '../lib/search'
 import type { QuranData, SurahMeta } from '../types'
 import { ar } from '../lib/format'
+import { useI18n } from '../i18n/core'
 
 const SUGGESTIONS = ['الرَّحْمَن', 'التَّوْبَة', 'يَوْمِ الْقِيَامَة', 'الصَّبْر', 'الجَنَّة', 'الصَّلَاة']
 
 export default function Search() {
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [quran, setQuran] = useState<QuranData | null>(null)
@@ -31,8 +33,8 @@ export default function Search() {
   }, [])
 
   useEffect(() => {
-    const t = window.setTimeout(() => setDebounced(query), 180)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => setDebounced(query), 180)
+    return () => window.clearTimeout(timer)
   }, [query])
 
   const index = useMemo(() => (quran ? getSearchIndex(quran) : null), [quran])
@@ -42,14 +44,14 @@ export default function Search() {
     return searchQuran(index, debounced)
   }, [index, debounced])
 
-  const surahName = (n: number) => surahs[n - 1]?.name ?? `سورة ${n}`
+  const surahName = (n: number) => surahs[n - 1]?.name ?? t('search.surahFallback', { n })
   const tooShort = debounced.trim().length === 1
 
   return (
     <div className="container">
       <header className="search-page-head">
-        <h1>البحث في القرآن</h1>
-        <p>بحث نصي في ٦٢٣٦ آية — يتجاهل التشكيل ويوحّد الهمزات</p>
+        <h1>{t('search.title')}</h1>
+        <p>{t('search.subtitle', { count: t('home.ayahCount', { n: ar(6236) }) })}</p>
       </header>
 
       <div className="search-wrap">
@@ -62,11 +64,11 @@ export default function Search() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="اكتب كلمة أو جزءاً من آية…"
-          aria-label="البحث في نص القرآن"
+          placeholder={t('search.placeholder')}
+          aria-label={t('app.searchTitle')}
         />
         {query && (
-          <button className="search-clear" onClick={() => setQuery('')} aria-label="مسح">
+          <button className="search-clear" onClick={() => setQuery('')} aria-label={t('search.clearAria')}>
             ✕
           </button>
         )}
@@ -80,25 +82,23 @@ export default function Search() {
         ))}
       </div>
 
-      {error && <div className="empty">تعذّر تحميل المصحف: {error}</div>}
+      {error && <div className="empty">{t('search.loadError', { error })}</div>}
       {!quran && !error && (
         <div className="loading">
           <div className="spinner" />
-          جارٍ تجهيز فهرس البحث…
+          {t('search.loading')}
         </div>
       )}
 
-      {quran && tooShort && (
-        <div className="empty">اكتب حرفين على الأقل لبدء البحث</div>
-      )}
+      {quran && tooShort && <div className="empty">{t('search.tooShort')}</div>}
 
       {quran && debounced.trim().length >= 2 && (
         <div className="search-count">
           {hits.length > 0
             ? hits.length >= 200
-              ? 'تم العثور على ٢٠٠ نتيجة أو أكثر'
-              : `تم العثور على ${ar(hits.length)} ${hits.length === 1 ? 'نتيجة' : 'نتائج'}`
-            : 'لا توجد نتائج مطابقة'}
+              ? t('search.resultsMin')
+              : t(hits.length === 1 ? 'search.resultOne' : 'search.resultMany', { n: ar(hits.length) })
+            : t('home.noResults')}
         </div>
       )}
 
@@ -106,7 +106,7 @@ export default function Search() {
         {hits.map((h) => (
           <Link key={`${h.surah}:${h.ayah}`} to={`/surah/${h.surah}?a=${h.ayah}`} className="hit-card">
             <span className="hit-ref">
-              {surahName(h.surah)} — الآية {ar(h.ayah)}
+              {surahName(h.surah)} — {t('home.ayahOf', { n: ar(h.ayah) })}
             </span>
             <span className="hit-text">
               {h.parts.map((p, i) =>

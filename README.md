@@ -41,6 +41,7 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
   و**إخفاء النص** لاختبار الحفظ (اضغط أي آية لكشفها)
 - **تنزيل التلاوة دون اتصال**: زر ⬇ في المشغل يحفظ صوت السورة كاملًا في الجهاز،
   والنصوص والتوقيتات تُخبَّأ تلقائياً — استمع في أي مكان بلا إنترنت
+- **واجهة ثنائية اللغة** عربي/إنجليزي بمبدّل 🌐 واحد — يتبع الاتجاه تلقائياً (RTL/LTR)
 - **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية
 - **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة
 - **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
@@ -58,6 +59,7 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
   plus **hide-the-text** to test your memorization (tap any ayah to reveal it)
 - **Offline recitation audio**: the ⬇ button in the player saves the whole surah's audio on the device,
   and texts/timings are cached automatically — listen anywhere without internet
+- **Bilingual UI** — Arabic/English with a single 🌐 toggle and automatic RTL/LTR layout
 - **Full-text search** across the Quran + copy & share ayahs
 - **PWA** — installable and fully offline after the first visit
 - **Reading progress & bookmarks** saved locally
@@ -109,7 +111,7 @@ npm run build    # production build in dist/
 
 | المجال | أفكار |
 |---|---|
-| 🌍 الترجمة (i18n) | واجهة إنجليزية كاملة، ثم إندونيسية/أوردو/تركية |
+| 🌍 الترجمة (i18n) | لغات واجهة إضافية: إندونيسية، أردو، تركية، فرنسية… |
 | 🔊 التلاوة | روايات أخرى (ورش، قالون، الدوري)، وضع الترتيل، تسجيل التلاوة |
 | 🕌 عبادات أخرى | أذكار الصباح والمساء، أوقات الصلاة، اتجاه القبلة، تقويم هجري |
 | 🎨 التصميم وتجربة المستخدم | تحسين وضع القراءة، مقارنة التفاسير، دعم الشاشات الصغيرة |
@@ -126,8 +128,9 @@ ongoing charity; contributing to it is an act of worship and service to the Book
 **Quick start:** Fork → `git checkout -b feature/your-feature` → make sure `npm run build` passes →
 open a Pull Request (or an Issue to propose an idea first).
 
-**Open ideas (roadmap):** full English UI (i18n) · additional qira'at (Warsh, Qalun, Durri) · adhan times
-& qibla · more **Sunni-only** tafsir sources · automated tests · a11y & small-screen polish.
+**Open ideas (roadmap):** additional UI languages (Indonesian, Urdu, Turkish) · additional qira'at
+(Warsh, Qalun, Durri) · adhan times & qibla · more **Sunni-only** tafsir sources · automated tests ·
+a11y & small-screen polish.
 
 ---
 

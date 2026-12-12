@@ -9,8 +9,8 @@ import { AudioPlayer } from '../components/AudioPlayer'
 import { copyAyah, shareAyah } from '../components/Toast'
 import { karaokeText, wordToToken } from '../lib/karaoke'
 import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark } from '../lib/store'
+import { useI18n } from '../i18n/core'
 
-const REVELATION: Record<string, string> = { Meccan: 'مكية', Medinan: 'مدنية' }
 const FONT_MIN = 1.4
 const FONT_MAX = 3.2
 
@@ -18,6 +18,7 @@ export default function Reader() {
   const { n } = useParams()
   const num = Math.min(114, Math.max(1, Number(n) || 1))
   const [params] = useSearchParams()
+  const { t, lang } = useI18n()
 
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
@@ -165,40 +166,45 @@ export default function Reader() {
     return globalAyahNumber(meta, currentAyah, surahs)
   }, [surahs, surah, currentAyah, num])
 
-  const audioLabel = surah && currentAyah ? `${surah.name} — ${ar(currentAyah)}` : ''
+  const audioLabel =
+    surah && currentAyah
+      ? `${lang === 'ar' ? surah.name : surah.englishName} — ${ar(currentAyah)}`
+      : ''
 
-  if (error) return <div className="container empty">تعذّر تحميل المصحف: {error}</div>
+  if (error) return <div className="container empty">{t('reader.loadError', { error })}</div>
   if (!quran || !surah)
     return (
       <div className="container loading">
         <div className="spinner" />
-        جارٍ تحميل المصحف…
+        {t('reader.loading')}
       </div>
     )
 
   const prevNum = num > 1 ? num - 1 : null
   const nextNum = num < 114 ? num + 1 : null
+  const revelation =
+    surah.revelationType === 'Medinan' ? t('reader.revelationMedinan') : t('reader.revelationMeccan')
 
   return (
     <>
       <div className="reader-head">
         <div className="reader-head-inner">
           <Link className="btn ghost" to="/">
-            ← الفهرس
+            ← {t('app.index')}
           </Link>
           <span className="reader-title">
-            {surah.name}
+            {lang === 'ar' ? surah.name : surah.englishName}
             <small>
-              {ar(surah.numberOfAyahs)} آية · {REVELATION[surah.revelationType]}
+              {t('page.ayahCount', { n: ar(surah.numberOfAyahs) })} · {revelation}
             </small>
           </span>
           <span className="spacer" />
-          <div className="font-ctrl" role="group" aria-label="حجم الخط">
-            <button onClick={() => changeFont(-0.2)} aria-label="تصغير الخط">
-              أ−
+          <div className="font-ctrl" role="group" aria-label={t('reader.fontGroupLabel')}>
+            <button onClick={() => changeFont(-0.2)} aria-label={t('reader.fontSmaller')}>
+              {t('reader.fontMinus')}
             </button>
-            <span>الخط</span>
-            <button onClick={() => changeFont(0.2)} aria-label="تكبير الخط">
+            <span>{t('reader.fontLabel')}</span>
+            <button onClick={() => changeFont(0.2)} aria-label={t('reader.fontLarger')}>
               +
             </button>
           </div>
@@ -209,9 +215,9 @@ export default function Reader() {
               setBookmarks(toggleBookmark(num, selected))
             }}
             disabled={selected == null}
-            title={selected == null ? 'اختر آية أولاً' : 'حفظ كعلامة مرجعية'}
+            title={selected == null ? t('reader.bookmarkPickFirst') : t('reader.bookmarkSave')}
           >
-            {isBookmarked ? '★ محفوظة' : '☆ علامة'}
+            {isBookmarked ? t('reader.bookmarkSaved') : t('reader.bookmark')}
           </button>
           <button
             className="btn gold"
@@ -223,7 +229,7 @@ export default function Reader() {
               }
             }}
           >
-            تفسير
+            {t('reader.tafsir')}
           </button>
           <button
             className="btn"
@@ -233,7 +239,7 @@ export default function Reader() {
               setCurrentAyah(selected ?? 1)
             }}
           >
-            ▶ تلاوة
+            {t('reader.recite')}
           </button>
         </div>
       </div>
@@ -246,8 +252,8 @@ export default function Reader() {
           <Corner className="corner br" />
           <h2>{surah.name}</h2>
           <div className="sub">
-            {surah.englishName} — {surah.englishNameTranslation} · {ar(surah.numberOfAyahs)} آية ·{' '}
-            {REVELATION[surah.revelationType]}
+            {surah.englishName} — {surah.englishNameTranslation} ·{' '}
+            {t('page.ayahCount', { n: ar(surah.numberOfAyahs) })} · {revelation}
           </div>
           {hasBasmalaBanner(num) && <div className="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>}
         </header>
@@ -257,8 +263,8 @@ export default function Reader() {
           ref={bodyRef}
           style={{ fontSize: `${fontSize}rem` }}
           onClick={(e) => {
-            const t = e.target as HTMLElement
-            const el = t.closest('[data-ayah]') as HTMLElement | null
+            const target = e.target as HTMLElement
+            const el = target.closest('[data-ayah]') as HTMLElement | null
             if (el) openTafsir(Number(el.dataset.ayah))
           }}
         >
@@ -295,7 +301,7 @@ export default function Reader() {
                 }}
               >
                 {isPlayingAyah ? karaokeText(text, tok) : text}
-                {isSajdah(num, a.n) && <span className="sajdah-mark" title="آية سجدة">۩</span>}
+                {isSajdah(num, a.n) && <span className="sajdah-mark" title={t('reader.sajdahTitle')}>۩</span>}
                 <AyahMedallion n={a.n} />
               </span>
             )
@@ -310,7 +316,7 @@ export default function Reader() {
             maxWidth: 860,
             margin: '22px auto 0',
           }}
-          aria-label="تنقل بين السور"
+          aria-label={t('reader.surahNavLabel')}
         >
           {prevNum ? (
             <Link className="btn" to={`/surah/${prevNum}`}>
@@ -320,7 +326,7 @@ export default function Reader() {
             <span />
           )}
           <button className="btn gold" onClick={() => playFrom(1)}>
-            ▶ استماع للسورة كاملة
+            {t('reader.playWholeSurah')}
           </button>
           {nextNum ? (
             <Link className="btn" to={`/surah/${nextNum}`}>
@@ -343,7 +349,7 @@ export default function Reader() {
             }}
           >
             <button className="btn gold" onClick={() => openTafsir(selected)}>
-              فتح التفسير للآية {ar(selected)}
+              {t('reader.openTafsirFor', { n: ar(selected) })}
             </button>
             <button
               className="btn"
@@ -351,21 +357,21 @@ export default function Reader() {
                 playFrom(selected)
               }}
             >
-              تشغيل تلاوة الآية {ar(selected)}
+              {t('reader.playAyah', { n: ar(selected) })}
             </button>
             <button
               className="btn"
               onClick={() => copyAyah(surah.name, selected, surah.ayahs[selected - 1].text)}
-              title="نسخ نص الآية مع مرجعها"
+              title={t('reader.copyTitle')}
             >
-              📋 نسخ الآية
+              {t('reader.copyAyah')}
             </button>
             <button
               className="btn"
               onClick={() => shareAyah(surah.name, selected, surah.ayahs[selected - 1].text)}
-              title="مشاركة الآية"
+              title={t('reader.shareTitle')}
             >
-              ↗️ مشاركة
+              {t('reader.share')}
             </button>
           </div>
         )}
@@ -373,7 +379,7 @@ export default function Reader() {
         {bookmarks.length > 0 && (
           <div style={{ maxWidth: 860, margin: '34px auto 0' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--muted)', marginBottom: 10 }}>
-              علاماتك المرجعية في هذه السورة:
+              {t('reader.bookmarksHere')}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {bookmarks
@@ -387,7 +393,7 @@ export default function Reader() {
                       setSelected(b.ayah)
                     }}
                   >
-                    آية {ar(b.ayah)}
+                    {t('reader.ayahN', { n: ar(b.ayah) })}
                   </button>
                 ))}
             </div>

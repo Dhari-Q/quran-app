@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Surah, TafsirDef } from '../types'
 import { loadTafsir } from '../lib/data'
 import { ar, isSajdah } from '../lib/format'
+import { useI18n } from '../i18n/core'
 
 export const TAFSIRS: TafsirDef[] = [
   { slug: 'ibnkathir', name: 'ابن كثير', full: 'تفسير ابن كثير', author: 'إسماعيل بن عمر بن كثير' },
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, onNavigate }: Props) {
+  const { t } = useI18n()
   const [text, setText] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -49,14 +51,14 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
       .then((data) => {
         if (!alive) return
         const entry = data[String(surah.number)]?.[ayahN - 1]
-        setText(entry || 'لا يوجد تفسير لهذه الآية في هذا المجموعة.')
+        setText(entry || t('tafsir.noEntry'))
       })
       .catch((e) => alive && setError(e.message))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false
     }
-  }, [open, surah, ayahN, effSlug])
+  }, [open, surah, ayahN, effSlug, t])
 
   // التفسير الثاني (المقارنة)
   useEffect(() => {
@@ -69,13 +71,13 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
       .then((data) => {
         if (!alive) return
         const entry = data[String(surah.number)]?.[ayahN - 1]
-        setText2(entry || 'لا يوجد تفسير لهذه الآية في هذا المجموعة.')
+        setText2(entry || t('tafsir.noEntry'))
       })
-      .catch((e) => alive && setText2(`تعذّر تحميل التفسير: ${e.message}`))
+      .catch((e) => alive && setText2(t('tafsir.loadFailed', { msg: e.message })))
     return () => {
       alive = false
     }
-  }, [compare, open, surah, ayahN, effSlug2])
+  }, [compare, open, surah, ayahN, effSlug2, t])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,12 +99,12 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
       <aside className={`tafsir-panel ${open ? 'open' : ''} ${compare ? 'cmp' : ''}`} aria-hidden={!open}>
         <div className="tafsir-head">
           <div className="row">
-            <h3>التفسير</h3>
-            <button className="tafsir-close" onClick={onClose} aria-label="إغلاق">
+            <h3>{t('tafsir.title')}</h3>
+            <button className="tafsir-close" onClick={onClose} aria-label={t('tafsir.close')}>
               ✕
             </button>
           </div>
-          <div className="tafsir-select" role="tablist" aria-label="اختيار التفسير">
+          <div className="tafsir-select" role="tablist" aria-label={t('tafsir.select')}>
             {TAFSIRS.map((t) => (
               <button
                 key={t.slug}
@@ -117,15 +119,15 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
             <button
               className={`cmp-toggle ${compare ? 'on' : ''}`}
               aria-pressed={compare}
-              title="مقارنة تفسيرين جنباً إلى جنب"
+              title={t('tafsir.cmpTitle')}
               onClick={() => setCompare((c) => !c)}
             >
-              ⚖️ مقارنة
+              {t('tafsir.cmpToggle')}
             </button>
           </div>
           {compare && (
-            <div className="tafsir-select cmp-second" aria-label="اختيار التفسير الثاني">
-              <span className="cmp-label">مع</span>
+            <div className="tafsir-select cmp-second" aria-label={t('tafsir.selectSecond')}>
+              <span className="cmp-label">{t('tafsir.with')}</span>
               {TAFSIRS.filter((t) => t.slug !== slug).map((t) => (
                 <button
                   key={t.slug}
@@ -142,8 +144,8 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
             <div className="tafsir-ayah-ref">
               ﴿ {ayahText} ﴾
               <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginTop: 6, fontFamily: 'Plex Arabic' }}>
-                {surah.name} — الآية {ar(ayahN)}
-                {isSajdah(surah.number, ayahN) ? ' · آية سجدة' : ''}
+                {t('tafsir.ayahLabel', { surah: surah.name, n: ar(ayahN) })}
+                {isSajdah(surah.number, ayahN) ? t('tafsir.sajdah') : ''}
               </div>
             </div>
           )}
@@ -151,11 +153,11 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
 
         <div className="tafsir-body">
           {!surah || !ayahN ? (
-            <div className="loading">اختر آية من المصحف لعرض تفسيرها</div>
+            <div className="loading">{t('tafsir.pickAyah')}</div>
           ) : loading ? (
             <div className="loading">
               <div className="spinner" />
-              جارٍ تحميل {def.full}…
+              {t('tafsir.loading', { name: def.full })}
             </div>
           ) : error ? (
             <div className="empty">{error}</div>
@@ -167,7 +169,9 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
               </section>
               <section className="cmp-col">
                 <div className="cmp-head">{def2.full}</div>
-                <p className="tafsir-text">{text2 || <span className="loading">جارٍ تحميل…</span>}</p>
+                <p className="tafsir-text">
+                  {text2 || <span className="loading">{t('tafsir.loadingShort')}</span>}
+                </p>
               </section>
             </div>
           ) : (
@@ -182,14 +186,14 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
 
         <div className="tafsir-foot">
           <button className="btn" onClick={() => onNavigate(-1)} disabled={!surah || ayahN! <= 1}>
-            → الآية السابقة
+            {t('tafsir.prevAyah')}
           </button>
           <button
             className="btn"
             onClick={() => onNavigate(1)}
             disabled={!surah || ayahN! >= surah.numberOfAyahs}
           >
-            الآية التالية →
+            {t('tafsir.nextAyah')}
           </button>
         </div>
       </aside>

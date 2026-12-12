@@ -1,8 +1,12 @@
+import { getLang } from '../i18n/lang'
+
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
 
-/** تحويل الرقم إلى أرقام عربية-هندية */
+/** تحويل الرقم إلى أرقام عربية-هندية (تبقى غربية عند الواجهة الإنجليزية) */
 export function ar(n: number | string): string {
-  return String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)])
+  const s = String(n)
+  if (getLang() === 'en') return s
+  return s.replace(/\d/g, (d) => AR_DIGITS[Number(d)])
 }
 
 /** السور التي تُعرض بسم الله في ترويستها (عدا الفاتحة و التوبة) */

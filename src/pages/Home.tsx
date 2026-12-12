@@ -6,17 +6,19 @@ import { SurahCard } from '../components/SurahCard'
 import { Corner, Divider } from '../components/Ornaments'
 import { ar, normalizeForSearch, surahSearchText } from '../lib/format'
 import { getLastRead, getBookmarks, getLastPage } from '../lib/store'
+import { useI18n } from '../i18n/core'
 
 const FILTERS = [
-  { key: 'all', label: 'الكل' },
-  { key: 'meccan', label: 'مكية' },
-  { key: 'medinan', label: 'مدنية' },
-  { key: 'short', label: 'قصيرة ≤ ٢٠' },
-  { key: 'medium', label: 'متوسطة ٢١–٥٠' },
-  { key: 'long', label: 'طويلة > ٥٠' },
-]
+  { key: 'all', labelKey: 'home.filter.all' },
+  { key: 'meccan', labelKey: 'home.filter.meccan' },
+  { key: 'medinan', labelKey: 'home.filter.medinan' },
+  { key: 'short', labelKey: 'home.filter.short' },
+  { key: 'medium', labelKey: 'home.filter.medium' },
+  { key: 'long', labelKey: 'home.filter.long' },
+] as const
 
 export default function Home() {
+  const { t } = useI18n()
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
@@ -58,25 +60,25 @@ export default function Home() {
           <Corner className="corner tr" />
           <Corner className="corner bl" />
           <Corner className="corner br" />
-          <h1>المصحف الشريف</h1>
-          <p>قراءة كاملة برواية حفص · وتفاسير أهل السنة والجماعة</p>
+          <h1>{t('app.brand')}</h1>
+          <p>{t('home.heroSub')}</p>
           <div className="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
         </div>
 
         {lastSurah && (
           <div className="resume-bar">
             <div>
-              <div className="label">متابعة القراءة</div>
+              <div className="label">{t('home.resumeLabel')}</div>
               <div className="value">
-                {lastSurah.name} — الآية {ar(last!.ayah)}
+                {lastSurah.name} — {t('home.ayahOf', { n: ar(last!.ayah) })}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Link className="btn gold" to={`/surah/${lastSurah.number}?a=${last!.ayah}`}>
-                متابعة ←
+                {t('home.resumeBtn')}
               </Link>
               <Link className="btn" to={`/page/${getLastPage() || 1}`}>
-                📖 صفحة بصفحة
+                {t('home.pageByPage')}
               </Link>
             </div>
           </div>
@@ -84,13 +86,13 @@ export default function Home() {
         {!lastSurah && lastBookmark && (
           <div className="resume-bar">
             <div>
-              <div className="label">آخر علامة مرجعية</div>
+              <div className="label">{t('home.bookmarkLabel')}</div>
               <div className="value">
-                {lastBookmark.name} — الآية {ar(bookmarks[0].ayah)}
+                {lastBookmark.name} — {t('home.ayahOf', { n: ar(bookmarks[0].ayah) })}
               </div>
             </div>
             <Link className="btn gold" to={`/surah/${lastBookmark.number}?a=${bookmarks[0].ayah}`}>
-              فتح ←
+              {t('home.openBtn')}
             </Link>
           </div>
         )}
@@ -107,15 +109,15 @@ export default function Home() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ابحث عن سورة… (الاسم أو الرقم)"
-          aria-label="البحث عن سورة"
+          placeholder={t('home.searchPlaceholder')}
+          aria-label={t('home.searchAria')}
         />
-        <Link className="search-deep" to="/search" title="بحث نصي في القرآن كاملاً">
-          بحث داخل الآيات ←
+        <Link className="search-deep" to="/search" title={t('home.searchDeepTitle')}>
+          {t('home.searchDeepLabel')}
         </Link>
       </div>
 
-      <div className="filter-bar" role="group" aria-label="تصفية السور">
+      <div className="filter-bar" role="group" aria-label={t('home.filterAria')}>
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -123,21 +125,21 @@ export default function Home() {
             onClick={() => setFilter(f.key)}
             aria-pressed={filter === f.key}
           >
-            {f.label}
+            {t(f.labelKey)}
           </button>
         ))}
       </div>
 
-      {error && <div className="empty">تعذّر تحميل الفهرس: {error}</div>}
+      {error && <div className="empty">{t('home.loadError', { error })}</div>}
       {!surahs && !error && (
         <div className="loading">
           <div className="spinner" />
-          جارٍ تحميل الفهرس…
+          {t('home.loadingIndex')}
         </div>
       )}
-      {surahs && filtered.length === 0 && <div className="empty">لا توجد نتائج مطابقة</div>}
+      {surahs && filtered.length === 0 && <div className="empty">{t('home.noResults')}</div>}
       {surahs && filtered.length > 0 && (
-        <div className="grid-count">{filtered.length === 114 ? '١١٤ سورة' : `${ar(filtered.length)} سورة`}</div>
+        <div className="grid-count">{t('home.surahCount', { n: ar(filtered.length) })}</div>
       )}
 
       <div className="surah-grid">
@@ -155,7 +157,7 @@ export default function Home() {
           <div className="dev-invite-ayah">
             «مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»
           </div>
-          <h2>مفتوح للمطوّرين المسلمين</h2>
+          <h2>{t('home.devTitle')}</h2>
           <p>
             صُنع هذا التطبيق <b>لوجه الله</b> كصدقة جارية — مفتوح المصدر بالكامل، ونرحّب بمساهمتك في تطويره
             وإثرائه لخدمة كتاب الله.
@@ -166,7 +168,7 @@ export default function Home() {
           </p>
           <div className="dev-invite-actions">
             <a className="btn gold" href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
-              شارك في التطوير ←
+              {t('home.contributeBtn')}
             </a>
             <a
               className="btn"
@@ -174,7 +176,7 @@ export default function Home() {
               target="_blank"
               rel="noreferrer"
             >
-              اقترح ميزة 🌟
+              {t('home.suggestBtn')}
             </a>
           </div>
         </div>

@@ -1,6 +1,20 @@
 import { useEffect, useState } from 'react'
+import { AR, EN } from '../i18n/dict'
+import { getLang } from '../i18n/lang'
 
 let notify: ((msg: string) => void) | null = null
+
+/** ترجمة للدوال خارج React — تعتمد مخزن اللغة العام (مثل ar()) */
+function tt(key: string, vars?: Record<string, string | number>): string {
+  const dict = (getLang() === 'en' ? EN : AR) as Record<string, string>
+  let s = dict[key] ?? (AR as Record<string, string>)[key] ?? key
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      s = s.split(`{${k}}`).join(String(v))
+    }
+  }
+  return s
+}
 
 /** يعرض إشعاراً قصيراً في أسفل الشاشة */
 export function toast(msg: string) {
@@ -35,7 +49,7 @@ export async function copyAyah(surahName: string, ayahN: number, text: string) {
   const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]`
   try {
     await navigator.clipboard.writeText(payload)
-    toast('تم نسخ الآية ✓')
+    toast(tt('toast.copied'))
     return true
   } catch {
     // بديل: textarea + execCommand (يعمل حتى إن رُفضت Clipboard API)
@@ -47,10 +61,10 @@ export async function copyAyah(surahName: string, ayahN: number, text: string) {
       ta.select()
       const ok = document.execCommand('copy')
       ta.remove()
-      toast(ok ? 'تم نسخ الآية ✓' : 'تعذّر النسخ')
+      toast(ok ? tt('toast.copied') : tt('toast.copyFailed'))
       return ok
     } catch {
-      toast('تعذّر النسخ')
+      toast(tt('toast.copyFailed'))
       return false
     }
   }
@@ -61,7 +75,7 @@ export async function shareAyah(surahName: string, ayahN: number, text: string) 
   const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]`
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: `${surahName} — الآية ${ayahN}`, text: payload })
+      await navigator.share({ title: tt('toast.shareTitle', { name: surahName, n: ayahN }), text: payload })
       return true
     } catch {
       return false

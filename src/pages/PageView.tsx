@@ -9,6 +9,7 @@ import { AudioPlayer } from '../components/AudioPlayer'
 import { copyAyah, shareAyah } from '../components/Toast'
 import { karaokeText, wordToToken } from '../lib/karaoke'
 import { getPrefs, setLastPage, setPrefs } from '../lib/store'
+import { useI18n } from '../i18n/core'
 
 const MAX_PAGE = 604
 const FONT_MIN = 1.4
@@ -26,6 +27,7 @@ export default function PageView() {
   const { n } = useParams()
   const pageNum = clamp(Number(n) || 1, 1, MAX_PAGE)
   const navigate = useNavigate()
+  const { t, lang } = useI18n()
 
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
@@ -86,23 +88,25 @@ export default function PageView() {
     [pageNum, navigate],
   )
 
-  // لوحة المفاتيح: يسار = التالية (اتجاه القراءة العربي)
+  // لوحة المفاتيح: يتبع اتجاه الواجهة (عربي: يسار = التالية · إنجليزي: يمين = التالية)
   useEffect(() => {
+    const fwd = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight'
+    const back = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft'
     const onKey = (e: KeyboardEvent) => {
       if (tafsirOpen) return
-      const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
-      if (e.key === 'ArrowLeft') {
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
+      if (e.key === fwd) {
         e.preventDefault()
         go(1)
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === back) {
         e.preventDefault()
         go(-1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, tafsirOpen])
+  }, [go, tafsirOpen, lang])
 
   // السحب باللمس: سحب لليسار = الصفحة التالية
   const touchX = useRef<number | null>(null)
@@ -114,7 +118,8 @@ export default function PageView() {
     const dx = e.changedTouches[0].clientX - touchX.current
     touchX.current = null
     if (Math.abs(dx) < 60 || tafsirOpen) return
-    go(dx < 0 ? 1 : -1)
+    // اتجاه السحب يعكس مع اتجاه الواجهة
+    go((dx < 0) === (lang === 'ar') ? 1 : -1)
   }
 
   const openTafsir = useCallback((s: number, a: number) => {
@@ -179,7 +184,10 @@ export default function PageView() {
     return globalAyahNumber(surahs[playing.s - 1], playing.a, surahs)
   }, [surahs, playing])
 
-  const audioLabel = surahs && playing ? `${surahs[playing.s - 1].name} — ${ar(playing.a)}` : ''
+  const audioLabel =
+    surahs && playing
+      ? `${lang === 'ar' ? surahs[playing.s - 1].name : surahs[playing.s - 1].englishName} — ${ar(playing.a)}`
+      : ''
 
   /* ------------------------------ بناء محتوى الصفحة ------------------------------ */
   const content = useMemo<ReactNode[]>(() => {
@@ -194,10 +202,10 @@ export default function PageView() {
             className="page-surah"
             key={`h${s}-${idx}`}
             to={`/surah/${s}`}
-            title={`عرض ${meta.name} بالآيات`}
+            title={t('page.viewSurahByAyahs', { name: meta.name })}
           >
             <span className="name">{meta.name}</span>
-            <span className="meta">{ar(meta.numberOfAyahs)} آية</span>
+            <span className="meta">{t('page.ayahCount', { n: ar(meta.numberOfAyahs) })}</span>
           </Link>,
         )
         if (hasBasmalaBanner(s)) {
@@ -242,40 +250,40 @@ export default function PageView() {
           }}
         >
           {karaoke ? karaokeText(text, tok) : text}
-          {isSajdah(s, a) && <span className="sajdah-mark" title="آية سجدة">۩</span>}
+          {isSajdah(s, a) && <span className="sajdah-mark" title={t('reader.sajdahTitle')}>۩</span>}
           <AyahMedallion n={a} uid={`${s}-${a}`} />
         </span>,
       )
     })
     return out
-  }, [quran, page, sel, playing, audioOn, wordW, hidden, revealed, openTafsir])
+  }, [quran, page, sel, playing, audioOn, wordW, hidden, revealed, openTafsir, t])
 
-  if (error) return <div className="container empty">تعذّر تحميل المصحف: {error}</div>
+  if (error) return <div className="container empty">{t('reader.loadError', { error })}</div>
   if (!quran || !pages || !page)
     return (
       <div className="container loading">
         <div className="spinner" />
-        جارٍ تحميل صفحات المصحف…
+        {t('page.loading')}
       </div>
     )
 
   const firstSurah = quran.surahs[page.ayahs[0][0] - 1]
   const selSurah = sel ? quran.surahs[sel.s - 1] : null
   const uniqueSurahs = [...new Set(page.ayahs.map(([s]) => s))]
-  const pageNames = uniqueSurahs.map((s) => quran.surahs[s - 1].name).join('، ')
+  const pageNames = uniqueSurahs
+    .map((s) => quran.surahs[s - 1].name)
+    .join(lang === 'ar' ? '، ' : ', ')
 
   return (
     <>
       <div className="reader-head">
         <div className="reader-head-inner">
           <Link className="btn ghost" to="/">
-            ← الفهرس
+            ← {t('app.index')}
           </Link>
           <span className="reader-title">
-            صفحة {ar(pageNum)}
-            <small>
-              من ٦٠٤ · الجزء {ar(page.juz)}
-            </small>
+            {t('page.pageN', { n: ar(pageNum) })}
+            <small>{t('page.pageOfTotal', { n: ar(page.juz) })}</small>
           </span>
           <span className="spacer" />
           <form className="page-jump" onSubmit={submitJump}>
@@ -285,30 +293,34 @@ export default function PageView() {
               max={MAX_PAGE}
               value={jump}
               onChange={(e) => setJump(e.target.value)}
-              aria-label="رقم الصفحة"
+              aria-label={t('page.pageNumberLabel')}
             />
             <button className="btn" type="submit">
-              انتقال
+              {t('page.go')}
             </button>
           </form>
-          <div className="font-ctrl" role="group" aria-label="حجم الخط">
-            <button onClick={() => changeFont(-0.2)} aria-label="تصغير الخط">
-              أ−
+          <div className="font-ctrl" role="group" aria-label={t('reader.fontGroupLabel')}>
+            <button onClick={() => changeFont(-0.2)} aria-label={t('reader.fontSmaller')}>
+              {t('reader.fontMinus')}
             </button>
-            <span>الخط</span>
-            <button onClick={() => changeFont(0.2)} aria-label="تكبير الخط">
+            <span>{t('reader.fontLabel')}</span>
+            <button onClick={() => changeFont(0.2)} aria-label={t('reader.fontLarger')}>
               +
             </button>
           </div>
           <button
             className="btn"
             onClick={() => playFrom(sel?.s ?? page.ayahs[0][0], sel?.a ?? page.ayahs[0][1])}
-            title="تلاوة من هنا"
+            title={t('page.reciteFromHere')}
           >
-            ▶ تلاوة
+            {t('reader.recite')}
           </button>
-          <Link className="btn ghost" to={`/surah/${firstSurah.number}`} title="عرض السورة بالآيات">
-            📖 بالآيات
+          <Link
+            className="btn ghost"
+            to={`/surah/${firstSurah.number}`}
+            title={t('page.viewSurahByAyahs', { name: firstSurah.name })}
+          >
+            {t('page.byAyahs')}
           </Link>
         </div>
       </div>
@@ -330,45 +342,45 @@ export default function PageView() {
           </div>
 
           <div className="page-foot">
-            <span className="side">الجزء {ar(page.juz)}</span>
-            <span className="num" aria-label={`صفحة ${pageNum}`}>
+            <span className="side">{t('page.juz', { n: ar(page.juz) })}</span>
+            <span className="num" aria-label={t('page.pageN', { n: pageNum })}>
               {ar(pageNum)}
             </span>
             <span className="side">{pageNames}</span>
           </div>
         </div>
 
-        <nav className="page-nav" aria-label="تنقل بين الصفحات">
+        <nav className="page-nav" aria-label={t('page.navLabel')}>
           <button className="btn" onClick={() => go(-1)} disabled={pageNum <= 1}>
-            → السابقة
+            {t('page.prev')}
           </button>
-          <div className="page-nav-hint">اسحب أو استخدم أسهم لوحة المفاتيح ←→</div>
+          <div className="page-nav-hint">{t('page.navHint')}</div>
           <button className="btn gold" onClick={() => go(1)} disabled={pageNum >= MAX_PAGE}>
-            التالية ←
+            {t('page.next')}
           </button>
         </nav>
 
         {sel && selSurah && (
           <div className="sel-actions">
             <button className="btn gold" onClick={() => setTafsirOpen(true)}>
-              فتح التفسير للآية {ar(sel.a)}
+              {t('reader.openTafsirFor', { n: ar(sel.a) })}
             </button>
             <button className="btn" onClick={() => playFrom(sel.s, sel.a)}>
-              تشغيل تلاوة الآية {ar(sel.a)}
+              {t('reader.playAyah', { n: ar(sel.a) })}
             </button>
             <button
               className="btn"
               onClick={() => copyAyah(selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
-              title="نسخ نص الآية مع مرجعها"
+              title={t('reader.copyTitle')}
             >
-              📋 نسخ الآية
+              {t('reader.copyAyah')}
             </button>
             <button
               className="btn"
               onClick={() => shareAyah(selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
-              title="مشاركة الآية"
+              title={t('reader.shareTitle')}
             >
-              ↗️ مشاركة
+              {t('reader.share')}
             </button>
           </div>
         )}

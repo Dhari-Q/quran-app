@@ -4,6 +4,7 @@ import { getPrefs, setPrefs } from '../lib/store'
 import { ar } from '../lib/format'
 import { downloadAudio, isAudioCached, removeAudio } from '../lib/audioCache'
 import { toast } from './Toast'
+import { useI18n } from '../i18n/core'
 import type { AyahTiming, SegmentsData } from '../types'
 
 /** ترتيب قيم التكرار: ١ ثم ٣ ثم ٥ ثم ∞ (الصفر = بلا حد) */
@@ -73,6 +74,7 @@ export function AudioPlayer({
   hidden,
   onToggleHidden,
 }: Props) {
+  const { t } = useI18n()
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -105,6 +107,8 @@ export function AudioPlayer({
 
   const onNextRef = useRef(onNext)
   onNextRef.current = onNext
+  const onPrevRef = useRef(onPrev)
+  onPrevRef.current = onPrev
   const onWordRef = useRef(onWord)
   onWordRef.current = onWord
   const lastWordRef = useRef<number | null>(null)
@@ -142,14 +146,14 @@ export function AudioPlayer({
       if (hasAudio) {
         await removeAudio(src)
         setHasAudio(false)
-        toast('أُزيلت التلاوة من التنزيلات')
+        toast(t('toast.dlRemoved'))
       } else {
         await downloadAudio(src)
         setHasAudio(true)
-        toast('تم تنزيل التلاوة ✓ — متاحة الآن دون اتصال')
+        toast(t('toast.dlDone'))
       }
     } catch {
-      toast('تعذّر التنزيل — تحقق من الاتصال')
+      toast(t('toast.dlFailed'))
     } finally {
       setDlBusy(false)
     }
@@ -357,6 +361,64 @@ export function AudioPlayer({
   // 8) تنظيف مؤقّت الفاصل عند مغادرة الصفحة
   useEffect(() => clearGap, [])
 
+  // 9) أزرار التشغيل على شاشة القفل (Media Session API)
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return
+    const ms = navigator.mediaSession
+    if (!visible || !src) {
+      try {
+        ms.metadata = null
+        ms.playbackState = 'paused'
+      } catch {
+        /* تجاهل */
+      }
+      // إلغاء تسجيل الأزرار كي لا يتحكم شاشة القفل بمشغل مُغلق
+      const clear = (a: MediaSessionAction) => {
+        try {
+          ms.setActionHandler(a, null)
+        } catch {
+          /* تجاهل */
+        }
+      }
+      clear('play')
+      clear('pause')
+      clear('previoustrack')
+      clear('nexttrack')
+      return
+    }
+    try {
+      ms.metadata = new MediaMetadata({
+        title: label || t('app.brand'),
+        artist: rec.name,
+        album: t('app.brand'),
+      })
+    } catch {
+      /* تجاهل */
+    }
+    ms.playbackState = playing ? 'playing' : 'paused'
+    const set = (a: MediaSessionAction, h: MediaSessionActionHandler | null) => {
+      try {
+        ms.setActionHandler(a, h)
+      } catch {
+        /* تجاهل */
+      }
+    }
+    set('play', () => {
+      audioRef.current?.play().catch(() => undefined)
+    })
+    set('pause', () => {
+      audioRef.current?.pause()
+    })
+    set('previoustrack', () => {
+      clearGap()
+      onPrevRef.current()
+    })
+    set('nexttrack', () => {
+      advance()
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, src, label, rec.name, playing, t])
+
   const toggle = () => {
     const el = audioRef.current
     if (!el || !src) return
@@ -376,7 +438,7 @@ export function AudioPlayer({
   const pct = duration ? (progress / duration) * 100 : 0
 
   return (
-    <div className={`player ${visible ? 'on' : ''}`} role="region" aria-label="مشغل التلاوة">
+    <div className={`player ${visible ? 'on' : ''}`} role="region" aria-label={t('player.regionLabel')}>
       <audio
         ref={audioRef}
         src={src || undefined}
@@ -385,15 +447,15 @@ export function AudioPlayer({
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => {
           const el = e.currentTarget
-          const t = el.currentTime
+          const now = el.currentTime
           if (entry && ayah != null) {
             const from = entry[0] / 1000
             const to = entry[1] / 1000
-            setProgress(Math.max(0, Math.min(t - from, to - from)))
+            setProgress(Math.max(0, Math.min(now - from, to - from)))
             setDuration(Math.max(0, to - from))
-            if (!el.paused && t >= to - 0.03) advance()
+            if (!el.paused && now >= to - 0.03) advance()
           } else {
-            setProgress(t)
+            setProgress(now)
             setDuration(el.duration || 0)
           }
         }}
@@ -405,20 +467,24 @@ export function AudioPlayer({
         onError={() => setErr(true)}
       />
       <div className="player-row">
-        <button className="icon-btn" onClick={onPrev} aria-label="الآية السابقة" title="السابقة">
+        <button className="icon-btn" onClick={onPrev} aria-label={t('player.prevAyah')} title={t('player.prev')}>
           ⏮
         </button>
-        <button className="icon-btn main" onClick={toggle} aria-label={playing ? 'إيقاف' : 'تشغيل'}>
+        <button className="icon-btn main" onClick={toggle} aria-label={playing ? t('player.pause') : t('player.play')}>
           {playing ? '⏸' : '▶'}
         </button>
-        <button className="icon-btn" onClick={onNext} aria-label="الآية التالية" title="التالية">
+        <button className="icon-btn" onClick={onNext} aria-label={t('player.nextAyah')} title={t('player.next')}>
           ⏭
         </button>
         <button
           className={`icon-btn ${repeat !== 1 ? 'on' : ''}`}
           onClick={changeRepeat}
-          aria-label={`تكرار الآية — حالياً ${repeat === 0 ? 'بلا حد' : ar(repeat) + ' مرات'}`}
-          title="عدد تكرارات الآية — اضغط للتبديل (١ / ٣ / ٥ / ∞)"
+          aria-label={
+            repeat === 0
+              ? t('player.repeatAriaUnlimited')
+              : t('player.repeatAriaN', { n: ar(repeat) })
+          }
+          title={t('player.repeatTitle')}
         >
           {repeat === 0 ? '∞' : `×${ar(repeat)}`}
         </button>
@@ -426,8 +492,8 @@ export function AudioPlayer({
           className={`icon-btn ${hidden ? 'on' : ''}`}
           onClick={onToggleHidden}
           aria-pressed={hidden}
-          aria-label={hidden ? 'إظهار النص' : 'إخفاء النص لاختبار الحفظ'}
-          title={hidden ? 'إظهار النص' : 'أخفِ النص واختبر حفظك — اضغط أي آية لكشفها'}
+          aria-label={hidden ? t('player.showText') : t('player.hideText')}
+          title={hidden ? t('player.showText') : t('player.hideTextTitle')}
         >
           {hidden ? '🙈' : '👁'}
         </button>
@@ -435,12 +501,8 @@ export function AudioPlayer({
           className={`icon-btn ${hasAudio ? 'on' : ''}`}
           onClick={toggleDownload}
           disabled={dlBusy}
-          aria-label={hasAudio ? 'حذف التلاوة من التنزيلات' : 'تنزيل التلاوة للاستماع دون اتصال'}
-          title={
-            hasAudio
-              ? 'مُنزَّلة — اضغط للحذف من الجهاز'
-              : 'تنزيل صوت السورة كاملة للاستماع دون اتصال'
-          }
+          aria-label={hasAudio ? t('player.dlDelete') : t('player.dlDownload')}
+          title={hasAudio ? t('player.dlDeleteTitle') : t('player.dlDownloadTitle')}
         >
           {dlBusy ? '⏳' : hasAudio ? '✓' : '⬇'}
         </button>
@@ -448,16 +510,18 @@ export function AudioPlayer({
           {label}
           <small>
             {err
-              ? 'تعذّر التحميل — تحقق من الاتصال'
+              ? t('player.errLoad')
               : cycle > 0
-                ? `الدورة ${ar(cycle + 1)}${repeat === 0 ? '' : ` من ${ar(repeat)}`}`
+                ? repeat === 0
+                  ? t('player.cycle', { n: ar(cycle + 1) })
+                  : t('player.cycleOf', { n: ar(cycle + 1), m: ar(repeat) })
                 : rec.name}
           </small>
         </div>
         <select
           value={reciter}
           onChange={(e) => onReciterChange(e.target.value)}
-          aria-label="اختيار القارئ"
+          aria-label={t('player.reciterSelect')}
         >
           {RECITERS.map((r) => (
             <option key={r.id} value={r.id}>
@@ -465,7 +529,7 @@ export function AudioPlayer({
             </option>
           ))}
         </select>
-        <button className="close" onClick={onClose} aria-label="إغلاق المشغل">
+        <button className="close" onClick={onClose} aria-label={t('player.close')}>
           ✕
         </button>
       </div>

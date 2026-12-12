@@ -8,6 +8,7 @@ import { BrandMark } from './components/Ornaments'
 import { ToastHost } from './components/Toast'
 import { TAFSIRS } from './components/TafsirPanel'
 import { getLastPage } from './lib/store'
+import { I18nProvider, useI18n } from './i18n/core'
 import './styles.css'
 
 function ScrollToTop() {
@@ -19,6 +20,7 @@ function ScrollToTop() {
 }
 
 function Header() {
+  const { t, toggleLang } = useI18n()
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -27,28 +29,36 @@ function Header() {
             <BrandMark />
           </span>
           <span>
-            <span className="brand-title">المصحف الشريف</span>
-            <div className="brand-sub">تفاسير أهل السنة والجماعة</div>
+            <span className="brand-title">{t('app.brand')}</span>
+            <div className="brand-sub">{t('app.brandSub')}</div>
           </span>
         </a>
         <div className="topbar-actions">
-          <a className="btn ghost" href="#/search" title="البحث في نص القرآن">
-            🔍 بحث
+          <a className="btn ghost" href="#/search" title={t('app.searchTitle')}>
+            {t('app.search')}
           </a>
           <a
             className="btn ghost"
             href={`#/page/${getLastPage() || 1}`}
-            title="المصحف صفحة بصفحة"
+            title={t('app.mushafTitle')}
             onClick={(e) => {
               e.preventDefault()
               window.location.hash = `#/page/${getLastPage() || 1}`
             }}
           >
-            📖 المصحف
+            {t('app.mushaf')}
           </a>
           <a className="btn ghost" href="#/">
-            الفهرس
+            {t('app.index')}
           </a>
+          <button
+            className="btn ghost lang-btn"
+            onClick={toggleLang}
+            title={t('app.langSwitchTitle')}
+            aria-label={t('app.langSwitchTitle')}
+          >
+            🌐 {t('app.langSwitch')}
+          </button>
         </div>
       </div>
     </header>
@@ -56,14 +66,15 @@ function Header() {
 }
 
 function Footer() {
+  const { t, lang } = useI18n()
+  const join = lang === 'ar' ? '، ' : ', '
   return (
     <footer>
-      النص القرآني برواية حفص عن عاصم · التفاسير:{' '}
-      {TAFSIRS.map((t) => t.full).join('، ')}
+      {t('app.footerText', { tafsirs: TAFSIRS.map((x) => x.full).join(join) })}
       <br />
       صُنع <span className="heart"> ♥ </span> <b>لوجه الله</b> — صدقة جارية · Made for the sake of Allah
       <br />
-      مفتوح المصدر ومرحّب بمطوّري المسلمين للمساهمة فيه ·{' '}
+      {t('app.footerOss')}{' '}
       <a href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
         github.com/dhariq/quran-app
       </a>
@@ -73,23 +84,25 @@ function Footer() {
 
 export default function App() {
   return (
-    <HashRouter>
-      <div className="bg-decor" aria-hidden="true" />
-      <div className="app">
-        <Header />
-        <main>
-          <ScrollToTop />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/surah/:n" element={<Reader />} />
-            <Route path="/page/:n" element={<PageView />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="*" element={<Home />} />
-          </Routes>
-        </main>
-        <Footer />
-        <ToastHost />
-      </div>
-    </HashRouter>
+    <I18nProvider>
+      <HashRouter>
+        <div className="bg-decor" aria-hidden="true" />
+        <div className="app">
+          <Header />
+          <main>
+            <ScrollToTop />
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/surah/:n" element={<Reader />} />
+              <Route path="/page/:n" element={<PageView />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </main>
+          <Footer />
+          <ToastHost />
+        </div>
+      </HashRouter>
+    </I18nProvider>
   )
 }
