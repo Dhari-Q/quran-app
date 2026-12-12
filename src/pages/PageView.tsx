@@ -6,6 +6,7 @@ import { ar, hasBasmalaBanner, isSajdah, stripBasmala } from '../lib/format'
 import { AyahMedallion, Corner } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
 import { AudioPlayer } from '../components/AudioPlayer'
+import { OptionsMenu } from '../components/OptionsMenu'
 import { copyAyah, shareAyah } from '../components/Toast'
 import { karaokeText, wordToToken } from '../lib/karaoke'
 import { getPrefs, setLastPage, setPrefs } from '../lib/store'
@@ -286,42 +287,67 @@ export default function PageView() {
             <small>{t('page.pageOfTotal', { n: ar(page.juz) })}</small>
           </span>
           <span className="spacer" />
-          <form className="page-jump" onSubmit={submitJump}>
-            <input
-              type="number"
-              min={1}
-              max={MAX_PAGE}
-              value={jump}
-              onChange={(e) => setJump(e.target.value)}
-              aria-label={t('page.pageNumberLabel')}
-            />
-            <button className="btn" type="submit">
-              {t('page.go')}
-            </button>
-          </form>
-          <div className="font-ctrl" role="group" aria-label={t('reader.fontGroupLabel')}>
-            <button onClick={() => changeFont(-0.2)} aria-label={t('reader.fontSmaller')}>
-              {t('reader.fontMinus')}
-            </button>
-            <span>{t('reader.fontLabel')}</span>
-            <button onClick={() => changeFont(0.2)} aria-label={t('reader.fontLarger')}>
-              +
-            </button>
-          </div>
-          <button
-            className="btn"
-            onClick={() => playFrom(sel?.s ?? page.ayahs[0][0], sel?.a ?? page.ayahs[0][1])}
-            title={t('page.reciteFromHere')}
-          >
-            {t('reader.recite')}
-          </button>
-          <Link
-            className="btn ghost"
-            to={`/surah/${firstSurah.number}`}
-            title={t('page.viewSurahByAyahs', { name: firstSurah.name })}
-          >
-            {t('page.byAyahs')}
-          </Link>
+          <OptionsMenu label={t('app.menu')}>
+            {(close) => (
+              <>
+                <form
+                  className="page-jump menu-jump"
+                  onSubmit={(e) => {
+                    submitJump(e)
+                    close()
+                  }}
+                >
+                  <input
+                    type="number"
+                    min={1}
+                    max={MAX_PAGE}
+                    value={jump}
+                    onChange={(e) => setJump(e.target.value)}
+                    aria-label={t('page.pageNumberLabel')}
+                    placeholder={t('page.pageNumberLabel')}
+                  />
+                  <button className="btn" type="submit">
+                    {t('page.go')}
+                  </button>
+                </form>
+                <div className="font-ctrl menu-font" role="group" aria-label={t('reader.fontGroupLabel')}>
+                  <button
+                    onClick={() => changeFont(-0.2)}
+                    aria-label={t('reader.fontSmaller')}
+                    title={t('reader.fontSmaller')}
+                  >
+                    {t('reader.fontMinus')}
+                  </button>
+                  <span>{t('reader.fontLabel')}</span>
+                  <button
+                    onClick={() => changeFont(0.2)}
+                    aria-label={t('reader.fontLarger')}
+                    title={t('reader.fontLarger')}
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  className="btn ghost menu-item"
+                  onClick={() => {
+                    playFrom(sel?.s ?? page.ayahs[0][0], sel?.a ?? page.ayahs[0][1])
+                    close()
+                  }}
+                  title={t('page.reciteFromHere')}
+                >
+                  {t('reader.recite')}
+                </button>
+                <a
+                  className="btn ghost menu-item"
+                  href={`#/surah/${firstSurah.number}`}
+                  title={t('page.viewSurahByAyahs', { name: firstSurah.name })}
+                  onClick={close}
+                >
+                  {t('page.byAyahs')}
+                </a>
+              </>
+            )}
+          </OptionsMenu>
         </div>
       </div>
 

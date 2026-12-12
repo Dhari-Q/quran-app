@@ -6,6 +6,7 @@ import { ar, hasBasmalaBanner, isSajdah, stripBasmala } from '../lib/format'
 import { Corner, AyahMedallion } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
 import { AudioPlayer } from '../components/AudioPlayer'
+import { OptionsMenu } from '../components/OptionsMenu'
 import { copyAyah, shareAyah } from '../components/Toast'
 import { karaokeText, wordToToken } from '../lib/karaoke'
 import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark } from '../lib/store'
@@ -199,48 +200,65 @@ export default function Reader() {
             </small>
           </span>
           <span className="spacer" />
-          <div className="font-ctrl" role="group" aria-label={t('reader.fontGroupLabel')}>
-            <button onClick={() => changeFont(-0.2)} aria-label={t('reader.fontSmaller')}>
-              {t('reader.fontMinus')}
-            </button>
-            <span>{t('reader.fontLabel')}</span>
-            <button onClick={() => changeFont(0.2)} aria-label={t('reader.fontLarger')}>
-              +
-            </button>
-          </div>
-          <button
-            className={`btn ${selected && isBookmarked ? 'gold' : ''}`}
-            onClick={() => {
-              if (selected == null) return
-              setBookmarks(toggleBookmark(num, selected))
-            }}
-            disabled={selected == null}
-            title={selected == null ? t('reader.bookmarkPickFirst') : t('reader.bookmarkSave')}
-          >
-            {isBookmarked ? t('reader.bookmarkSaved') : t('reader.bookmark')}
-          </button>
-          <button
-            className="btn gold"
-            onClick={() => {
-              if (selected == null) {
-                openTafsir(1)
-              } else {
-                setTafsirOpen(true)
-              }
-            }}
-          >
-            {t('reader.tafsir')}
-          </button>
-          <button
-            className="btn"
-            onClick={() => {
-              setAutoPlay(true)
-              setAudioOn(true)
-              setCurrentAyah(selected ?? 1)
-            }}
-          >
-            {t('reader.recite')}
-          </button>
+          <OptionsMenu label={t('app.menu')}>
+            {(close) => (
+              <>
+                <div className="font-ctrl menu-font" role="group" aria-label={t('reader.fontGroupLabel')}>
+                  <button
+                    onClick={() => changeFont(-0.2)}
+                    aria-label={t('reader.fontSmaller')}
+                    title={t('reader.fontSmaller')}
+                  >
+                    {t('reader.fontMinus')}
+                  </button>
+                  <span>{t('reader.fontLabel')}</span>
+                  <button
+                    onClick={() => changeFont(0.2)}
+                    aria-label={t('reader.fontLarger')}
+                    title={t('reader.fontLarger')}
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  className={`btn ghost menu-item ${selected && isBookmarked ? 'gold' : ''}`}
+                  onClick={() => {
+                    if (selected == null) return
+                    setBookmarks(toggleBookmark(num, selected))
+                    close()
+                  }}
+                  disabled={selected == null}
+                  title={selected == null ? t('reader.bookmarkPickFirst') : t('reader.bookmarkSave')}
+                >
+                  {isBookmarked ? t('reader.bookmarkSaved') : t('reader.bookmark')}
+                </button>
+                <button
+                  className="btn ghost menu-item"
+                  onClick={() => {
+                    if (selected == null) {
+                      openTafsir(1)
+                    } else {
+                      setTafsirOpen(true)
+                    }
+                    close()
+                  }}
+                >
+                  {t('reader.tafsir')}
+                </button>
+                <button
+                  className="btn ghost menu-item"
+                  onClick={() => {
+                    setAutoPlay(true)
+                    setAudioOn(true)
+                    setCurrentAyah(selected ?? 1)
+                    close()
+                  }}
+                >
+                  {t('reader.recite')}
+                </button>
+              </>
+            )}
+          </OptionsMenu>
         </div>
       </div>
 

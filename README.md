@@ -42,6 +42,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **تنزيل التلاوة دون اتصال**: زر ⬇ في المشغل يحفظ صوت السورة كاملًا في الجهاز،
   والنصوص والتوقيتات تُخبَّأ تلقائياً — استمع في أي مكان بلا إنترنت
 - **واجهة ثنائية اللغة** عربي/إنجليزي بمبدّل 🌐 واحد — يتبع الاتجاه تلقائياً (RTL/LTR)
+- **واجهة نظيفة ومركّزة**: كل الخيارات الثانوية (بحث، حجم الخط، علامة، تفسير، تلاوة، انتقال)
+  مخبّئة في قائمة ☰ واحدة — لا شيء يزاحم نص القرآن
 - **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية
 - **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة
 - **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
@@ -60,6 +62,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Offline recitation audio**: the ⬇ button in the player saves the whole surah's audio on the device,
   and texts/timings are cached automatically — listen anywhere without internet
 - **Bilingual UI** — Arabic/English with a single 🌐 toggle and automatic RTL/LTR layout
+- **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir,
+  recitation, page jump) is tucked into one ☰ menu — nothing competes with the Quran text
 - **Full-text search** across the Quran + copy & share ayahs
 - **PWA** — installable and fully offline after the first visit
 - **Reading progress & bookmarks** saved locally

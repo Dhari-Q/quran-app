@@ -5,6 +5,7 @@ import Reader from './pages/Reader'
 import Search from './pages/Search'
 import PageView from './pages/PageView'
 import { BrandMark } from './components/Ornaments'
+import { OptionsMenu } from './components/OptionsMenu'
 import { ToastHost } from './components/Toast'
 import { TAFSIRS } from './components/TafsirPanel'
 import { getLastPage } from './lib/store'
@@ -34,23 +35,6 @@ function Header() {
           </span>
         </a>
         <div className="topbar-actions">
-          <a className="btn ghost" href="#/search" title={t('app.searchTitle')}>
-            {t('app.search')}
-          </a>
-          <a
-            className="btn ghost"
-            href={`#/page/${getLastPage() || 1}`}
-            title={t('app.mushafTitle')}
-            onClick={(e) => {
-              e.preventDefault()
-              window.location.hash = `#/page/${getLastPage() || 1}`
-            }}
-          >
-            {t('app.mushaf')}
-          </a>
-          <a className="btn ghost" href="#/">
-            {t('app.index')}
-          </a>
           <button
             className="btn ghost lang-btn"
             onClick={toggleLang}
@@ -59,6 +43,26 @@ function Header() {
           >
             🌐 {t('app.langSwitch')}
           </button>
+          <OptionsMenu label={t('app.menu')}>
+            {(close) => (
+              <>
+                <a className="btn ghost menu-item" href="#/search" title={t('app.searchTitle')} onClick={close}>
+                  {t('app.search')}
+                </a>
+                <a
+                  className="btn ghost menu-item"
+                  href={`#/page/${getLastPage() || 1}`}
+                  title={t('app.mushafTitle')}
+                  onClick={close}
+                >
+                  {t('app.mushaf')}
+                </a>
+                <a className="btn ghost menu-item" href="#/" onClick={close}>
+                  {t('app.index')}
+                </a>
+              </>
+            )}
+          </OptionsMenu>
         </div>
       </div>
     </header>
