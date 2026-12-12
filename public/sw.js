@@ -6,14 +6,23 @@ const FONTS_CACHE = `${VERSION}-fonts`
 /** تنزيلات التلاوة الصوتية — اسم ثابت يبقى عبر تحديثات النسخ فلا تُحذف */
 const AUDIO_CACHE = 'quran-audio-v1'
 
-// الملفات الأساسية المخبأة عند التثبيت
+// الملفات الأساسية المخبأة عند التثبيت (بلا تخزين مؤقت — نسخة محدَّثة دائماً)
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CORE_CACHE)
-      await cache.addAll(CORE_ASSETS)
+      await Promise.all(
+        CORE_ASSETS.map(async (u) => {
+          try {
+            const res = await fetch(u, { cache: 'no-cache' })
+            if (res.ok) await cache.put(u, res)
+          } catch {
+            /* تجاهل */
+          }
+        }),
+      )
       await self.skipWaiting()
     })(),
   )
@@ -52,11 +61,12 @@ self.addEventListener('fetch', (event) => {
     }
 
     // التنقل بين الصفحات: الشبكة أولاً مع الرجوع للمخزن
+    // (بلا تخزين مؤقت للـHTML كي لا تُقدَّم صفحة قديمة تشير إلى حزمة مُحذوفة بعد النشر)
     if (request.mode === 'navigate') {
       event.respondWith(
         (async () => {
           try {
-            const fresh = await fetch(request)
+            const fresh = await fetch(request, { cache: 'no-cache' })
             const cache = await caches.open(CORE_CACHE)
             cache.put(request, fresh.clone()).catch(() => {})
             return fresh
