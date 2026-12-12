@@ -111,11 +111,15 @@ npm run build    # production build in dist/
 2. عدِّل وأضِف، ثم تأكد أن `npm run build` ينجح
 3. افتح طلب دمج (Pull Request) واشرح ما فعلته — أو افتح Issue لاقتراح فكرة
 
+**أضِف لغتك في نحو ساعة** (مناسبة للمبتدئين): Issue
+[#1 ترجم الواجهة إلى لغتك](https://github.com/dhariq/quran-app/issues/1) — ملف واحد
+`src/i18n/dict/<code>.ts` + سطر واحد في `src/i18n/locales.ts`، و`tsc` يرفض قبول أي مفتاح ناقص.
+
 **أفكار مرحّب بها (خارطة طريق مفتوحة):**
 
 | المجال | أفكار |
 |---|---|
-| 🌍 الترجمة (i18n) | لغات واجهة إضافية: إندونيسية، أردو، تركية، فرنسية… |
+| 🌍 الترجمة (i18n) | لغات واجهة إضافية: إندونيسية، أردو، تركية، فرنسية… — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) مفتوح الآن** |
 | 🔊 التلاوة | روايات أخرى (ورش، قالون، الدوري)، وضع الترتيل، تسجيل التلاوة |
 | 🕌 عبادات أخرى | أذكار الصباح والمساء، أوقات الصلاة، اتجاه القبلة، تقويم هجري |
 | 🎨 التصميم وتجربة المستخدم | تحسين وضع القراءة، مقارنة التفاسير، دعم الشاشات الصغيرة |
@@ -132,9 +136,13 @@ ongoing charity; contributing to it is an act of worship and service to the Book
 **Quick start:** Fork → `git checkout -b feature/your-feature` → make sure `npm run build` passes →
 open a Pull Request (or an Issue to propose an idea first).
 
-**Open ideas (roadmap):** additional UI languages (Indonesian, Urdu, Turkish) · additional qira'at
-(Warsh, Qalun, Durri) · adhan times & qibla · more **Sunni-only** tafsir sources · automated tests ·
-a11y & small-screen polish.
+**Add your language in about an hour** (beginner friendly): Issue
+[#1 Translate the app UI into your language](https://github.com/dhariq/quran-app/issues/1) — one file
+`src/i18n/dict/<code>.ts` + one line in `src/i18n/locales.ts`, and `tsc` rejects any missing key.
+
+**Open ideas (roadmap):** additional UI languages (Indonesian, Urdu, Turkish) — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) is open** ·
+additional qira'at (Warsh, Qalun, Durri) · adhan times & qibla · more **Sunni-only** tafsir sources ·
+automated tests · a11y & small-screen polish.
 
 ---
 

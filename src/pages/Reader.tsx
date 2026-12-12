@@ -19,7 +19,7 @@ export default function Reader() {
   const { n } = useParams()
   const num = Math.min(114, Math.max(1, Number(n) || 1))
   const [params] = useSearchParams()
-  const { t, lang } = useI18n()
+  const { t, dir } = useI18n()
 
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
@@ -169,7 +169,7 @@ export default function Reader() {
 
   const audioLabel =
     surah && currentAyah
-      ? `${lang === 'ar' ? surah.name : surah.englishName} — ${ar(currentAyah)}`
+      ? `${dir === 'rtl' ? surah.name : surah.englishName} — ${ar(currentAyah)}`
       : ''
 
   if (error) return <div className="container empty">{t('reader.loadError', { error })}</div>
@@ -194,7 +194,7 @@ export default function Reader() {
             ← {t('app.index')}
           </Link>
           <span className="reader-title">
-            {lang === 'ar' ? surah.name : surah.englishName}
+            {dir === 'rtl' ? surah.name : surah.englishName}
             <small>
               {t('page.ayahCount', { n: ar(surah.numberOfAyahs) })} · {revelation}
             </small>

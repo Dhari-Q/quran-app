@@ -10,6 +10,7 @@ import { ToastHost } from './components/Toast'
 import { TAFSIRS } from './components/TafsirPanel'
 import { getLastPage } from './lib/store'
 import { I18nProvider, useI18n } from './i18n/core'
+import { nextLocale } from './i18n/locales'
 import './styles.css'
 
 function ScrollToTop() {
@@ -21,7 +22,8 @@ function ScrollToTop() {
 }
 
 function Header() {
-  const { t, toggleLang } = useI18n()
+  const { t, lang, toggleLang } = useI18n()
+  const next = nextLocale(lang)
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -38,10 +40,10 @@ function Header() {
           <button
             className="btn ghost lang-btn"
             onClick={toggleLang}
-            title={t('app.langSwitchTitle')}
-            aria-label={t('app.langSwitchTitle')}
+            title={t('app.langSwitchTo', { lang: next.label })}
+            aria-label={t('app.langSwitchTo', { lang: next.label })}
           >
-            🌐 {t('app.langSwitch')}
+            🌐 {next.label}
           </button>
           <OptionsMenu label={t('app.menu')}>
             {(close) => (
@@ -70,8 +72,8 @@ function Header() {
 }
 
 function Footer() {
-  const { t, lang } = useI18n()
-  const join = lang === 'ar' ? '، ' : ', '
+  const { t, dir } = useI18n()
+  const join = dir === 'rtl' ? '، ' : ', '
   return (
     <footer>
       {t('app.footerText', { tafsirs: TAFSIRS.map((x) => x.full).join(join) })}

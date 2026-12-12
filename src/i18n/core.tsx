@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { AR, EN, type DictKey } from './dict'
+import { AR, type DictKey } from './dict'
+import { getLocale, isLocale, nextLocale, type Locale } from './locales'
 import { setLangStore, type Lang } from './lang'
 
 const LANG_KEY = 'quran.lang.v1'
@@ -18,6 +19,7 @@ interface I18nCtx {
   /** ترجمة مفتاح من القاموس مع تمرير المتغيرات {اسم} */
   t: (key: DictKey, vars?: Record<string, string | number>) => string
   setLang: (l: Lang) => void
+  /** الانتقال إلى اللغة التالية في السجل (زر 🌐) */
   toggleLang: () => void
 }
 
@@ -26,7 +28,7 @@ const Ctx = createContext<I18nCtx | null>(null)
 function readStored(): Lang {
   try {
     const v = localStorage.getItem(LANG_KEY)
-    if (v === 'ar' || v === 'en') return v
+    if (v && isLocale(v)) return v
   } catch {
     /* تجاهل */
   }
@@ -41,26 +43,28 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return l
   })
 
-  const dir = lang === 'ar' ? 'rtl' : 'ltr'
+  const locale: Locale = getLocale(lang)
+  const dir = locale.dir
 
   // تحديث المخزن أثناء الرسم (قبل رسم الأبناء) كي تتوافق الأرقام فوراً
   setLangStore(lang)
 
   useEffect(() => {
     setLangStore(lang)
-    document.documentElement.lang = lang
+    document.documentElement.lang = locale.code
     document.documentElement.dir = dir
-    document.title = lang === 'ar' ? 'المصحف الشريف' : 'The Noble Quran'
+    document.title = locale.dict['app.docTitle']
     try {
       localStorage.setItem(LANG_KEY, lang)
     } catch {
       /* تجاهل */
     }
-  }, [lang, dir])
+  }, [lang, dir, locale])
 
   const t = useCallback(
     (key: DictKey, vars?: Record<string, string | number>) => {
-      let s: string = lang === 'en' ? (EN[key] ?? AR[key]) : AR[key]
+      // اللغة الحالية ثم العربية كمرجع لأي مفتاح لم يُترجم بعد
+      let s: string = locale.dict[key] ?? AR[key]
       if (vars) {
         for (const [k, v] of Object.entries(vars)) {
           s = s.split(`{${k}}`).join(String(v))
@@ -68,7 +72,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       }
       return s
     },
-    [lang],
+    [locale],
   )
 
   const value = useMemo<I18nCtx>(
@@ -77,7 +81,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       dir,
       t,
       setLang: setLangState,
-      toggleLang: () => setLangState((l) => (l === 'ar' ? 'en' : 'ar')),
+      toggleLang: () => setLangState((l) => nextLocale(l).code),
     }),
     [lang, dir, t],
   )

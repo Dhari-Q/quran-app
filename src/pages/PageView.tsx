@@ -28,7 +28,7 @@ export default function PageView() {
   const { n } = useParams()
   const pageNum = clamp(Number(n) || 1, 1, MAX_PAGE)
   const navigate = useNavigate()
-  const { t, lang } = useI18n()
+  const { t, dir } = useI18n()
 
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
@@ -91,8 +91,8 @@ export default function PageView() {
 
   // لوحة المفاتيح: يتبع اتجاه الواجهة (عربي: يسار = التالية · إنجليزي: يمين = التالية)
   useEffect(() => {
-    const fwd = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight'
-    const back = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft'
+    const fwd = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const back = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
     const onKey = (e: KeyboardEvent) => {
       if (tafsirOpen) return
       const el = e.target as HTMLElement | null
@@ -107,7 +107,7 @@ export default function PageView() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, tafsirOpen, lang])
+  }, [go, tafsirOpen, dir])
 
   // السحب باللمس: سحب لليسار = الصفحة التالية
   const touchX = useRef<number | null>(null)
@@ -120,7 +120,7 @@ export default function PageView() {
     touchX.current = null
     if (Math.abs(dx) < 60 || tafsirOpen) return
     // اتجاه السحب يعكس مع اتجاه الواجهة
-    go((dx < 0) === (lang === 'ar') ? 1 : -1)
+    go((dx < 0) === (dir === 'rtl') ? 1 : -1)
   }
 
   const openTafsir = useCallback((s: number, a: number) => {
@@ -187,7 +187,7 @@ export default function PageView() {
 
   const audioLabel =
     surahs && playing
-      ? `${lang === 'ar' ? surahs[playing.s - 1].name : surahs[playing.s - 1].englishName} — ${ar(playing.a)}`
+      ? `${dir === 'rtl' ? surahs[playing.s - 1].name : surahs[playing.s - 1].englishName} — ${ar(playing.a)}`
       : ''
 
   /* ------------------------------ بناء محتوى الصفحة ------------------------------ */
@@ -273,7 +273,7 @@ export default function PageView() {
   const uniqueSurahs = [...new Set(page.ayahs.map(([s]) => s))]
   const pageNames = uniqueSurahs
     .map((s) => quran.surahs[s - 1].name)
-    .join(lang === 'ar' ? '، ' : ', ')
+    .join(dir === 'rtl' ? '، ' : ', ')
 
   return (
     <>

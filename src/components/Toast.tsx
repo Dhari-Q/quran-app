@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { AR, EN } from '../i18n/dict'
+import { AR } from '../i18n/dict'
+import { getLocale } from '../i18n/locales'
 import { getLang } from '../i18n/lang'
 
 let notify: ((msg: string) => void) | null = null
 
 /** ترجمة للدوال خارج React — تعتمد مخزن اللغة العام (مثل ar()) */
 function tt(key: string, vars?: Record<string, string | number>): string {
-  const dict = (getLang() === 'en' ? EN : AR) as Record<string, string>
+  const dict = getLocale(getLang()).dict as Record<string, string>
   let s = dict[key] ?? (AR as Record<string, string>)[key] ?? key
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {

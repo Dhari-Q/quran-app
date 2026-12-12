@@ -1,11 +1,11 @@
-import { getLang } from '../i18n/lang'
+import { getDir } from '../i18n/lang'
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
 
-/** تحويل الرقم إلى أرقام عربية-هندية (تبقى غربية عند الواجهة الإنجليزية) */
+/** تحويل الرقم إلى أرقام عربية-هندية (تبقى غربية عند واجهة LTR) */
 export function ar(n: number | string): string {
   const s = String(n)
-  if (getLang() === 'en') return s
+  if (getDir() === 'ltr') return s
   return s.replace(/\d/g, (d) => AR_DIGITS[Number(d)])
 }
 
