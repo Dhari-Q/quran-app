@@ -1,4 +1,5 @@
 import { AR, EN, type DictKey } from './dict'
+import { BN } from './dict/bn'
 
 /**
  * سجل اللغات — نقطة الإضافة الوحيدة لكل لغة جديدة.
@@ -23,6 +24,7 @@ export interface Locale {
 export const LOCALES: Locale[] = [
   { code: 'ar', label: 'العربية', dir: 'rtl', dict: AR },
   { code: 'en', label: 'English', dir: 'ltr', dict: EN },
+  { code: 'bn', label: 'বাংলা', dir: 'ltr', dict: BN },
 ]
 
 /** اللغة الحالية أو العربية افتراضياً عند رمز مجهول */
