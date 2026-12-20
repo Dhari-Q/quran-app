@@ -1,5 +1,5 @@
 /* خدمة العمل — عمل التطبيق بدون إنترنت (PWA) */
-const VERSION = 'mushaf-v5'
+const VERSION = 'mushaf-v6'
 const CORE_CACHE = `${VERSION}-core`
 const DATA_CACHE = `${VERSION}-data`
 const FONTS_CACHE = `${VERSION}-fonts`

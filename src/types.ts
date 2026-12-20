@@ -49,6 +49,35 @@ export interface Prefs {
   reciter: string
   /** تكرار الآية أثناء التسميع: 1 | 3 | 5 أو 0 = ∞ (صفر لأن Infinity لا يُحفظ في JSON) */
   repeat: number
+  /** سرعة التلاوة (0.75 | 1 | 1.25 | 1.5 | 2) */
+  rate: number
+}
+
+/** ملاحظة شخصية على آية */
+export interface Note {
+  surah: number
+  ayah: number
+  text: string
+  ts: number
+}
+
+/** الورد اليومي وخطة الختمة — pages: تاريخ اليوم → الصفحات المقروءة فيه */
+export interface WirdData {
+  /** أيام الختمة: 0 = بلا خطة · 30 · 60 · 90 */
+  plan: number
+  /** تاريخ بداية الخطة YYYY-MM-DD */
+  start: string
+  pages: Record<string, number[]>
+}
+
+/** إعدادات أوقات الصلاة والقبلة */
+export interface PrayerPrefs {
+  /** طريقة الحساب (مفاتيح adhan) */
+  method: string
+  lat: number | null
+  lng: number | null
+  /** تنبيه دخول الوقت عبر إشعارات المتصفح */
+  notify: boolean
 }
 
 /** صفحة من صفحات المصحف القياسي (٦٠٤) — ayahs: [رقم السورة، رقم الآية] */

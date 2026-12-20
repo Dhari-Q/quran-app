@@ -1,17 +1,23 @@
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import Home from './pages/Home'
 import Reader from './pages/Reader'
 import Search from './pages/Search'
 import PageView from './pages/PageView'
+import Wird from './pages/Wird'
+import Adhkar from './pages/Adhkar'
+import Notes from './pages/Notes'
 import { BrandMark } from './components/Ornaments'
 import { OptionsMenu } from './components/OptionsMenu'
-import { ToastHost } from './components/Toast'
+import { ToastHost, tt } from './components/Toast'
 import { TAFSIRS } from './components/TafsirPanel'
-import { getLastPage } from './lib/store'
+import { getLastPage, getPrayerPrefs, todayKey } from './lib/store'
 import { I18nProvider, useI18n } from './i18n/core'
 import { nextLocale } from './i18n/locales'
 import './styles.css'
+
+/** صفحة الصلاة (adhan) تُحمَّل عند الطلب كي لا يكبر التحميل الأول */
+const Prayer = lazy(() => import('./pages/Prayer'))
 
 /** مجلد النشر (/quran-app في الإنتاج، / في التطوير) — الجذر دون شرطة أخيرة */
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
@@ -21,6 +27,70 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
+  return null
+}
+
+function PageLoading() {
+  const { t } = useI18n()
+  return (
+    <div className="container loading">
+      <div className="spinner" />
+      {t('app.loading')}
+    </div>
+  )
+}
+
+/** تنبيه دخول وقت الصلاة عبر إشعارات المتصفح (والتطبيق مفتوح) — يُحمَّل adhan عند الحاجة فقط */
+function PrayerNotifier() {
+  useEffect(() => {
+    let cancelled = false
+    const LAST_KEY = 'quran.prayer.notified.v1'
+    const tick = async () => {
+      const p = getPrayerPrefs()
+      if (!p.notify || p.lat == null || p.lng == null) return
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+      try {
+        const now = new Date()
+        const { FIVE_PRAYERS, prayerTimesAt } = await import('./lib/prayer')
+        const pt = prayerTimesAt(p.lat, p.lng, now, p.method)
+        for (const key of FIVE_PRAYERS) {
+          const delta = now.getTime() - pt[key].getTime()
+          if (delta >= 0 && delta < 75_000) {
+            const stamp = `${todayKey(now)}:${key}`
+            let prev = ''
+            try {
+              prev = localStorage.getItem(LAST_KEY) || ''
+            } catch {
+              /* تجاهل */
+            }
+            if (prev === stamp || cancelled) continue
+            try {
+              localStorage.setItem(LAST_KEY, stamp)
+            } catch {
+              /* تجاهل */
+            }
+            try {
+              new Notification(tt('app.brand'), {
+                body: tt('prayer.notifyBody', { name: tt(`prayer.${key}`) }),
+                icon: `${import.meta.env.BASE_URL}icon-192.png`,
+                tag: stamp,
+              })
+            } catch {
+              /* تجاهل */
+            }
+          }
+        }
+      } catch {
+        /* تجاهل */
+      }
+    }
+    tick()
+    const id = window.setInterval(tick, 30_000)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
+  }, [])
   return null
 }
 
@@ -65,6 +135,19 @@ function Header() {
                 <Link className="btn ghost menu-item" to="/" onClick={close}>
                   {t('app.index')}
                 </Link>
+                <div className="menu-sep" role="separator" />
+                <Link className="btn ghost menu-item" to="/prayer" onClick={close}>
+                  {t('app.prayer')}
+                </Link>
+                <Link className="btn ghost menu-item" to="/wird" onClick={close}>
+                  {t('app.wird')}
+                </Link>
+                <Link className="btn ghost menu-item" to="/adhkar" onClick={close}>
+                  {t('app.adhkar')}
+                </Link>
+                <Link className="btn ghost menu-item" to="/notes" onClick={close}>
+                  {t('app.notes')}
+                </Link>
               </>
             )}
           </OptionsMenu>
@@ -105,11 +188,23 @@ export default function App() {
               <Route path="/surah/:n" element={<Reader />} />
               <Route path="/page/:n" element={<PageView />} />
               <Route path="/search" element={<Search />} />
+              <Route path="/wird" element={<Wird />} />
+              <Route path="/adhkar" element={<Adhkar />} />
+              <Route path="/notes" element={<Notes />} />
+              <Route
+                path="/prayer"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Prayer />
+                  </Suspense>
+                }
+              />
               <Route path="*" element={<Home />} />
             </Routes>
           </main>
           <Footer />
           <ToastHost />
+          <PrayerNotifier />
         </div>
       </BrowserRouter>
     </I18nProvider>

@@ -41,6 +41,12 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
   و**إخفاء النص** لاختبار الحفظ (اضغط أي آية لكشفها)
 - **تنزيل التلاوة دون اتصال**: زر ⬇ في المشغل يحفظ صوت السورة كاملًا في الجهاز،
   والنصوص والتوقيتات تُخبَّأ تلقائياً — استمع في أي مكان بلا إنترنت
+- **تقوية المشغّل**: سرعة التلاوة (٠٫٧٥× – ٢×)، مؤقّت نوم، وتكرار مقطع أ–ب
+- **أذكار المسلم** من صحيح السنة: الصباح والمساء والاستيقاظ والنوم وبعد الصلاة، بعدّاد لمس وتصفير يومي
+- **ورد يومي وختمة** (٣٠/٦٠/٩٠ يوماً): تُحتسب الصفحات تلقائياً أثناء القراءة، مع إحصاء آخر ٧ أيام
+- **أوقات الصلاة والقبلة** تُحسب على جهازك دون إنترنت (أم القرى وغيره) مع تنبيه عند دخول الوقت
+- **ملاحظات شخصية على الآيات** محفوظة على جهازك فقط مع تصدير Markdown
+- **اختبار الحفظ بإخفاء كلمات متفرقة** (خفيف/كثيف) — اضغط الكلمة المخفية لكشفها
 - **واجهة ثنائية اللغة** عربي/إنجليزي بمبدّل 🌐 واحد — يتبع الاتجاه تلقائياً (RTL/LTR)
 - **واجهة نظيفة ومركّزة**: كل الخيارات الثانوية (بحث، حجم الخط، علامة، تفسير، تلاوة، انتقال)
   مخبّئة في قائمة ☰ واحدة — لا شيء يزاحم نص القرآن
@@ -63,6 +69,12 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
   plus **hide-the-text** to test your memorization (tap any ayah to reveal it)
 - **Offline recitation audio**: the ⬇ button in the player saves the whole surah's audio on the device,
   and texts/timings are cached automatically — listen anywhere without internet
+- **Player upgrades**: playback speed (0.75× – 2×), sleep timer, and A–B range repeat
+- **Authentic adhkar**: morning, evening, waking-up, sleep and after-prayer remembrances from the Sunnah, with tap counters and daily reset
+- **Daily wird & khatma** (30/60/90 days): pages are counted automatically as you read, with a last-7-days chart
+- **Prayer times & qibla** computed on-device offline (Umm al-Qura and more) with a time-entry notification
+- **Personal ayah notes** stored only on your device, with Markdown export
+- **Word-hiding memorization test** (light/heavy) — tap a hidden word to reveal it
 - **Bilingual UI** — Arabic/English with a single 🌐 toggle and automatic RTL/LTR layout
 - **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir,
   recitation, page jump) is tucked into one ☰ menu — nothing competes with the Quran text

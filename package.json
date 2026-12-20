@@ -20,6 +20,7 @@
     "fetch-data": "node scripts/fetch-data.mjs"
   },
   "dependencies": {
+    "adhan": "^4.4.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0"

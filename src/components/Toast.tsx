@@ -6,7 +6,7 @@ import { getLang } from '../i18n/lang'
 let notify: ((msg: string) => void) | null = null
 
 /** ترجمة للدوال خارج React — تعتمد مخزن اللغة العام (مثل ar()) */
-function tt(key: string, vars?: Record<string, string | number>): string {
+export function tt(key: string, vars?: Record<string, string | number>): string {
   const dict = getLocale(getLang()).dict as Record<string, string>
   let s = dict[key] ?? (AR as Record<string, string>)[key] ?? key
   if (vars) {

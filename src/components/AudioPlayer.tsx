@@ -11,6 +11,10 @@ import type { AyahTiming, SegmentsData } from '../types'
 const REPEAT_ORDER = [1, 3, 5, 0]
 /** فاصل قصير بين دورات تكرار الآية (مللي ثانية) */
 const REPEAT_GAP_MS = 1400
+/** سرعات التلاوة المتاحة */
+const RATES = [0.75, 1, 1.25, 1.5, 2]
+/** خيارات مؤقّت النوم بالدقائق (0 = إيقاف) */
+const SLEEP_STEPS = [0, 5, 10, 15, 30, 60]
 
 export interface Reciter {
   id: string
@@ -30,6 +34,14 @@ export const RECITERS: Reciter[] = [
   { id: 'ar.shaatree', name: 'أبو بكر الشاطري', slug: 'shaatree', folder: 'abu_bakr_shatri' },
 ]
 
+/** مقطع مُكرَّر (أ–ب) داخل سورة واحدة */
+interface ABRange {
+  surah: number
+  a: number
+  /** null = في انتظار تحديد «ب» */
+  b: number | null
+}
+
 interface Props {
   visible: boolean
   reciter: string
@@ -46,6 +58,8 @@ interface Props {
   onPlayingChange?: (playing: boolean) => void
   /** رقم الكلمة الجارية (1-based) حسب توقيتات التلاوة، أو null */
   onWord?: (w: number | null) => void
+  /** القفز إلى آية محددة داخل السورة الحالية (لتكرار مقطع أ–ب) */
+  onJumpTo?: (ayah: number) => void
   /** إخفاء نص المصحف لاختبار الحفظ */
   hidden: boolean
   onToggleHidden: () => void
@@ -56,6 +70,8 @@ interface SegState {
   data: SegmentsData | null
   failed: boolean
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0')
 
 export function AudioPlayer({
   visible,
@@ -71,6 +87,7 @@ export function AudioPlayer({
   onClose,
   onPlayingChange,
   onWord,
+  onJumpTo,
   hidden,
   onToggleHidden,
 }: Props) {
@@ -83,6 +100,17 @@ export function AudioPlayer({
   const [segState, setSegState] = useState<SegState | null>(null)
   /** عدد تكرارات الآية: ١ | ٣ | ٥ | ٠ = ∞ (محفوظ كتفضيل) */
   const [repeat, setRepeat] = useState(() => getPrefs().repeat)
+  /** سرعة التلاوة (محفوظة كتفضيل) */
+  const [rate, setRate] = useState(() => {
+    const r = getPrefs().rate
+    return RATES.includes(r) ? r : 1
+  })
+  /** مؤقّت النوم: الدقائق المختارة ونهاية العدّ */
+  const [sleepMin, setSleepMin] = useState(0)
+  const [sleepEnd, setSleepEnd] = useState<number | null>(null)
+  const [sleepLeft, setSleepLeft] = useState(0)
+  /** تكرار مقطع أ–ب */
+  const [ab, setAb] = useState<ABRange | null>(null)
   /** الدورات المكتملة للآية الحالية (للعرض) */
   const [cycle, setCycle] = useState(0)
   /** هل تلاوة السورة الحالية مُنزَّلة للاستماع دون اتصال؟ */
@@ -111,14 +139,22 @@ export function AudioPlayer({
   onPrevRef.current = onPrev
   const onWordRef = useRef(onWord)
   onWordRef.current = onWord
+  const onJumpToRef = useRef(onJumpTo)
+  onJumpToRef.current = onJumpTo
   const lastWordRef = useRef<number | null>(null)
   const advancedRef = useRef<number | null>(null)
 
   const repeatRef = useRef(repeat)
   repeatRef.current = repeat
-  const cycleRef = useRef(0)
+  const rateRef = useRef(rate)
+  rateRef.current = rate
+  const abRef = useRef(ab)
+  abRef.current = ab
   const ayahRef = useRef(ayah)
   ayahRef.current = ayah
+  const surahRef = useRef(surah)
+  surahRef.current = surah
+  const cycleRef = useRef(0)
   /** مؤقّت الفاصل بين دورات التكرار */
   const gapTimer = useRef<number | null>(null)
 
@@ -137,6 +173,35 @@ export function AudioPlayer({
 
   const changeRepeat = () => {
     setRepeat((prev) => REPEAT_ORDER[(REPEAT_ORDER.indexOf(prev) + 1) % REPEAT_ORDER.length])
+  }
+
+  const changeRate = () => {
+    setRate((prev) => RATES[(RATES.indexOf(prev) + 1) % RATES.length])
+  }
+
+  const cycleSleep = () => {
+    const next = SLEEP_STEPS[(SLEEP_STEPS.indexOf(sleepMin) + 1) % SLEEP_STEPS.length]
+    setSleepMin(next)
+    if (next > 0) {
+      setSleepEnd(Date.now() + next * 60_000)
+      setSleepLeft(next * 60)
+    } else {
+      setSleepEnd(null)
+      setSleepLeft(0)
+    }
+  }
+
+  const clickAB = () => {
+    if (surah == null || ayah == null) return
+    setAb((cur) => {
+      if (!cur || cur.surah !== surah) return { surah, a: ayah, b: null }
+      if (cur.b == null) {
+        if (ayah > cur.a) return { ...cur, b: ayah }
+        // اختار آية قبل «أ» → تعتبر «أ» الجديدة
+        return { surah, a: ayah, b: null }
+      }
+      return null
+    })
   }
 
   const toggleDownload = async () => {
@@ -159,11 +224,45 @@ export function AudioPlayer({
     }
   }
 
-  // حفظ التكرار كتفضيل
+  // حفظ التكرار والسرعة كتفضيلات + تطبيق السرعة على العنصر الصوتي
   useEffect(() => {
     setPrefs({ repeat })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [repeat])
+
+  useEffect(() => {
+    setPrefs({ rate })
+    const el = audioRef.current
+    if (el) {
+      el.defaultPlaybackRate = rate
+      el.playbackRate = rate
+    }
+  }, [rate])
+
+  // مؤقّت النوم: عدّ تنازلي ثم إيقاف التشغيل تلقائياً
+  useEffect(() => {
+    if (sleepEnd == null) return
+    const tick = () => {
+      const leftMs = sleepEnd - Date.now()
+      if (leftMs <= 0) {
+        audioRef.current?.pause()
+        setSleepEnd(null)
+        setSleepMin(0)
+        setSleepLeft(0)
+        toast(t('player.sleepDone'))
+        return
+      }
+      setSleepLeft(Math.ceil(leftMs / 1000))
+    }
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [sleepEnd, t])
+
+  // تغيير السورة يلغي مقطع أ–ب (المقطع داخل سورة واحدة)
+  useEffect(() => {
+    setAb(null)
+  }, [surah])
 
   const seekEntry = () => {
     const el = audioRef.current
@@ -212,6 +311,45 @@ export function AudioPlayer({
       }, REPEAT_GAP_MS)
       return
     }
+    // تكرار مقطع أ–ب: عند آخر آية في المقطع نعود إلى «أ»
+    const range = abRef.current
+    if (
+      range &&
+      range.b != null &&
+      surahRef.current === range.surah &&
+      ayah >= range.a &&
+      ayah <= range.b
+    ) {
+      if (ayah === range.b) {
+        if (range.a === ayah) {
+          // مقطع من آية واحدة: أعدها من بدايتها (مثل تكرار الآية)
+          resetCycle()
+          reportWord(null)
+          if (entry && el) {
+            el.pause()
+            const myAyah = ayah
+            gapTimer.current = window.setTimeout(() => {
+              gapTimer.current = null
+              if (ayahRef.current !== myAyah) return
+              try {
+                el.currentTime = entry[0] / 1000
+              } catch {
+                /* تجاهل */
+              }
+              el.play()
+                .then(() => setPlaying(true))
+                .catch(() => setPlaying(false))
+            }, REPEAT_GAP_MS)
+            return
+          }
+        } else if (onJumpToRef.current) {
+          advancedRef.current = ayah
+          resetCycle()
+          onJumpToRef.current(range.a)
+          return
+        }
+      }
+    }
     advancedRef.current = ayah
     resetCycle()
     onNextRef.current()
@@ -249,6 +387,8 @@ export function AudioPlayer({
     setProgress(0)
     setDuration(0)
     resetCycle()
+    el.defaultPlaybackRate = rateRef.current
+    el.playbackRate = rateRef.current
     el.load()
     seekEntry()
     if (autoPlay) {
@@ -282,6 +422,8 @@ export function AudioPlayer({
     reportWord(null)
     const el = audioRef.current
     if (!el || !src) return
+    el.defaultPlaybackRate = rateRef.current
+    el.playbackRate = rateRef.current
     seekEntry()
     if (autoPlay && visible && el.paused) {
       el.play()
@@ -342,13 +484,15 @@ export function AudioPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, segs, ayah])
 
-  // 7) لوحة المفاتيح: مسافة = تشغيل/إيقاف
+  // 7) لوحة المفاتيح: مسافة = تشغيل/إيقاف (إلا أثناء الكتابة في الحقول)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!visible) return
       const el = audioRef.current
       if (!el) return
-      if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) {
+      const t = e.target as HTMLElement | null
+      if (t && (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t.isContentEditable)) return
+      if (e.code === 'Space') {
         e.preventDefault()
         if (playing) el.pause()
         else el.play().catch(() => undefined)
@@ -357,6 +501,14 @@ export function AudioPlayer({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [visible, playing])
+
+  // 7.5) إغلاق المشغّل يلغي مؤقّت النوم
+  useEffect(() => {
+    if (visible) return
+    setSleepEnd(null)
+    setSleepMin(0)
+    setSleepLeft(0)
+  }, [visible])
 
   // 8) تنظيف مؤقّت الفاصل عند مغادرة الصفحة
   useEffect(() => clearGap, [])
@@ -372,7 +524,7 @@ export function AudioPlayer({
       } catch {
         /* تجاهل */
       }
-      // إلغاء تسجيل الأزرار كي لا يتحكم شاشة القفل بمشغل مُغلق
+      // إلغاء تسجيل الأزرار كي لا تتحكم شاشة القفل بمشغل مُغلق
       const clear = (a: MediaSessionAction) => {
         try {
           ms.setActionHandler(a, null)
@@ -436,6 +588,17 @@ export function AudioPlayer({
   }
 
   const pct = duration ? (progress / duration) * 100 : 0
+  const sleepActive = sleepEnd != null
+  const sleepText = `${pad2(Math.floor(sleepLeft / 60))}:${pad2(sleepLeft % 60)}`
+  const abForThisSurah = ab && ab.surah === surah ? ab : null
+  const abPicking = !!abForThisSurah && abForThisSurah.b == null
+  const abActive = !!abForThisSurah && abForThisSurah.b != null
+
+  const abTitle = abActive
+    ? t('player.abClear')
+    : abPicking
+      ? t('player.abPickB', { n: ar(ayah ?? 1) })
+      : t('player.abPickA', { n: ar(ayah ?? 1) })
 
   return (
     <div className={`player ${visible ? 'on' : ''}`} role="region" aria-label={t('player.regionLabel')}>
@@ -476,36 +639,6 @@ export function AudioPlayer({
         <button className="icon-btn" onClick={onNext} aria-label={t('player.nextAyah')} title={t('player.next')}>
           ⏭
         </button>
-        <button
-          className={`icon-btn ${repeat !== 1 ? 'on' : ''}`}
-          onClick={changeRepeat}
-          aria-label={
-            repeat === 0
-              ? t('player.repeatAriaUnlimited')
-              : t('player.repeatAriaN', { n: ar(repeat) })
-          }
-          title={t('player.repeatTitle')}
-        >
-          {repeat === 0 ? '∞' : `×${ar(repeat)}`}
-        </button>
-        <button
-          className={`icon-btn ${hidden ? 'on' : ''}`}
-          onClick={onToggleHidden}
-          aria-pressed={hidden}
-          aria-label={hidden ? t('player.showText') : t('player.hideText')}
-          title={hidden ? t('player.showText') : t('player.hideTextTitle')}
-        >
-          {hidden ? '🙈' : '👁'}
-        </button>
-        <button
-          className={`icon-btn ${hasAudio ? 'on' : ''}`}
-          onClick={toggleDownload}
-          disabled={dlBusy}
-          aria-label={hasAudio ? t('player.dlDelete') : t('player.dlDownload')}
-          title={hasAudio ? t('player.dlDeleteTitle') : t('player.dlDownloadTitle')}
-        >
-          {dlBusy ? '⏳' : hasAudio ? '✓' : '⬇'}
-        </button>
         <div className="ayah-label">
           {label}
           <small>
@@ -532,6 +665,80 @@ export function AudioPlayer({
         <button className="close" onClick={onClose} aria-label={t('player.close')}>
           ✕
         </button>
+      </div>
+      <div className="player-tools">
+        <button
+          className={`icon-btn ${repeat !== 1 ? 'on' : ''}`}
+          onClick={changeRepeat}
+          aria-label={
+            repeat === 0
+              ? t('player.repeatAriaUnlimited')
+              : t('player.repeatAriaN', { n: ar(repeat) })
+          }
+          title={t('player.repeatTitle')}
+        >
+          {repeat === 0 ? '∞' : `×${ar(repeat)}`}
+        </button>
+        <button
+          className={`icon-btn text ${rate !== 1 ? 'on' : ''}`}
+          onClick={changeRate}
+          aria-label={`${t('player.speed')}: ${rate}×`}
+          title={t('player.speed')}
+          dir="ltr"
+        >
+          {rate}×
+        </button>
+        <button
+          className={`icon-btn ${sleepActive ? 'on' : ''}`}
+          onClick={cycleSleep}
+          aria-label={t('player.sleep')}
+          title={t('player.sleepTitle')}
+        >
+          ⏱
+        </button>
+        <button
+          className={`icon-btn text ${abActive || abPicking ? 'on' : ''}`}
+          onClick={clickAB}
+          aria-label={t('player.ab')}
+          title={abTitle}
+          dir="ltr"
+        >
+          A–B
+        </button>
+        <button
+          className={`icon-btn ${hidden ? 'on' : ''}`}
+          onClick={onToggleHidden}
+          aria-pressed={hidden}
+          aria-label={hidden ? t('player.showText') : t('player.hideText')}
+          title={hidden ? t('player.showText') : t('player.hideTextTitle')}
+        >
+          {hidden ? '🙈' : '👁'}
+        </button>
+        <button
+          className={`icon-btn ${hasAudio ? 'on' : ''}`}
+          onClick={toggleDownload}
+          disabled={dlBusy}
+          aria-label={hasAudio ? t('player.dlDelete') : t('player.dlDownload')}
+          title={hasAudio ? t('player.dlDeleteTitle') : t('player.dlDownloadTitle')}
+        >
+          {dlBusy ? '⏳' : hasAudio ? '✓' : '⬇'}
+        </button>
+        {(sleepActive || abForThisSurah) && (
+          <div className="player-status" aria-live="off">
+            {sleepActive && (
+              <span className="status-chip" title={t('player.sleepTitle')}>
+                ⏱ {t('player.sleepLeft', { t: ar(sleepText) })}
+              </span>
+            )}
+            {abForThisSurah && (
+              <span className="status-chip gold">
+                {abActive
+                  ? t('player.abActive', { a: ar(abForThisSurah.a), b: ar(abForThisSurah.b!) })
+                  : t('player.abStepB')}
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <div className="progress" aria-hidden="true">
         <i style={{ width: `${pct}%` }} />

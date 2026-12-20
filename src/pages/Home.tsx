@@ -5,7 +5,8 @@ import type { SurahMeta } from '../types'
 import { SurahCard } from '../components/SurahCard'
 import { Corner, Divider } from '../components/Ornaments'
 import { ar, normalizeForSearch, surahSearchText } from '../lib/format'
-import { getLastRead, getBookmarks, getLastPage } from '../lib/store'
+import { getLastRead, getBookmarks, getLastPage, getWird } from '../lib/store'
+import { summarizeWird } from '../lib/wird'
 import { useI18n } from '../i18n/core'
 
 const FILTERS = [
@@ -55,6 +56,8 @@ export default function Home() {
 
   const lastSurah = last && surahs ? surahs[last.surah - 1] : null
   const lastBookmark = bookmarks[0] && surahs ? surahs[bookmarks[0].surah - 1] : null
+  const wird = useMemo(() => summarizeWird(getWird()), [])
+  const wirdPct = Math.min(100, Math.round((wird.todayRead / wird.targetPerDay) * 100))
 
   return (
     <div className="container">
@@ -100,6 +103,32 @@ export default function Home() {
             </Link>
           </div>
         )}
+
+        <div className="wird-home">
+          <div className="wird-home-info">
+            <div className="label">📅 {t('wird.homeTitle')}</div>
+            <div className="value">
+              {t('wird.homeLine', { read: ar(wird.todayRead), target: ar(wird.targetPerDay) })}
+              {wird.active && (
+                <span className="wird-home-plan">
+                  {' '}
+                  · {t('wird.dayOf', { d: ar(wird.dayNumber), m: ar(wird.plan) })}
+                </span>
+              )}
+            </div>
+            <div className="wird-home-bar" role="presentation">
+              <i style={{ width: `${wirdPct}%` }} />
+            </div>
+          </div>
+          <div className="wird-home-actions">
+            <Link className="btn gold" to="/wird">
+              {t('wird.homeOpen')}
+            </Link>
+            <Link className="btn" to={`/page/${wird.active ? wird.nextPage : getLastPage() || 1}`}>
+              {t('wird.openPage')}
+            </Link>
+          </div>
+        </div>
       </section>
 
       <Divider />

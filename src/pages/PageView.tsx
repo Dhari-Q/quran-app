@@ -9,8 +9,9 @@ import { AudioPlayer } from '../components/AudioPlayer'
 import { OptionsMenu } from '../components/OptionsMenu'
 import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
-import { karaokeText, wordToToken } from '../lib/karaoke'
-import { getPrefs, setLastPage, setPrefs } from '../lib/store'
+import { NoteDialog } from '../components/NoteDialog'
+import { karaokeText, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
+import { getPrefs, getNotes, logWirdPage, setLastPage, setPrefs } from '../lib/store'
 import { useI18n } from '../i18n/core'
 
 const MAX_PAGE = 604
@@ -51,6 +52,18 @@ export default function PageView() {
   const [hidden, setHidden] = useState(false)
   /** الآية المكشوفة يدوياً أثناء الإخفاء */
   const [revealed, setRevealed] = useState<string | null>(null)
+  /** إخفاء كلمات متفرقة لاختبار الحفظ: 0 متوقف · 1 خفيف · 2 كثيف */
+  const [hideWords, setHideWords] = useState<HideMode>(0)
+  /** الكلمات المكشوفة يدوياً (مفتاح: سورة:آية:فهرس) */
+  const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set())
+  /** نافذة تحرير الملاحظة الشخصية */
+  const [noteOpen, setNoteOpen] = useState(false)
+  const [notesRev, setNotesRev] = useState(0)
+
+  const noteKeys = useMemo(
+    () => new Set(getNotes().map((n) => `${n.surah}:${n.ayah}`)),
+    [notesRev],
+  )
 
   const toggleHidden = () => {
     setRevealed(null)
@@ -74,12 +87,15 @@ export default function PageView() {
 
   const page: MushafPage | null = pages ? pages.pages[pageNum - 1] ?? null : null
 
-  // تغيير الصفحة: حفظ الموضع + إغلاق التفسير والاختيار
+  // تغيير الصفحة: حفظ الموضع + تسجيلها في الورد اليومي + إغلاق التفسير والاختيار
   useEffect(() => {
     setLastPage(pageNum)
+    logWirdPage(pageNum)
     setJump(String(pageNum))
     setSel(null)
     setTafsirOpen(false)
+    setNoteOpen(false)
+    setRevealedWords(new Set())
     document.title = t('app.pageDocTitle', { n: ar(pageNum) })
   }, [pageNum, t])
 
@@ -226,6 +242,8 @@ export default function PageView() {
       const karaoke = isPlaying && audioOn
       const tok = karaoke && wordW != null ? wordToToken(text, wordW) : null
       const veil = hidden && revealed !== `${s}:${a}`
+      const hasNote = noteKeys.has(`${s}:${a}`)
+      const seed = `${s}:${a}`
       out.push(
         <span
           key={`${s}:${a}`}
@@ -252,14 +270,29 @@ export default function PageView() {
             }
           }}
         >
-          {karaoke ? karaokeText(text, tok) : text}
+          {hideWords > 0
+            ? renderWords(text, karaoke ? wordW : null, {
+                seed,
+                hideMode: hideWords,
+                isRevealed: (i) => revealedWords.has(`${seed}:${i}`),
+                onReveal: (i) =>
+                  setRevealedWords((prev) => {
+                    const next = new Set(prev)
+                    next.add(`${seed}:${i}`)
+                    return next
+                  }),
+              })
+            : karaoke
+              ? karaokeText(text, tok)
+              : text}
           {isSajdah(s, a) && <span className="sajdah-mark" title={t('reader.sajdahTitle')}>۩</span>}
+          {hasNote && <span className="note-dot" title={t('reader.noteHas')} aria-label={t('reader.noteHas')} />}
           <AyahMedallion n={a} uid={`${s}-${a}`} />
         </span>,
       )
     })
     return out
-  }, [quran, page, sel, playing, audioOn, wordW, hidden, revealed, openTafsir, t])
+  }, [quran, page, sel, playing, audioOn, wordW, hidden, revealed, hideWords, revealedWords, noteKeys, openTafsir, t])
 
   if (error) return <div className="container empty">{t('reader.loadError', { error })}</div>
   if (!quran || !pages || !page)
@@ -339,6 +372,24 @@ export default function PageView() {
                 >
                   {t('reader.recite')}
                 </button>
+                <button
+                  className={`btn ghost menu-item ${hideWords > 0 ? 'gold' : ''}`}
+                  onClick={() => {
+                    setHideWords((m) => ((m + 1) % 3) as HideMode)
+                    setRevealedWords(new Set())
+                  }}
+                  title={t('reader.hideWordsTitle')}
+                >
+                  {t('reader.hideWordsState', {
+                    state: t(
+                      hideWords === 0
+                        ? 'reader.hideWordsOff'
+                        : hideWords === 1
+                          ? 'reader.hideWordsLight'
+                          : 'reader.hideWordsHeavy',
+                    ),
+                  })}
+                </button>
                 <Link
                   className="btn ghost menu-item"
                   to={`/surah/${firstSurah.number}`}
@@ -354,6 +405,7 @@ export default function PageView() {
       </div>
 
       <div className="container">
+        {hideWords > 0 && <div className="hide-hint">🙈 {t('reader.hideWordsHint')}</div>}
         <div
           className="page-sheet"
           style={{ fontSize: `${fontSize}rem` }}
@@ -426,6 +478,13 @@ export default function PageView() {
             >
               {t('reader.image')}
             </button>
+            <button
+              className={`btn ${sel ? (noteKeys.has(`${sel.s}:${sel.a}`) ? 'gold' : '') : ''}`}
+              onClick={() => setNoteOpen(true)}
+              title={t('reader.noteTitle', { n: ar(sel?.a ?? 1) })}
+            >
+              {sel && noteKeys.has(`${sel.s}:${sel.a}`) ? t('reader.noteHas') : t('reader.noteAdd')}
+            </button>
           </div>
         )}
       </div>
@@ -441,6 +500,15 @@ export default function PageView() {
         }}
         onClose={() => setTafsirOpen(false)}
         onNavigate={navigateAyah}
+      />
+
+      <NoteDialog
+        open={noteOpen}
+        surahNumber={selSurah?.number ?? null}
+        ayahN={sel?.a ?? null}
+        ayahText={selSurah && sel ? selSurah.ayahs[sel.a - 1]?.text ?? '' : ''}
+        onClose={() => setNoteOpen(false)}
+        onChanged={() => setNotesRev((v) => v + 1)}
       />
 
       <AudioPlayer
@@ -459,6 +527,12 @@ export default function PageView() {
         onPrev={() => stepAudio(-1)}
         onClose={() => setAudioOn(false)}
         onWord={setWordW}
+        onJumpTo={(a) => {
+          if (!playing) return
+          setWordW(null)
+          setPlaying({ s: playing.s, a })
+          setAutoPlay(true)
+        }}
         hidden={hidden}
         onToggleHidden={toggleHidden}
       />

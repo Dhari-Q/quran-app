@@ -1,11 +1,24 @@
-import type { Bookmark, Prefs } from '../types'
+import type { Bookmark, Note, PrayerPrefs, Prefs, WirdData } from '../types'
 
 const PREFS_KEY = 'quran.prefs.v1'
 const LAST_KEY = 'quran.last.v1'
 const BM_KEY = 'quran.bookmarks.v1'
 const PAGE_KEY = 'quran.page.v1'
+const NOTES_KEY = 'quran.notes.v1'
+const WIRD_KEY = 'quran.wird.v1'
+const PRAYER_KEY = 'quran.prayer.v1'
+const ADHKAR_KEY = 'quran.adhkar.v1'
 
-const DEFAULT_PREFS: Prefs = { tafsir: 'muyassar', fontSize: 2, reciter: 'ar.alafasy', repeat: 1 }
+const DEFAULT_PREFS: Prefs = { tafsir: 'muyassar', fontSize: 2, reciter: 'ar.alafasy', repeat: 1, rate: 1 }
+const DEFAULT_PRAYER: PrayerPrefs = { method: 'UmmAlQura', lat: null, lng: null, notify: false }
+
+/** تاريخ اليوم المحلي بصيغة YYYY-MM-DD */
+export function todayKey(d = new Date()): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -78,4 +91,117 @@ export function toggleBookmark(surah: number, ayah: number): Bookmark[] {
   else list.unshift({ surah, ayah, ts: Date.now() })
   write(BM_KEY, list.slice(0, 30))
   return list
+}
+
+/* ----------------------------- الملاحظات ----------------------------- */
+
+export function getNotes(): Note[] {
+  try {
+    const raw = localStorage.getItem(NOTES_KEY)
+    const list = raw ? JSON.parse(raw) : []
+    return Array.isArray(list) ? (list as Note[]) : []
+  } catch {
+    return []
+  }
+}
+
+export function getNote(surah: number, ayah: number): Note | null {
+  return getNotes().find((n) => n.surah === surah && n.ayah === ayah) ?? null
+}
+
+/** حفظ ملاحظة (أو حذفها إن كان النص فارغاً) */
+export function saveNote(surah: number, ayah: number, text: string): Note[] {
+  const trimmed = text.trim()
+  const list = getNotes().filter((n) => !(n.surah === surah && n.ayah === ayah))
+  if (trimmed) list.unshift({ surah, ayah, text: trimmed, ts: Date.now() })
+  write(NOTES_KEY, list)
+  return list
+}
+
+export function deleteNote(surah: number, ayah: number): Note[] {
+  const list = getNotes().filter((n) => !(n.surah === surah && n.ayah === ayah))
+  write(NOTES_KEY, list)
+  return list
+}
+
+/* ------------------------- الورد اليومي والختمة ------------------------- */
+
+const EMPTY_WIRD = (): WirdData => ({ plan: 0, start: todayKey(), pages: {} })
+
+export function getWird(): WirdData {
+  try {
+    const raw = localStorage.getItem(WIRD_KEY)
+    const v = raw ? (JSON.parse(raw) as Partial<WirdData>) : null
+    if (!v) return EMPTY_WIRD()
+    const plan = [0, 30, 60, 90].includes(Number(v.plan)) ? Number(v.plan) : 0
+    const pages: Record<string, number[]> = {}
+    if (v.pages && typeof v.pages === 'object') {
+      for (const [k, arr] of Object.entries(v.pages)) {
+        if (Array.isArray(arr)) pages[k] = arr.filter((n) => typeof n === 'number')
+      }
+    }
+    return { plan, start: typeof v.start === 'string' ? v.start : todayKey(), pages }
+  } catch {
+    return EMPTY_WIRD()
+  }
+}
+
+/** ضبط خطة الختمة — تبدأ ختمة جديدة من اليوم */
+export function setWirdPlan(plan: number): WirdData {
+  const w: WirdData = { plan, start: todayKey(), pages: {} }
+  write(WIRD_KEY, w)
+  return w
+}
+
+/** تسجيل قراءة صفحة مصحف اليوم (بلا تكرار) */
+export function logWirdPage(n: number): WirdData {
+  const w = getWird()
+  if (!Number.isInteger(n) || n < 1 || n > 604) return w
+  const k = todayKey()
+  const arr = w.pages[k] ?? []
+  if (arr.includes(n)) return w
+  arr.push(n)
+  arr.sort((a, b) => a - b)
+  // الاحتفاظ بآخر ١٢٠ يوماً فقط كي لا يكبر التخزين
+  const keys = Object.keys(w.pages)
+  if (keys.length > 120) {
+    const keep = keys.sort().slice(-120)
+    const pruned: Record<string, number[]> = {}
+    for (const key of keep) pruned[key] = w.pages[key]
+    pruned[k] = arr
+    w.pages = pruned
+  } else {
+    w.pages[k] = arr
+  }
+  write(WIRD_KEY, w)
+  return w
+}
+
+/* ------------------------ إعدادات الصلاة والقبلة ------------------------ */
+
+export function getPrayerPrefs(): PrayerPrefs {
+  return read<PrayerPrefs>(PRAYER_KEY, DEFAULT_PRAYER)
+}
+
+export function setPrayerPrefs(patch: Partial<PrayerPrefs>): PrayerPrefs {
+  const next = { ...getPrayerPrefs(), ...patch }
+  write(PRAYER_KEY, next)
+  return next
+}
+
+/* ------------------------------ الأذكار ------------------------------ */
+
+export function getAdhkarProgress(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(ADHKAR_KEY)
+    const v = raw ? (JSON.parse(raw) as { date?: string; counts?: Record<string, number> }) : null
+    if (!v || v.date !== todayKey() || !v.counts) return {}
+    return v.counts
+  } catch {
+    return {}
+  }
+}
+
+export function setAdhkarProgress(counts: Record<string, number>) {
+  write(ADHKAR_KEY, { date: todayKey(), counts })
 }

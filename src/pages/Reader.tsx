@@ -9,8 +9,9 @@ import { AudioPlayer } from '../components/AudioPlayer'
 import { OptionsMenu } from '../components/OptionsMenu'
 import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
-import { karaokeText, wordToToken } from '../lib/karaoke'
-import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark } from '../lib/store'
+import { NoteDialog } from '../components/NoteDialog'
+import { karaokeText, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
+import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark, getNotes } from '../lib/store'
 import { useI18n } from '../i18n/core'
 
 const FONT_MIN = 1.4
@@ -41,6 +42,18 @@ export default function Reader() {
   const [hidden, setHidden] = useState(false)
   /** الآية المكشوفة يدوياً أثناء الإخفاء */
   const [revealed, setRevealed] = useState<number | null>(null)
+  /** إخفاء كلمات متفرقة لاختبار الحفظ: 0 متوقف · 1 خفيف · 2 كثيف */
+  const [hideWords, setHideWords] = useState<HideMode>(0)
+  /** الكلمات المكشوفة يدوياً (مفتاح: سورة:آية:فهرس) */
+  const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set())
+  /** نافذة تحرير الملاحظة الشخصية */
+  const [noteOpen, setNoteOpen] = useState(false)
+  const [notesRev, setNotesRev] = useState(0)
+
+  const noteKeys = useMemo(
+    () => new Set(getNotes().map((n) => `${n.surah}:${n.ayah}`)),
+    [notesRev],
+  )
 
   const toggleHidden = () => {
     setRevealed(null)
@@ -73,6 +86,8 @@ export default function Reader() {
     linkHandled.current = false
     setSelected(null)
     setTafsirOpen(false)
+    setNoteOpen(false)
+    setRevealedWords(new Set())
     setCurrentAyah(null)
     setAudioOn(false)
     window.scrollTo({ top: 0 })
@@ -270,6 +285,24 @@ export default function Reader() {
                 >
                   {t('reader.recite')}
                 </button>
+                <button
+                  className={`btn ghost menu-item ${hideWords > 0 ? 'gold' : ''}`}
+                  onClick={() => {
+                    setHideWords((m) => ((m + 1) % 3) as HideMode)
+                    setRevealedWords(new Set())
+                  }}
+                  title={t('reader.hideWordsTitle')}
+                >
+                  {t('reader.hideWordsState', {
+                    state: t(
+                      hideWords === 0
+                        ? 'reader.hideWordsOff'
+                        : hideWords === 1
+                          ? 'reader.hideWordsLight'
+                          : 'reader.hideWordsHeavy',
+                    ),
+                  })}
+                </button>
               </>
             )}
           </OptionsMenu>
@@ -290,6 +323,8 @@ export default function Reader() {
           {hasBasmalaBanner(num) && <div className="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>}
         </header>
 
+        {hideWords > 0 && <div className="hide-hint">🙈 {t('reader.hideWordsHint')}</div>}
+
         <div
           className="mushaf"
           ref={bodyRef}
@@ -304,6 +339,8 @@ export default function Reader() {
             const text = stripBasmala(a.text, num, a.n)
             const isPlayingAyah = audioOn && currentAyah === a.n
             const tok = isPlayingAyah && wordW != null ? wordToToken(text, wordW) : null
+            const hasNote = noteKeys.has(`${num}:${a.n}`)
+            const seed = `${num}:${a.n}`
             return (
               <span
                 key={a.n}
@@ -332,8 +369,23 @@ export default function Reader() {
                   }
                 }}
               >
-                {isPlayingAyah ? karaokeText(text, tok) : text}
+                {hideWords > 0
+                  ? renderWords(text, isPlayingAyah ? wordW : null, {
+                      seed,
+                      hideMode: hideWords,
+                      isRevealed: (i) => revealedWords.has(`${seed}:${i}`),
+                      onReveal: (i) =>
+                        setRevealedWords((prev) => {
+                          const next = new Set(prev)
+                          next.add(`${seed}:${i}`)
+                          return next
+                        }),
+                    })
+                  : isPlayingAyah
+                    ? karaokeText(text, tok)
+                    : text}
                 {isSajdah(num, a.n) && <span className="sajdah-mark" title={t('reader.sajdahTitle')}>۩</span>}
+                {hasNote && <span className="note-dot" title={t('reader.noteHas')} aria-label={t('reader.noteHas')} />}
                 <AyahMedallion n={a.n} />
               </span>
             )
@@ -421,6 +473,15 @@ export default function Reader() {
             >
               {t('reader.image')}
             </button>
+            <button
+              className={`btn ${selected != null && noteKeys.has(`${num}:${selected}`) ? 'gold' : ''}`}
+              onClick={() => setNoteOpen(true)}
+              title={t('reader.noteTitle', { n: ar(selected) })}
+            >
+              {selected != null && noteKeys.has(`${num}:${selected}`)
+                ? t('reader.noteHas')
+                : t('reader.noteAdd')}
+            </button>
           </div>
         )}
 
@@ -459,6 +520,15 @@ export default function Reader() {
         onNavigate={navigateAyah}
       />
 
+      <NoteDialog
+        open={noteOpen}
+        surahNumber={surah.number}
+        ayahN={selected}
+        ayahText={selected ? surah.ayahs[selected - 1]?.text ?? '' : ''}
+        onClose={() => setNoteOpen(false)}
+        onChanged={() => setNotesRev((v) => v + 1)}
+      />
+
       <AudioPlayer
         visible={audioOn}
         reciter={reciter}
@@ -472,6 +542,11 @@ export default function Reader() {
         onPrev={() => stepAudio(-1)}
         onClose={() => setAudioOn(false)}
         onWord={setWordW}
+        onJumpTo={(a) => {
+          setWordW(null)
+          setCurrentAyah(a)
+          setAutoPlay(true)
+        }}
         hidden={hidden}
         onToggleHidden={toggleHidden}
       />
