@@ -2,6 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 
+// ترحيل روابط النسخة القديمة (#/surah/2) إلى المسارات الحقيقية (/surah/2)
+if (window.location.hash.startsWith('#/')) {
+  const path = window.location.hash.slice(1)
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  window.history.replaceState(null, '', base + path)
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

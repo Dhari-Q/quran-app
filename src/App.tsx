@@ -1,4 +1,4 @@
-import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Home from './pages/Home'
 import Reader from './pages/Reader'
@@ -12,6 +12,9 @@ import { getLastPage } from './lib/store'
 import { I18nProvider, useI18n } from './i18n/core'
 import { nextLocale } from './i18n/locales'
 import './styles.css'
+
+/** مجلد النشر (/quran-app في الإنتاج، / في التطوير) — الجذر دون شرطة أخيرة */
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -27,7 +30,7 @@ function Header() {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <a className="brand" href="#/">
+        <Link className="brand" to="/">
           <span className="brand-mark">
             <BrandMark />
           </span>
@@ -35,7 +38,7 @@ function Header() {
             <span className="brand-title">{t('app.brand')}</span>
             <div className="brand-sub">{t('app.brandSub')}</div>
           </span>
-        </a>
+        </Link>
         <div className="topbar-actions">
           <button
             className="btn ghost lang-btn"
@@ -48,20 +51,20 @@ function Header() {
           <OptionsMenu label={t('app.menu')}>
             {(close) => (
               <>
-                <a className="btn ghost menu-item" href="#/search" title={t('app.searchTitle')} onClick={close}>
+                <Link className="btn ghost menu-item" to="/search" title={t('app.searchTitle')} onClick={close}>
                   {t('app.search')}
-                </a>
-                <a
+                </Link>
+                <Link
                   className="btn ghost menu-item"
-                  href={`#/page/${getLastPage() || 1}`}
+                  to={`/page/${getLastPage() || 1}`}
                   title={t('app.mushafTitle')}
                   onClick={close}
                 >
                   {t('app.mushaf')}
-                </a>
-                <a className="btn ghost menu-item" href="#/" onClick={close}>
+                </Link>
+                <Link className="btn ghost menu-item" to="/" onClick={close}>
                   {t('app.index')}
-                </a>
+                </Link>
               </>
             )}
           </OptionsMenu>
@@ -91,7 +94,7 @@ function Footer() {
 export default function App() {
   return (
     <I18nProvider>
-      <HashRouter>
+      <BrowserRouter basename={basename}>
         <div className="bg-decor" aria-hidden="true" />
         <div className="app">
           <Header />
@@ -108,7 +111,7 @@ export default function App() {
           <Footer />
           <ToastHost />
         </div>
-      </HashRouter>
+      </BrowserRouter>
     </I18nProvider>
   )
 }

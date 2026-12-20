@@ -1,0 +1,85 @@
+# 🤝 المساهمة في المصحف الشريف · Contributing
+
+<div dir="rtl">
+
+## قبل أن تبدأ
+
+هذا المشروع **صدقة جارية لوجه الله**، وليس مشروعاً تجارياً. ساهم بما ينفع الناس ويرضي الله:
+
+- **المحتوى الشرعي**: تفاسير **أهل السنة والجماعة فقط**، مع ذكر المصدر والترخيص.
+- **بلا خادم أو تتبع**: التطبيق ثابت (static) ويعمل دون اتصال — لا تُضِف backend أو تحليلات أو إعلانات.
+- **بساطة الواجهة**: نص القرآن أولاً؛ الخيارات الثانوية تُخبَّأ في قائمة ☰.
+- **النصوص العربية** (القرآن، أسماء السور، أسماء التفاسير والقراء) تبقى عربية في كل اللغات.
+
+## خطوات المساهمة
+
+1. اِفرَع المستودع (Fork) ثم:
+   ```bash
+   git clone https://github.com/<your-user>/quran-app.git
+   cd quran-app
+   npm install
+   git checkout -b feature/اسم-الميزة
+   ```
+2. عدِّل، ثم تأكد أن كل شيء ينجح:
+   ```bash
+   npm run typecheck
+   npm run build
+   ```
+3. افتح **Pull Request** واشرح: ماذا، ولماذا، وكيف اختبرته (لقطات شاشة للواجهة مرحّب بها).
+4. لأي فكرة أو سؤال: افتح **Issue** — لا تبدأ عملاً كبيراً قبل اتفاق مبدئي.
+
+## إضافة لغة جديدة (مناسبة للمبتدئين)
+
+1. انسخ `src/i18n/dict/en.ts` إلى `src/i18n/dict/<code>.ts` وترجم القيم.
+2. أضِف سطراً واحداً في `src/i18n/locales.ts`.
+3. `npm run typecheck` سيرفض أي مفتاح ناقص — أكمل حتى ينجح.
+
+التفاصيل في [Issue #1](https://github.com/dhariq/quran-app/issues/1).
+
+## إضافة قارئ أو تفسير
+
+- **قارئ**: أضِفه في `src/lib/audio.ts` (أو ما يقابله) مع رابط ملفات السورة الكاملة، وتأكد من العمل دون اتصال.
+- **تفسير**: أضِف البيانات في `public/data/` وسجّله في `src/components/TafsirPanel.tsx` و`scripts/fetch-data.mjs`،
+  مع **توثيق المصدر والترخيص** في README وصفحة المصادر.
+
+## الأسلوب
+
+- TypeScript صارم، بلا `any` غير مبرر.
+- احترم RTL/LTR: استخدم `dir` من `useI18n()` لا `lang === 'ar'`.
+- اختبر على الجوال (أصغر شاشة) وعلى الحاسوب.
+
+</div>
+
+## Before you start
+
+This project is a **sadaqa jariya for the sake of Allah**, not a commercial product. Contribute what benefits people:
+
+- **Religious content**: **Ahl al-Sunnah wal-Jama'ah tafsirs only**, with source and license documented.
+- **No backend, no tracking**: the app is static and offline-first — no analytics, ads, or servers.
+- **Simple UI**: Quran text first; secondary options live in the ☰ menu.
+- **Arabic texts** (Quran, surah names, tafsir and reciter names) stay Arabic in every language.
+
+## Steps
+
+1. Fork, clone, `npm install`, then `git checkout -b feature/your-feature`.
+2. Make your change and verify: `npm run typecheck && npm run build`.
+3. Open a **Pull Request** explaining what, why, and how you tested it (screenshots welcome).
+4. For ideas, open an **Issue** first — please agree on large changes before starting.
+
+## Add a language (beginner friendly)
+
+Copy `src/i18n/dict/en.ts` to `src/i18n/dict/<code>.ts`, translate the values, and add one line to
+`src/i18n/locales.ts`. `npm run typecheck` rejects any missing key — keep going until it passes.
+Details in [Issue #1](https://github.com/dhariq/quran-app/issues/1).
+
+## Add a reciter or tafsir
+
+- **Reciter**: register the full-surah audio URLs and verify offline behavior.
+- **Tafsir**: add the data under `public/data/`, register it in `src/components/TafsirPanel.tsx` and
+  `scripts/fetch-data.mjs`, and **document the source and license** in the README and sources page.
+
+## Style
+
+- Strict TypeScript, no unjustified `any`.
+- Respect RTL/LTR: use `dir` from `useI18n()`, never `lang === 'ar'`.
+- Test on mobile (smallest screen) and desktop.

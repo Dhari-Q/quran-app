@@ -27,6 +27,10 @@ export default function Home() {
   const bookmarks = getBookmarks()
 
   useEffect(() => {
+    document.title = t('app.docTitle')
+  }, [t])
+
+  useEffect(() => {
     let alive = true
     loadSurahs()
       .then((d) => alive && setSurahs(d))

@@ -38,6 +38,18 @@ export function ToastHost() {
     return () => window.clearTimeout(t)
   }, [msg])
 
+  // إشعار عند تفعيل نسخة جديدة من التطبيق (بعد أول تحميل فقط)
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    let controlled = !!navigator.serviceWorker.controller
+    const onChange = () => {
+      if (controlled) setMsg(tt('toast.updated'))
+      controlled = true
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', onChange)
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', onChange)
+  }, [])
+
   return (
     <div className={`toast ${msg ? 'on' : ''}`} role="status" aria-live="polite">
       {msg}
@@ -45,9 +57,14 @@ export function ToastHost() {
   )
 }
 
-/** نسخ نص الآية مع مرجعها — مع بديل قديم إن رُفضت الحافظة الآمنة */
-export async function copyAyah(surahName: string, ayahN: number, text: string) {
-  const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]`
+/** رابط مباشر لآية: يفتح السورة عند الآية المطلوبة */
+export function ayahLink(surahN: number, ayahN: number): string {
+  return `${window.location.origin}${import.meta.env.BASE_URL}surah/${surahN}?a=${ayahN}`
+}
+
+/** نسخ نص الآية مع مرجعها ورابطها — مع بديل قديم إن رُفضت الحافظة الآمنة */
+export async function copyAyah(surahN: number, surahName: string, ayahN: number, text: string) {
+  const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]\n${ayahLink(surahN, ayahN)}`
   try {
     await navigator.clipboard.writeText(payload)
     toast(tt('toast.copied'))
@@ -72,8 +89,8 @@ export async function copyAyah(surahName: string, ayahN: number, text: string) {
 }
 
 /** مشاركة الآية عبر النظام، أو نسخها كبديل */
-export async function shareAyah(surahName: string, ayahN: number, text: string) {
-  const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]`
+export async function shareAyah(surahN: number, surahName: string, ayahN: number, text: string) {
+  const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]\n${ayahLink(surahN, ayahN)}`
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: tt('toast.shareTitle', { name: surahName, n: ayahN }), text: payload })
@@ -82,5 +99,5 @@ export async function shareAyah(surahName: string, ayahN: number, text: string) 
       return false
     }
   }
-  return copyAyah(surahName, ayahN, text)
+  return copyAyah(surahN, surahName, ayahN, text)
 }

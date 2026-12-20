@@ -33,6 +33,10 @@ export default function Search() {
   }, [])
 
   useEffect(() => {
+    document.title = t('app.searchDocTitle')
+  }, [t])
+
+  useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(query), 180)
     return () => window.clearTimeout(timer)
   }, [query])

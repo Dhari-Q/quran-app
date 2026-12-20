@@ -7,7 +7,8 @@ import { Corner, AyahMedallion } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { OptionsMenu } from '../components/OptionsMenu'
-import { copyAyah, shareAyah } from '../components/Toast'
+import { copyAyah, shareAyah, toast } from '../components/Toast'
+import { shareAyahCard } from '../lib/ayahCard'
 import { karaokeText, wordToToken } from '../lib/karaoke'
 import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark } from '../lib/store'
 import { useI18n } from '../i18n/core'
@@ -65,25 +66,38 @@ export default function Reader() {
 
   const surah = quran?.surahs[num - 1] ?? null
 
+  const linkHandled = useRef(false)
+
   // تغيير السورة: إعادة الضبط
   useEffect(() => {
+    linkHandled.current = false
     setSelected(null)
     setTafsirOpen(false)
     setCurrentAyah(null)
     setAudioOn(false)
     window.scrollTo({ top: 0 })
+  }, [num])
+
+  // رابط مباشر لآية (?a=255): يُطبَّق عند وصول بيانات السورة (أول تحميل أو تغيير سورة)
+  useEffect(() => {
+    if (!surah || linkHandled.current) return
+    linkHandled.current = true
     const a = Number(params.get('a'))
-    if (a && surah && a >= 1 && a <= surah.numberOfAyahs) {
+    if (a && a >= 1 && a <= surah.numberOfAyahs) {
       shouldScroll.current = true
       setSelected(a)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [num])
+  }, [surah, params])
 
   // حفظ آخر موضع قراءة
   useEffect(() => {
     if (surah) setLastRead(surah.number, selected ?? 1)
   }, [surah, selected])
+
+  // عنوان الصفحة (يفيد التاريخ والتبويب) — اسم السورة يبقى عربياً
+  useEffect(() => {
+    if (surah) document.title = t('app.surahDocTitle', { name: surah.name })
+  }, [surah, t])
 
   // التمرير إلى الآية المختارة عند طلبها من الرابط
   useEffect(() => {
@@ -379,17 +393,33 @@ export default function Reader() {
             </button>
             <button
               className="btn"
-              onClick={() => copyAyah(surah.name, selected, surah.ayahs[selected - 1].text)}
+              onClick={() => copyAyah(surah.number, surah.name, selected, surah.ayahs[selected - 1].text)}
               title={t('reader.copyTitle')}
             >
               {t('reader.copyAyah')}
             </button>
             <button
               className="btn"
-              onClick={() => shareAyah(surah.name, selected, surah.ayahs[selected - 1].text)}
+              onClick={() => shareAyah(surah.number, surah.name, selected, surah.ayahs[selected - 1].text)}
               title={t('reader.shareTitle')}
             >
               {t('reader.share')}
+            </button>
+            <button
+              className="btn"
+              onClick={async () => {
+                const res = await shareAyahCard({
+                  surahName: surah.name,
+                  surahNumber: surah.number,
+                  ayahN: selected,
+                  text: surah.ayahs[selected - 1].text,
+                })
+                if (res === 'downloaded') toast(t('toast.imageDone'))
+                if (res === 'failed') toast(t('toast.imageFailed'))
+              }}
+              title={t('reader.imageTitle')}
+            >
+              {t('reader.image')}
             </button>
           </div>
         )}

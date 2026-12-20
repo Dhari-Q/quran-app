@@ -44,8 +44,10 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **واجهة ثنائية اللغة** عربي/إنجليزي بمبدّل 🌐 واحد — يتبع الاتجاه تلقائياً (RTL/LTR)
 - **واجهة نظيفة ومركّزة**: كل الخيارات الثانوية (بحث، حجم الخط، علامة، تفسير، تلاوة، انتقال)
   مخبّئة في قائمة ☰ واحدة — لا شيء يزاحم نص القرآن
-- **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية
-- **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة
+- **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية مع **رابط مباشر للآية** (`/surah/2?a=255`)
+- **بطاقة آية كصورة**: زر 🖼️ يصمّم الآية في بطاقة فاخرة جاهزة للنشر على واتساب وغيره
+- **روابط حقيقية لكل سورة** (`/surah/2`) مع صفحات مُفهرسة لمحركات البحث (sitemap + OG)
+- **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة، مع **اختصارات** من أيقونة التطبيق (متابعة القراءة · المصحف · البحث)
 - **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
 - وضع ليلي فاخر مستوحى من المصحف المطبوع (كحلي/زمردي + ذهبي)
 
@@ -64,8 +66,10 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Bilingual UI** — Arabic/English with a single 🌐 toggle and automatic RTL/LTR layout
 - **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir,
   recitation, page jump) is tucked into one ☰ menu — nothing competes with the Quran text
-- **Full-text search** across the Quran + copy & share ayahs
-- **PWA** — installable and fully offline after the first visit
+- **Full-text search** across the Quran + copy & share ayahs with a **direct ayah link** (`/surah/2?a=255`)
+- **Ayah image card**: 🖼️ renders the ayah as a designed card ready to share
+- **Real routes per surah** (`/surah/2`) with SEO pages (sitemap + Open Graph)
+- **PWA** — installable and fully offline after the first visit, with app-icon **shortcuts** (continue reading · mushaf · search)
 - **Reading progress & bookmarks** saved locally
 - Luxury night UI inspired by printed mushafs
 
@@ -111,6 +115,8 @@ npm run build    # production build in dist/
 2. عدِّل وأضِف، ثم تأكد أن `npm run build` ينجح
 3. افتح طلب دمج (Pull Request) واشرح ما فعلته — أو افتح Issue لاقتراح فكرة
 
+**الدليل الكامل:** [CONTRIBUTING.md](.github/CONTRIBUTING.md) — وقوالب Issue وPR جاهزة تظهر تلقائياً عند الفتح.
+
 **أضِف لغتك في نحو ساعة** (مناسبة للمبتدئين): Issue
 [#1 ترجم الواجهة إلى لغتك](https://github.com/dhariq/quran-app/issues/1) — ملف واحد
 `src/i18n/dict/<code>.ts` + سطر واحد في `src/i18n/locales.ts`، و`tsc` يرفض قبول أي مفتاح ناقص.
@@ -133,8 +139,10 @@ npm run build    # production build in dist/
 **"Whoever guides to good will have a reward like that of the one who does it"** — this project is an
 ongoing charity; contributing to it is an act of worship and service to the Book of Allah.
 
-**Quick start:** Fork → `git checkout -b feature/your-feature` → make sure `npm run build` passes →
+Fork → `git checkout -b feature/your-feature` → make sure `npm run build` passes →
 open a Pull Request (or an Issue to propose an idea first).
+
+**Full guide:** [CONTRIBUTING.md](.github/CONTRIBUTING.md) — Issue and PR templates are included.
 
 **Add your language in about an hour** (beginner friendly): Issue
 [#1 Translate the app UI into your language](https://github.com/dhariq/quran-app/issues/1) — one file

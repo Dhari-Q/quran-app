@@ -53,7 +53,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLangStore(lang)
     document.documentElement.lang = locale.code
     document.documentElement.dir = dir
-    document.title = locale.dict['app.docTitle']
     try {
       localStorage.setItem(LANG_KEY, lang)
     } catch {

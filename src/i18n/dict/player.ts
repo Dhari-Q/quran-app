@@ -31,6 +31,9 @@ export const AR_player = {
   'toast.dlRemoved': 'أُزيلت التلاوة من التنزيلات',
   'toast.dlDone': 'تم تنزيل التلاوة ✓ — متاحة الآن دون اتصال',
   'toast.dlFailed': 'تعذّر التنزيل — تحقق من الاتصال',
+  'toast.imageDone': 'تم تنزيل صورة الآية ✓',
+  'toast.imageFailed': 'تعذّر إنشاء الصورة',
+  'toast.updated': 'تم تحديث التطبيق — أعد تحميل الصفحة لتفعيله',
 
   // tafsir — لوحة التفسير
   'tafsir.title': 'التفسير',
@@ -88,6 +91,9 @@ export const EN_player: Record<keyof typeof AR_player, string> = {
   'toast.dlRemoved': 'Recitation removed from downloads',
   'toast.dlDone': 'Recitation downloaded ✓ — available offline',
   'toast.dlFailed': 'Download failed — check your connection',
+  'toast.imageDone': 'Ayah image downloaded ✓',
+  'toast.imageFailed': 'Could not create the image',
+  'toast.updated': 'App updated — reload the page to activate it',
 
   // tafsir — tafsir panel
   'tafsir.title': 'Tafsir',

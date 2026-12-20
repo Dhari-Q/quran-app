@@ -7,7 +7,8 @@ import { AyahMedallion, Corner } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { OptionsMenu } from '../components/OptionsMenu'
-import { copyAyah, shareAyah } from '../components/Toast'
+import { copyAyah, shareAyah, toast } from '../components/Toast'
+import { shareAyahCard } from '../lib/ayahCard'
 import { karaokeText, wordToToken } from '../lib/karaoke'
 import { getPrefs, setLastPage, setPrefs } from '../lib/store'
 import { useI18n } from '../i18n/core'
@@ -79,7 +80,8 @@ export default function PageView() {
     setJump(String(pageNum))
     setSel(null)
     setTafsirOpen(false)
-  }, [pageNum])
+    document.title = t('app.pageDocTitle', { n: ar(pageNum) })
+  }, [pageNum, t])
 
   const go = useCallback(
     (delta: number) => {
@@ -337,14 +339,14 @@ export default function PageView() {
                 >
                   {t('reader.recite')}
                 </button>
-                <a
+                <Link
                   className="btn ghost menu-item"
-                  href={`#/surah/${firstSurah.number}`}
+                  to={`/surah/${firstSurah.number}`}
                   title={t('page.viewSurahByAyahs', { name: firstSurah.name })}
                   onClick={close}
                 >
                   {t('page.byAyahs')}
-                </a>
+                </Link>
               </>
             )}
           </OptionsMenu>
@@ -396,17 +398,33 @@ export default function PageView() {
             </button>
             <button
               className="btn"
-              onClick={() => copyAyah(selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
+              onClick={() => copyAyah(selSurah.number, selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
               title={t('reader.copyTitle')}
             >
               {t('reader.copyAyah')}
             </button>
             <button
               className="btn"
-              onClick={() => shareAyah(selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
+              onClick={() => shareAyah(selSurah.number, selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
               title={t('reader.shareTitle')}
             >
               {t('reader.share')}
+            </button>
+            <button
+              className="btn"
+              onClick={async () => {
+                const res = await shareAyahCard({
+                  surahName: selSurah.name,
+                  surahNumber: selSurah.number,
+                  ayahN: sel.a,
+                  text: selSurah.ayahs[sel.a - 1].text,
+                })
+                if (res === 'downloaded') toast(t('toast.imageDone'))
+                if (res === 'failed') toast(t('toast.imageFailed'))
+              }}
+              title={t('reader.imageTitle')}
+            >
+              {t('reader.image')}
             </button>
           </div>
         )}

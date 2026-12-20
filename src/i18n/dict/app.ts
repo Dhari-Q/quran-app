@@ -12,6 +12,9 @@ export const AR_app = {
   'app.footerText': 'النص القرآني برواية حفص عن عاصم · التفاسير: {tafsirs}',
   'app.footerOss': 'مفتوح المصدر ومرحّب بمطوّري المسلمين للمساهمة فيه ·',
   'app.docTitle': 'المصحف الشريف',
+  'app.surahDocTitle': '{name} — المصحف الشريف',
+  'app.pageDocTitle': 'صفحة {n} — المصحف الشريف',
+  'app.searchDocTitle': 'البحث — المصحف الشريف',
   'app.loading': 'جارٍ التحميل…',
 } as const
 
@@ -28,5 +31,8 @@ export const EN_app: Record<keyof typeof AR_app, string> = {
   'app.footerText': "Quran text: Hafs 'an Asim · Tafsirs: {tafsirs}",
   'app.footerOss': 'Open source — Muslim developers are welcome to contribute ·',
   'app.docTitle': 'The Noble Quran',
+  'app.surahDocTitle': '{name} — The Noble Quran',
+  'app.pageDocTitle': 'Page {n} — The Noble Quran',
+  'app.searchDocTitle': 'Search — The Noble Quran',
   'app.loading': 'Loading…',
 }

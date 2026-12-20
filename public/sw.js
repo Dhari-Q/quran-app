@@ -1,5 +1,5 @@
 /* خدمة العمل — عمل التطبيق بدون إنترنت (PWA) */
-const VERSION = 'mushaf-v4'
+const VERSION = 'mushaf-v5'
 const CORE_CACHE = `${VERSION}-core`
 const DATA_CACHE = `${VERSION}-data`
 const FONTS_CACHE = `${VERSION}-fonts`
@@ -67,9 +67,13 @@ self.addEventListener('fetch', (event) => {
         (async () => {
           try {
             const fresh = await fetch(request, { cache: 'no-cache' })
-            const cache = await caches.open(CORE_CACHE)
-            cache.put(request, fresh.clone()).catch(() => {})
-            return fresh
+            if (fresh.ok) {
+              const cache = await caches.open(CORE_CACHE)
+              cache.put(request, fresh.clone()).catch(() => {})
+              return fresh
+            }
+            // مسار غير مُولَّد (404 من GitHub Pages) → قدّم هيكل التطبيق كي يتولى الموجّه العرض
+            return (await caches.match('./index.html')) || fresh
           } catch {
             const cached = await caches.match(request)
             return cached || (await caches.match('./index.html')) || Response.error()

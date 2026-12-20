@@ -31,5 +31,25 @@
     }
   ],
   "categories": ["books", "education", "lifestyle"],
+  "shortcuts": [
+    {
+      "name": "تابع القراءة",
+      "short_name": "متابعة",
+      "url": "./",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "المصحف صفحة بصفحة",
+      "short_name": "المصحف",
+      "url": "./page/1",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "البحث في القرآن",
+      "short_name": "بحث",
+      "url": "./search",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "prefer_related_applications": false
 }
