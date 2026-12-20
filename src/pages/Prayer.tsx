@@ -66,7 +66,9 @@ export default function Prayer() {
     return () => window.clearInterval(id)
   }, [])
 
-  const coords = prefs.lat != null && prefs.lng != null ? { lat: prefs.lat, lng: prefs.lng } : null
+  const lat = prefs.lat
+  const lng = prefs.lng
+  const coords = lat != null && lng != null ? { lat, lng } : null
   const dateKey = todayKey(now)
 
   const locate = () => {
@@ -79,7 +81,10 @@ export default function Prayer() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false)
-        const next = setPrayerPrefs({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        const next = setPrayerPrefs({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        })
         setPrefs(next)
       },
       () => {
@@ -100,19 +105,18 @@ export default function Prayer() {
     setPrefs(setPrayerPrefs({ method }))
   }
 
-  // أوقات اليوم — تُحسب محلياً على الجهاز
+  // أوقات اليوم — تُحسب محلياً على الجهاز (تتغير مع اليوم أو الموقع أو الطريقة فقط)
   const todayTimes = useMemo(() => {
-    if (!coords) return null
-    return prayerTimesAt(coords.lat, coords.lng, now, prefs.method)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coords?.lat, coords?.lng, prefs.method, dateKey])
+    if (lat == null || lng == null) return null
+    return prayerTimesAt(lat, lng, new Date(`${dateKey}T12:00:00`), prefs.method)
+  }, [lat, lng, prefs.method, dateKey])
 
   // الصلاة القادمة (تتحدث كل ثانية)
+  const nowSec = Math.floor(now.getTime() / 1000)
   const next = useMemo(() => {
-    if (!coords) return null
-    return nextPrayer(coords.lat, coords.lng, now, prefs.method)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coords?.lat, coords?.lng, prefs.method, dateKey, Math.floor(now.getTime() / 1000)])
+    if (lat == null || lng == null) return null
+    return nextPrayer(lat, lng, new Date(nowSec * 1000), prefs.method)
+  }, [lat, lng, prefs.method, nowSec])
 
   const fmtTime = useMemo(
     () =>
@@ -129,11 +133,10 @@ export default function Prayer() {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-      }).format(now)
+      }).format(new Date(`${dateKey}T12:00:00`))
     } catch {
       return ''
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, dateKey])
 
   const remainingMs = next ? Math.max(0, next.time.getTime() - now.getTime()) : 0
@@ -143,7 +146,7 @@ export default function Prayer() {
   const ss = totalSec % 60
   const countdown = ar(`${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`)
 
-  const qibla = useMemo(() => (coords ? qiblaAngle(coords.lat, coords.lng) : 0), [coords?.lat, coords?.lng])
+  const qibla = useMemo(() => (lat != null && lng != null ? qiblaAngle(lat, lng) : 0), [lat, lng])
   const aligned = heading != null && angleDiff(heading, qibla) < 7
   const arrowRotation = qibla - (heading ?? 0)
 
@@ -170,8 +173,7 @@ export default function Prayer() {
 
   const enableCompass = async () => {
     const D = window.DeviceOrientationEvent as unknown as
-      | (typeof DeviceOrientationEvent & OrientationWithPermission)
-      | undefined
+      (typeof DeviceOrientationEvent & OrientationWithPermission) | undefined
     if (!D) {
       setCompassAsked(true)
       return
@@ -277,7 +279,12 @@ export default function Prayer() {
             <h3>{t('prayer.qibla')}</h3>
             <div className="qibla-wrap">
               <div className={`qibla-compass ${aligned ? 'aligned' : ''}`} aria-hidden="true">
-                <div className="qibla-dial" style={{ transform: `rotate(${heading != null ? -heading : 0}deg)` }}>
+                <div
+                  className="qibla-dial"
+                  style={{
+                    transform: `rotate(${heading != null ? -heading : 0}deg)`,
+                  }}
+                >
                   <span className="qibla-n">{t('prayer.qiblaNorth')}</span>
                 </div>
                 <div className="qibla-arrow" style={{ transform: `rotate(${arrowRotation}deg)` }}>
@@ -293,7 +300,11 @@ export default function Prayer() {
                 {heading != null ? (
                   <>
                     <div className={`qibla-state ${aligned ? 'ok' : ''}`}>
-                      {aligned ? t('prayer.qiblaAligned') : t('prayer.qiblaHeading', { deg: ar(Math.round(heading)) })}
+                      {aligned
+                        ? t('prayer.qiblaAligned')
+                        : t('prayer.qiblaHeading', {
+                            deg: ar(Math.round(heading)),
+                          })}
                     </div>
                     <div className="qibla-hint">{t('prayer.qiblaCompassHint')}</div>
                   </>
@@ -303,13 +314,13 @@ export default function Prayer() {
                       {t('prayer.qiblaEnableCompass')}
                     </button>
                     <div className="qibla-hint">
-                      {t('prayer.qiblaNoCompass', { deg: ar(Math.round(qibla)) })}
+                      {t('prayer.qiblaNoCompass', {
+                        deg: ar(Math.round(qibla)),
+                      })}
                     </div>
                   </>
                 ) : (
-                  <div className="qibla-hint">
-                    {t('prayer.qiblaNoCompass', { deg: ar(Math.round(qibla)) })}
-                  </div>
+                  <div className="qibla-hint">{t('prayer.qiblaNoCompass', { deg: ar(Math.round(qibla)) })}</div>
                 )}
               </div>
             </div>
@@ -351,9 +362,7 @@ export default function Prayer() {
         </>
       )}
 
-      {!coords && (
-        <p className="fineprint">{t('prayer.note')}</p>
-      )}
+      {!coords && <p className="fineprint">{t('prayer.note')}</p>}
     </div>
   )
 }

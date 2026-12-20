@@ -93,7 +93,10 @@ export async function shareAyah(surahN: number, surahName: string, ayahN: number
   const payload = `﴿${text}﴾\n[${surahName}: ${ayahN}]\n${ayahLink(surahN, ayahN)}`
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: tt('toast.shareTitle', { name: surahName, n: ayahN }), text: payload })
+      await navigator.share({
+        title: tt('toast.shareTitle', { name: surahName, n: ayahN }),
+        text: payload,
+      })
       return true
     } catch {
       return false

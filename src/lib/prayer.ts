@@ -59,12 +59,7 @@ export function qiblaAngle(lat: number, lng: number): number {
 }
 
 /** الصلاة القادمة (من الخمس) والتاريخ/الوقت — يشمل فجر الغد بعد العشاء */
-export function nextPrayer(
-  lat: number,
-  lng: number,
-  now: Date,
-  method: string,
-): { key: PrayerKey; time: Date } {
+export function nextPrayer(lat: number, lng: number, now: Date, method: string): { key: PrayerKey; time: Date } {
   const pt = prayerTimesAt(lat, lng, now, method)
   for (const p of FIVE_PRAYERS) {
     if (pt[p].getTime() > now.getTime()) return { key: p, time: pt[p] }

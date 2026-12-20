@@ -25,8 +25,7 @@ const RECITERS = [
   { slug: 'shaatree', id: 4, folder: 'abu_bakr_shatri' },
 ]
 
-const EXPECT_AUDIO = (folder, ch) =>
-  `https://download.quranicaudio.com/qdc/${folder}/murattal/${ch}.mp3`
+const EXPECT_AUDIO = (folder, ch) => `https://download.quranicaudio.com/qdc/${folder}/murattal/${ch}.mp3`
 
 const HEADERS = {
   referer: 'https://quran.com/',

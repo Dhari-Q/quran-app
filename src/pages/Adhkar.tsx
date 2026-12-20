@@ -82,7 +82,10 @@ export default function Adhkar() {
         <span className={`adhkar-progress ${allDone ? 'ok' : ''}`}>
           {allDone
             ? t('adhkar.catDone', { name: t(CAT_KEYS[cat]) })
-            : t('adhkar.progress', { done: ar(doneItems), total: ar(items.length) })}
+            : t('adhkar.progress', {
+                done: ar(doneItems),
+                total: ar(items.length),
+              })}
         </span>
         <button className="btn ghost" onClick={resetCat}>
           {t('adhkar.reset')}

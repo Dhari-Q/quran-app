@@ -2,24 +2,9 @@
 export function Corner({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <path
-        d="M2 38V14C2 7.4 7.4 2 14 2h24"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8 38V17c0-5 4-9 9-9h21"
-        stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.55"
-      />
-      <path
-        d="M20 2c3 3.5 3 7.5 0 11M2 20c3.5 3 7.5 3 11 0"
-        stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.8"
-      />
+      <path d="M2 38V14C2 7.4 7.4 2 14 2h24" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M8 38V17c0-5 4-9 9-9h21" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+      <path d="M20 2c3 3.5 3 7.5 0 11M2 20c3.5 3 7.5 3 11 0" stroke="currentColor" strokeWidth="1" opacity="0.8" />
       <circle cx="14" cy="14" r="2.6" fill="currentColor" opacity="0.9" />
       <path d="M26 6l1.6 3.4L31 11l-3.4 1.6L26 16l-1.6-3.4L21 11l3.4-1.6z" fill="currentColor" opacity="0.75" />
     </svg>
@@ -87,7 +72,12 @@ export function BrandMark() {
         fill="rgba(214,178,92,0.12)"
       />
       <path d="M20 6v28" stroke="#d6b25c" strokeWidth="1.4" opacity="0.7" />
-      <path d="M11 12c2.5.8 5 .8 7.5 0M11 18c2.5.8 5 .8 7.5 0" stroke="#1f8f74" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M11 12c2.5.8 5 .8 7.5 0M11 18c2.5.8 5 .8 7.5 0"
+        stroke="#1f8f74"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }

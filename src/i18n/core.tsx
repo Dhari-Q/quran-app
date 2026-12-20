@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AR, type DictKey } from './dict'
 import { getLocale, isLocale, nextLocale, type Locale } from './locales'
 import { setLangStore, type Lang } from './lang'

@@ -9,8 +9,19 @@ const WIRD_KEY = 'quran.wird.v1'
 const PRAYER_KEY = 'quran.prayer.v1'
 const ADHKAR_KEY = 'quran.adhkar.v1'
 
-const DEFAULT_PREFS: Prefs = { tafsir: 'muyassar', fontSize: 2, reciter: 'ar.alafasy', repeat: 1, rate: 1 }
-const DEFAULT_PRAYER: PrayerPrefs = { method: 'UmmAlQura', lat: null, lng: null, notify: false }
+const DEFAULT_PREFS: Prefs = {
+  tafsir: 'muyassar',
+  fontSize: 2,
+  reciter: 'ar.alafasy',
+  repeat: 1,
+  rate: 1,
+}
+const DEFAULT_PRAYER: PrayerPrefs = {
+  method: 'UmmAlQura',
+  lat: null,
+  lng: null,
+  notify: false,
+}
 
 /** تاريخ اليوم المحلي بصيغة YYYY-MM-DD */
 export function todayKey(d = new Date()): string {
@@ -140,7 +151,11 @@ export function getWird(): WirdData {
         if (Array.isArray(arr)) pages[k] = arr.filter((n) => typeof n === 'number')
       }
     }
-    return { plan, start: typeof v.start === 'string' ? v.start : todayKey(), pages }
+    return {
+      plan,
+      start: typeof v.start === 'string' ? v.start : todayKey(),
+      pages,
+    }
   } catch {
     return EMPTY_WIRD()
   }

@@ -61,12 +61,7 @@ export function NoteDialog({ open, surahNumber, ayahN, ayahText, onClose, onChan
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div
-        className="note-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('reader.noteTitle', { n: ar(ayahN) })}
-      >
+      <div className="note-dialog" role="dialog" aria-modal="true" aria-label={t('reader.noteTitle', { n: ar(ayahN) })}>
         <div className="note-dialog-head">
           <span className="note-dialog-title">{t('reader.noteTitle', { n: ar(ayahN) })}</span>
           <button className="close-x" onClick={onClose} aria-label={t('notes.cancel')}>

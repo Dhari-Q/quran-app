@@ -74,7 +74,9 @@ const p42 = pages[41]
 const hasKursi = p42.ayahs.some(([s, n]) => s === 2 && n === 255)
 console.log(`\npage 42 contains Ayat al-Kursi (2:255): ${hasKursi} (juz=${p42.juz})`)
 const p562 = pages[561]
-console.log(`page 562 first ayah: ${Math.floor(p562.first / 1000)}:${p562.first % 1000} (juz ${p562.juz}) — جزء 30 يبدأ عادة بـ78:1`)
+console.log(
+  `page 562 first ayah: ${Math.floor(p562.first / 1000)}:${p562.first % 1000} (juz ${p562.juz}) — جزء 30 يبدأ عادة بـ78:1`,
+)
 const p1 = pages[0]
 console.log(`page 1: ${p1.ayahs.length} ayahs (${p1.ayahs[0].join(':')}..${p1.last % 1000}) — الفاتحة فقط؟`)
 

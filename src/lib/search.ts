@@ -46,7 +46,12 @@ export interface IndexedAyah {
 
 let indexCache: IndexedAyah[] | null = null
 
-function buildOne(text: string): { norm: string; map: number[]; noAlef: string; noAlefMap: number[] } {
+function buildOne(text: string): {
+  norm: string
+  map: number[]
+  noAlef: string
+  noAlefMap: number[]
+} {
   let norm = ''
   let noAlef = ''
   const map: number[] = []
@@ -157,7 +162,11 @@ export function searchQuran(index: IndexedAyah[], query: string, limit = 200): S
     }
     if (start < 0) continue
 
-    hits.push({ surah: a.surah, ayah: a.ayah, parts: makeParts(a, start, end, map) })
+    hits.push({
+      surah: a.surah,
+      ayah: a.ayah,
+      parts: makeParts(a, start, end, map),
+    })
     if (hits.length >= limit) break
   }
   return hits

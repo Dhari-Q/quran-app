@@ -19,7 +19,9 @@ export function SurahCard({ s }: { s: SurahMeta }) {
       </span>
       <span className="surah-body">
         <span className="surah-name">{s.name}</span>
-        <span className="surah-en">{s.englishName} — {s.englishNameTranslation}</span>
+        <span className="surah-en">
+          {s.englishName} — {s.englishNameTranslation}
+        </span>
         <span className="surah-meta">
           <span className="tag">{t('card.ayahCount', { n: ar(s.numberOfAyahs) })}</span>
           <span className="tag">{revelation}</span>

@@ -10,22 +10,24 @@ const OUT = 'public/data/tafsir-ibnkathir.json'
 
 // HTML → نص: فقرات newlines، إزالة الوسوم مع الإبقاء على المحتوى
 function stripHtml(html) {
-  return html
-    // حذف فقرة اقتباس الآية (qpc-hafs) وحدها — الآية معروضة أصلاً في رأس اللوحة
-    .replace(/<p><span class="arabic qpc-hafs">[^<]*<\/span><\/p>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/[ \t]+/g, ' ')
-    .replace(/ *\n */g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
+  return (
+    html
+      // حذف فقرة اقتباس الآية (qpc-hafs) وحدها — الآية معروضة أصلاً في رأس اللوحة
+      .replace(/<p><span class="arabic qpc-hafs">[^<]*<\/span><\/p>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/[ \t]+/g, ' ')
+      .replace(/ *\n */g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  )
 }
 
 // 1) جلب مع تخزين مؤقت

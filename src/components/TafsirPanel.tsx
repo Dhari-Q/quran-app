@@ -5,12 +5,37 @@ import { ar, isSajdah } from '../lib/format'
 import { useI18n } from '../i18n/core'
 
 export const TAFSIRS: TafsirDef[] = [
-  { slug: 'ibnkathir', name: 'ابن كثير', full: 'تفسير ابن كثير', author: 'إسماعيل بن عمر بن كثير' },
-  { slug: 'saadi', name: 'السعدي', full: 'تيسير الكريم الرحمن', author: 'عبد الرحمن بن ناصر السعدي' },
-  { slug: 'muyassar', name: 'الميسر', full: 'التفسير الميسر', author: 'مجمع الملك فهد' },
-  { slug: 'jalalayn', name: 'الجلاليين', full: 'تفسير الجلالين', author: 'المحلي والسيوطي' },
+  {
+    slug: 'ibnkathir',
+    name: 'ابن كثير',
+    full: 'تفسير ابن كثير',
+    author: 'إسماعيل بن عمر بن كثير',
+  },
+  {
+    slug: 'saadi',
+    name: 'السعدي',
+    full: 'تيسير الكريم الرحمن',
+    author: 'عبد الرحمن بن ناصر السعدي',
+  },
+  {
+    slug: 'muyassar',
+    name: 'الميسر',
+    full: 'التفسير الميسر',
+    author: 'مجمع الملك فهد',
+  },
+  {
+    slug: 'jalalayn',
+    name: 'الجلاليين',
+    full: 'تفسير الجلالين',
+    author: 'المحلي والسيوطي',
+  },
   { slug: 'baghawi', name: 'البغوي', full: 'معالم التنزيل', author: 'البغوي' },
-  { slug: 'waseet', name: 'الوسيط', full: 'التفسير الوسيط', author: 'وهبة الزحيلي' },
+  {
+    slug: 'waseet',
+    name: 'الوسيط',
+    full: 'التفسير الوسيط',
+    author: 'وهبة الزحيلي',
+  },
 ]
 
 interface Props {
@@ -90,8 +115,7 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose, onNavigate])
 
-  const ayahText =
-    surah && ayahN ? surah.ayahs[ayahN - 1]?.text ?? '' : ''
+  const ayahText = surah && ayahN ? (surah.ayahs[ayahN - 1]?.text ?? '') : ''
 
   return (
     <>
@@ -143,7 +167,14 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
           {surah && ayahN && (
             <div className="tafsir-ayah-ref">
               ﴿ {ayahText} ﴾
-              <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginTop: 6, fontFamily: 'Plex Arabic' }}>
+              <div
+                style={{
+                  fontSize: '0.75rem',
+                  color: 'var(--muted)',
+                  marginTop: 6,
+                  fontFamily: 'Plex Arabic',
+                }}
+              >
                 {t('tafsir.ayahLabel', { surah: surah.name, n: ar(ayahN) })}
                 {isSajdah(surah.number, ayahN) ? t('tafsir.sajdah') : ''}
               </div>
@@ -169,14 +200,18 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
               </section>
               <section className="cmp-col">
                 <div className="cmp-head">{def2.full}</div>
-                <p className="tafsir-text">
-                  {text2 || <span className="loading">{t('tafsir.loadingShort')}</span>}
-                </p>
+                <p className="tafsir-text">{text2 || <span className="loading">{t('tafsir.loadingShort')}</span>}</p>
               </section>
             </div>
           ) : (
             <>
-              <div style={{ fontSize: '0.78rem', color: 'var(--gold)', marginBottom: 10 }}>
+              <div
+                style={{
+                  fontSize: '0.78rem',
+                  color: 'var(--gold)',
+                  marginBottom: 10,
+                }}
+              >
                 {def.full} — {def.author}
               </div>
               <p className="tafsir-text">{text}</p>
@@ -188,11 +223,7 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
           <button className="btn" onClick={() => onNavigate(-1)} disabled={!surah || ayahN! <= 1}>
             {t('tafsir.prevAyah')}
           </button>
-          <button
-            className="btn"
-            onClick={() => onNavigate(1)}
-            disabled={!surah || ayahN! >= surah.numberOfAyahs}
-          >
+          <button className="btn" onClick={() => onNavigate(1)} disabled={!surah || ayahN! >= surah.numberOfAyahs}>
             {t('tafsir.nextAyah')}
           </button>
         </div>

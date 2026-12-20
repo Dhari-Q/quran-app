@@ -212,12 +212,18 @@ export async function shareAyahCard(o: CardOpts): Promise<CardResult> {
   } catch {
     return 'failed'
   }
-  const file = new File([blob], `ayah-${o.surahNumber}-${o.ayahN}.png`, { type: 'image/png' })
+  const file = new File([blob], `ayah-${o.surahNumber}-${o.ayahN}.png`, {
+    type: 'image/png',
+  })
   const text = `﴿${o.text}﴾\n[${o.surahName}: ${o.ayahN}]\n${ayahLink(o.surahNumber, o.ayahN)}`
 
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], text, title: `${o.surahName} — ${o.ayahN}` })
+      await navigator.share({
+        files: [file],
+        text,
+        title: `${o.surahName} — ${o.ayahN}`,
+      })
       return 'shared'
     } catch {
       /* المستخدم أغلق نافذة المشاركة — نكمل إلى التنزيل */

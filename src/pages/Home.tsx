@@ -108,7 +108,10 @@ export default function Home() {
           <div className="wird-home-info">
             <div className="label">📅 {t('wird.homeTitle')}</div>
             <div className="value">
-              {t('wird.homeLine', { read: ar(wird.todayRead), target: ar(wird.targetPerDay) })}
+              {t('wird.homeLine', {
+                read: ar(wird.todayRead),
+                target: ar(wird.targetPerDay),
+              })}
               {wird.active && (
                 <span className="wird-home-plan">
                   {' '}
@@ -187,28 +190,21 @@ export default function Home() {
           <Corner className="corner tr" />
           <Corner className="corner bl" />
           <Corner className="corner br" />
-          <div className="dev-invite-ayah">
-            «مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»
-          </div>
+          <div className="dev-invite-ayah">«مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»</div>
           <h2>{t('home.devTitle')}</h2>
           <p>
-            صُنع هذا التطبيق <b>لوجه الله</b> كصدقة جارية — مفتوح المصدر بالكامل، ونرحّب بمساهمتك في تطويره
-            وإثرائه لخدمة كتاب الله.
+            صُنع هذا التطبيق <b>لوجه الله</b> كصدقة جارية — مفتوح المصدر بالكامل، ونرحّب بمساهمتك في تطويره وإثرائه لخدمة
+            كتاب الله.
           </p>
           <p className="en">
-            Built <b>for the sake of Allah</b> as ongoing charity — fully open source. Muslim developers are
-            warmly invited to contribute, improve and extend it.
+            Built <b>for the sake of Allah</b> as ongoing charity — fully open source. Muslim developers are warmly
+            invited to contribute, improve and extend it.
           </p>
           <div className="dev-invite-actions">
             <a className="btn gold" href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
               {t('home.contributeBtn')}
             </a>
-            <a
-              className="btn"
-              href="https://github.com/dhariq/quran-app/issues"
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a className="btn" href="https://github.com/dhariq/quran-app/issues" target="_blank" rel="noreferrer">
               {t('home.suggestBtn')}
             </a>
           </div>

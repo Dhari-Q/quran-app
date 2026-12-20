@@ -89,6 +89,7 @@ export const EN_prayer: Record<keyof typeof AR_prayer, string> = {
   'prayer.notifyUnsupported': 'Notifications are not supported in this browser.',
   'prayer.notifyBody': 'It is time for {name}',
   'prayer.notifyTestBody': 'You will be notified at each prayer time, in sha Allah.',
-  'prayer.note': 'Times are calculated locally using the selected method; they may differ by a few minutes from your local calendar.',
+  'prayer.note':
+    'Times are calculated locally using the selected method; they may differ by a few minutes from your local calendar.',
   'prayer.loading': 'Calculating…',
 }

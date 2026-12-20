@@ -48,12 +48,9 @@ export default function Reader() {
   const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set())
   /** نافذة تحرير الملاحظة الشخصية */
   const [noteOpen, setNoteOpen] = useState(false)
-  const [notesRev, setNotesRev] = useState(0)
+  const [notes, setNotes] = useState(() => getNotes())
 
-  const noteKeys = useMemo(
-    () => new Set(getNotes().map((n) => `${n.surah}:${n.ayah}`)),
-    [notesRev],
-  )
+  const noteKeys = useMemo(() => new Set(notes.map((n) => `${n.surah}:${n.ayah}`)), [notes])
 
   const toggleHidden = () => {
     setRevealed(null)
@@ -139,16 +136,13 @@ export default function Reader() {
     [surah],
   )
 
-  const playFrom = useCallback(
-    (ayahN: number) => {
-      setWordW(null)
-      setCurrentAyah(ayahN)
-      setSelected(ayahN)
-      setAutoPlay(true)
-      setAudioOn(true)
-    },
-    [],
-  )
+  const playFrom = useCallback((ayahN: number) => {
+    setWordW(null)
+    setCurrentAyah(ayahN)
+    setSelected(ayahN)
+    setAutoPlay(true)
+    setAudioOn(true)
+  }, [])
 
   const stepAudio = useCallback(
     (delta: number) => {
@@ -197,9 +191,7 @@ export default function Reader() {
   }, [surahs, surah, currentAyah, num])
 
   const audioLabel =
-    surah && currentAyah
-      ? `${dir === 'rtl' ? surah.name : surah.englishName} — ${ar(currentAyah)}`
-      : ''
+    surah && currentAyah ? `${dir === 'rtl' ? surah.name : surah.englishName} — ${ar(currentAyah)}` : ''
 
   if (error) return <div className="container empty">{t('reader.loadError', { error })}</div>
   if (!quran || !surah)
@@ -212,8 +204,7 @@ export default function Reader() {
 
   const prevNum = num > 1 ? num - 1 : null
   const nextNum = num < 114 ? num + 1 : null
-  const revelation =
-    surah.revelationType === 'Medinan' ? t('reader.revelationMedinan') : t('reader.revelationMeccan')
+  const revelation = surah.revelationType === 'Medinan' ? t('reader.revelationMedinan') : t('reader.revelationMeccan')
 
   return (
     <>
@@ -317,8 +308,8 @@ export default function Reader() {
           <Corner className="corner br" />
           <h2>{surah.name}</h2>
           <div className="sub">
-            {surah.englishName} — {surah.englishNameTranslation} ·{' '}
-            {t('page.ayahCount', { n: ar(surah.numberOfAyahs) })} · {revelation}
+            {surah.englishName} — {surah.englishNameTranslation} · {t('page.ayahCount', { n: ar(surah.numberOfAyahs) })}{' '}
+            · {revelation}
           </div>
           {hasBasmalaBanner(num) && <div className="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>}
         </header>
@@ -384,7 +375,11 @@ export default function Reader() {
                   : isPlayingAyah
                     ? karaokeText(text, tok)
                     : text}
-                {isSajdah(num, a.n) && <span className="sajdah-mark" title={t('reader.sajdahTitle')}>۩</span>}
+                {isSajdah(num, a.n) && (
+                  <span className="sajdah-mark" title={t('reader.sajdahTitle')}>
+                    ۩
+                  </span>
+                )}
                 {hasNote && <span className="note-dot" title={t('reader.noteHas')} aria-label={t('reader.noteHas')} />}
                 <AyahMedallion n={a.n} />
               </span>
@@ -478,16 +473,20 @@ export default function Reader() {
               onClick={() => setNoteOpen(true)}
               title={t('reader.noteTitle', { n: ar(selected) })}
             >
-              {selected != null && noteKeys.has(`${num}:${selected}`)
-                ? t('reader.noteHas')
-                : t('reader.noteAdd')}
+              {selected != null && noteKeys.has(`${num}:${selected}`) ? t('reader.noteHas') : t('reader.noteAdd')}
             </button>
           </div>
         )}
 
         {bookmarks.length > 0 && (
           <div style={{ maxWidth: 860, margin: '34px auto 0' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--muted)', marginBottom: 10 }}>
+            <div
+              style={{
+                fontSize: '0.8rem',
+                color: 'var(--muted)',
+                marginBottom: 10,
+              }}
+            >
               {t('reader.bookmarksHere')}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -524,9 +523,9 @@ export default function Reader() {
         open={noteOpen}
         surahNumber={surah.number}
         ayahN={selected}
-        ayahText={selected ? surah.ayahs[selected - 1]?.text ?? '' : ''}
+        ayahText={selected ? (surah.ayahs[selected - 1]?.text ?? '') : ''}
         onClose={() => setNoteOpen(false)}
-        onChanged={() => setNotesRev((v) => v + 1)}
+        onChanged={() => setNotes(getNotes())}
       />
 
       <AudioPlayer

@@ -1,0 +1,12 @@
+dist
+node_modules
+public
+coverage
+playwright-report
+test-results
+package-lock.json
+*.md
+.ibnkathir-cache.json
+.saadi-cache.json
+.tabari-cache.json
+.qurtubi-cache.json

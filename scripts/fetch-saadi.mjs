@@ -26,7 +26,7 @@ function stripHtml(html) {
 }
 
 if (!existsSync(CACHE)) {
-  console.log('downloading as-Sa\'di dump…')
+  console.log("downloading as-Sa'di dump…")
   const r = await fetch(SRC)
   if (!r.ok) throw new Error(`fetch failed: ${r.status}`)
   writeFileSync(CACHE, await r.text())

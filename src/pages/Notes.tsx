@@ -53,7 +53,9 @@ export default function Notes() {
       lines.push(n.text)
       lines.push('')
     }
-    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' })
+    const blob = new Blob([lines.join('\n')], {
+      type: 'text/markdown;charset=utf-8',
+    })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -92,7 +94,10 @@ export default function Notes() {
           <article className="note-card" key={`${n.surah}:${n.ayah}`}>
             <div className="note-head">
               <span className="note-ref">
-                {t('notes.ayahLabel', { surah: surahName(n.surah), n: ar(n.ayah) })}
+                {t('notes.ayahLabel', {
+                  surah: surahName(n.surah),
+                  n: ar(n.ayah),
+                })}
               </span>
               <span className="note-actions">
                 <Link className="btn ghost" to={`/surah/${n.surah}?a=${n.ayah}`}>

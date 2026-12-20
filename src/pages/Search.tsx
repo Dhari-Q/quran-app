@@ -55,7 +55,11 @@ export default function Search() {
     <div className="container">
       <header className="search-page-head">
         <h1>{t('search.title')}</h1>
-        <p>{t('search.subtitle', { count: t('home.ayahCount', { n: ar(6236) }) })}</p>
+        <p>
+          {t('search.subtitle', {
+            count: t('home.ayahCount', { n: ar(6236) }),
+          })}
+        </p>
       </header>
 
       <div className="search-wrap">
@@ -113,9 +117,7 @@ export default function Search() {
               {surahName(h.surah)} — {t('home.ayahOf', { n: ar(h.ayah) })}
             </span>
             <span className="hit-text">
-              {h.parts.map((p, i) =>
-                p.hit ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>,
-              )}
+              {h.parts.map((p, i) => (p.hit ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>))}
             </span>
           </Link>
         ))}

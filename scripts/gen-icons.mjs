@@ -74,11 +74,6 @@ function setPx(c, x, y, col, alpha = 1) {
   c.buf[i + 3] = Math.round(255 * a + c.buf[i + 3] * ia)
 }
 
-function fillRect(c, x, y, w, h, col, alpha = 1) {
-  for (let yy = Math.max(0, y | 0); yy < Math.min(c.size, (y + h) | 0); yy++)
-    for (let xx = Math.max(0, x | 0); xx < Math.min(c.size, (x + w) | 0); xx++) setPx(c, xx, yy, col, alpha)
-}
-
 function fillGradientV(c, top, bottom) {
   for (let y = 0; y < c.size; y++) {
     const t = y / (c.size - 1)
@@ -130,8 +125,7 @@ function strokePoly(c, pts, col, width, alpha = 1) {
       const py = y1 + dy * t
       const r = width / 2
       for (let oy = -r; oy <= r; oy++)
-        for (let ox = -r; ox <= r; ox++)
-          if (ox * ox + oy * oy <= r * r) setPx(c, px + ox, py + oy, col, alpha)
+        for (let ox = -r; ox <= r; ox++) if (ox * ox + oy * oy <= r * r) setPx(c, px + ox, py + oy, col, alpha)
     }
   }
 }

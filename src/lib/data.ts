@@ -23,8 +23,7 @@ export const loadSurahs = () => load<SurahMeta[]>(dataUrl('surahs.json'))
 export const loadTafsir = (slug: string) => load<TafsirData>(dataUrl(`tafsir-${slug}.json`))
 export const loadPages = () => load<PagesData>(dataUrl('pages.json'))
 /** توقيتات كلمات التلاوة لسورة (لتمييز الكلمات أثناء التشغيل) */
-export const loadSegments = (slug: string, surah: number) =>
-  load<SegmentsData>(dataUrl(`seg/${slug}/${surah}.json`))
+export const loadSegments = (slug: string, surah: number) => load<SegmentsData>(dataUrl(`seg/${slug}/${surah}.json`))
 
 /** الترقيم العالمي (1..6236) → [سورة، آية] */
 export function fromGlobal(g: number, all: SurahMeta[]): { s: number; a: number } | null {

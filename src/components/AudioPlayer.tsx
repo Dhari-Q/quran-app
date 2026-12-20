@@ -26,12 +26,42 @@ export interface Reciter {
 }
 
 export const RECITERS: Reciter[] = [
-  { id: 'ar.alafasy', name: 'مشاري العفاسي', slug: 'alafasy', folder: 'mishari_al_afasy' },
-  { id: 'ar.abdulbasitmurattal', name: 'عبد الباسط (مرتل)', slug: 'abdulbasit', folder: 'abdul_baset' },
-  { id: 'ar.husary', name: 'محمود الحصري', slug: 'husary', folder: 'khalil_al_husary' },
-  { id: 'ar.minshawi', name: 'محمد المنشاوي', slug: 'minshawi', folder: 'siddiq_minshawi' },
-  { id: 'ar.abdurrahmaansudais', name: 'عبد الرحمن السديس', slug: 'sudais', folder: 'abdurrahmaan_as_sudais' },
-  { id: 'ar.shaatree', name: 'أبو بكر الشاطري', slug: 'shaatree', folder: 'abu_bakr_shatri' },
+  {
+    id: 'ar.alafasy',
+    name: 'مشاري العفاسي',
+    slug: 'alafasy',
+    folder: 'mishari_al_afasy',
+  },
+  {
+    id: 'ar.abdulbasitmurattal',
+    name: 'عبد الباسط (مرتل)',
+    slug: 'abdulbasit',
+    folder: 'abdul_baset',
+  },
+  {
+    id: 'ar.husary',
+    name: 'محمود الحصري',
+    slug: 'husary',
+    folder: 'khalil_al_husary',
+  },
+  {
+    id: 'ar.minshawi',
+    name: 'محمد المنشاوي',
+    slug: 'minshawi',
+    folder: 'siddiq_minshawi',
+  },
+  {
+    id: 'ar.abdurrahmaansudais',
+    name: 'عبد الرحمن السديس',
+    slug: 'sudais',
+    folder: 'abdurrahmaan_as_sudais',
+  },
+  {
+    id: 'ar.shaatree',
+    name: 'أبو بكر الشاطري',
+    slug: 'shaatree',
+    folder: 'abu_bakr_shatri',
+  },
 ]
 
 /** مقطع مُكرَّر (أ–ب) داخل سورة واحدة */
@@ -122,8 +152,7 @@ export function AudioPlayer({
   const segKey = active ? `${rec.slug}:${surah}` : ''
   const segs = segState && segState.key === segKey ? segState.data : null
   const failed = !!segState && segState.key === segKey && segState.failed
-  const entry: AyahTiming | null =
-    segs && ayah != null ? segs.v[ayah - 1] ?? null : null
+  const entry: AyahTiming | null = segs && ayah != null ? (segs.v[ayah - 1] ?? null) : null
 
   const src = !active
     ? ''
@@ -227,7 +256,6 @@ export function AudioPlayer({
   // حفظ التكرار والسرعة كتفضيلات + تطبيق السرعة على العنصر الصوتي
   useEffect(() => {
     setPrefs({ repeat })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [repeat])
 
   useEffect(() => {
@@ -313,13 +341,7 @@ export function AudioPlayer({
     }
     // تكرار مقطع أ–ب: عند آخر آية في المقطع نعود إلى «أ»
     const range = abRef.current
-    if (
-      range &&
-      range.b != null &&
-      surahRef.current === range.surah &&
-      ayah >= range.a &&
-      ayah <= range.b
-    ) {
+    if (range && range.b != null && surahRef.current === range.surah && ayah >= range.a && ayah <= range.b) {
       if (ayah === range.b) {
         if (range.a === ayah) {
           // مقطع من آية واحدة: أعدها من بدايتها (مثل تكرار الآية)
@@ -372,7 +394,6 @@ export function AudioPlayer({
     return () => {
       alive = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, surah, rec.slug])
 
   // 2) تغيّر المصدر: تحميل جديد من موضع الآية
@@ -412,7 +433,6 @@ export function AudioPlayer({
     return () => {
       alive = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src])
 
   // 3) تغيّر الآية: ضبط الموضع + إعادة ضبط تمييز الكلمات ودورات التكرار
@@ -491,7 +511,14 @@ export function AudioPlayer({
       const el = audioRef.current
       if (!el) return
       const t = e.target as HTMLElement | null
-      if (t && (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t.isContentEditable)) return
+      if (
+        t &&
+        (t instanceof HTMLInputElement ||
+          t instanceof HTMLTextAreaElement ||
+          t instanceof HTMLSelectElement ||
+          t.isContentEditable)
+      )
+        return
       if (e.code === 'Space') {
         e.preventDefault()
         if (playing) el.pause()
@@ -670,11 +697,7 @@ export function AudioPlayer({
         <button
           className={`icon-btn ${repeat !== 1 ? 'on' : ''}`}
           onClick={changeRepeat}
-          aria-label={
-            repeat === 0
-              ? t('player.repeatAriaUnlimited')
-              : t('player.repeatAriaN', { n: ar(repeat) })
-          }
+          aria-label={repeat === 0 ? t('player.repeatAriaUnlimited') : t('player.repeatAriaN', { n: ar(repeat) })}
           title={t('player.repeatTitle')}
         >
           {repeat === 0 ? '∞' : `×${ar(repeat)}`}
@@ -733,7 +756,10 @@ export function AudioPlayer({
             {abForThisSurah && (
               <span className="status-chip gold">
                 {abActive
-                  ? t('player.abActive', { a: ar(abForThisSurah.a), b: ar(abForThisSurah.b!) })
+                  ? t('player.abActive', {
+                      a: ar(abForThisSurah.a),
+                      b: ar(abForThisSurah.b!),
+                    })
                   : t('player.abStepB')}
               </span>
             )}

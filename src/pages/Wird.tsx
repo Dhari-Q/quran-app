@@ -72,15 +72,26 @@ export default function Wird() {
 
         {summary.active ? (
           <div className="feature-card plan-card">
-            <div className="label">{t('wird.dayOf', { d: ar(summary.dayNumber), m: ar(summary.plan) })}</div>
+            <div className="label">
+              {t('wird.dayOf', {
+                d: ar(summary.dayNumber),
+                m: ar(summary.plan),
+              })}
+            </div>
             <div className="big-num">
-              {ar(summary.percent)}<small>%</small>
+              {ar(summary.percent)}
+              <small>%</small>
             </div>
             <div className="bar" role="presentation">
               <i style={{ width: `${summary.percent}%` }} />
             </div>
             <div className="plan-meta">
-              <span>{t('wird.totalRead', { read: ar(summary.totalRead), total: ar(TOTAL_PAGES) })}</span>
+              <span>
+                {t('wird.totalRead', {
+                  read: ar(summary.totalRead),
+                  total: ar(TOTAL_PAGES),
+                })}
+              </span>
               {summary.daysLeft > 0 && <span>{t('wird.daysLeft', { n: ar(summary.daysLeft) })}</span>}
             </div>
             {summary.totalRead >= TOTAL_PAGES ? (
@@ -122,9 +133,7 @@ export default function Wird() {
           ))}
         </div>
         {planChoice > 0 && (
-          <div className="next-sub">
-            {t('wird.perDay', { n: ar(Math.ceil(TOTAL_PAGES / planChoice)) })}
-          </div>
+          <div className="next-sub">{t('wird.perDay', { n: ar(Math.ceil(TOTAL_PAGES / planChoice)) })}</div>
         )}
         <div className="cta-row">
           <button className="btn gold" onClick={startPlan}>
@@ -141,7 +150,11 @@ export default function Wird() {
               <div className="bar-col" key={d.key}>
                 <span className="bar-val">{ar(d.count)}</span>
                 <div className="bar-track">
-                  <i style={{ height: `${Math.max(d.count ? 6 : 0, (d.count / maxDay) * 100)}%` }} />
+                  <i
+                    style={{
+                      height: `${Math.max(d.count ? 6 : 0, (d.count / maxDay) * 100)}%`,
+                    }}
+                  />
                 </div>
                 <span className="bar-label">{d.label}</span>
               </div>

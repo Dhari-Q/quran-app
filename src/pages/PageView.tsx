@@ -58,12 +58,9 @@ export default function PageView() {
   const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set())
   /** نافذة تحرير الملاحظة الشخصية */
   const [noteOpen, setNoteOpen] = useState(false)
-  const [notesRev, setNotesRev] = useState(0)
+  const [notes, setNotes] = useState(() => getNotes())
 
-  const noteKeys = useMemo(
-    () => new Set(getNotes().map((n) => `${n.surah}:${n.ayah}`)),
-    [notesRev],
-  )
+  const noteKeys = useMemo(() => new Set(notes.map((n) => `${n.surah}:${n.ayah}`)), [notes])
 
   const toggleHidden = () => {
     setRevealed(null)
@@ -85,7 +82,7 @@ export default function PageView() {
     }
   }, [])
 
-  const page: MushafPage | null = pages ? pages.pages[pageNum - 1] ?? null : null
+  const page: MushafPage | null = pages ? (pages.pages[pageNum - 1] ?? null) : null
 
   // تغيير الصفحة: حفظ الموضع + تسجيلها في الورد اليومي + إغلاق التفسير والاختيار
   useEffect(() => {
@@ -138,7 +135,7 @@ export default function PageView() {
     touchX.current = null
     if (Math.abs(dx) < 60 || tafsirOpen) return
     // اتجاه السحب يعكس مع اتجاه الواجهة
-    go((dx < 0) === (dir === 'rtl') ? 1 : -1)
+    go(dx < 0 === (dir === 'rtl') ? 1 : -1)
   }
 
   const openTafsir = useCallback((s: number, a: number) => {
@@ -247,9 +244,7 @@ export default function PageView() {
       out.push(
         <span
           key={`${s}:${a}`}
-          className={`ayah ${isSel ? 'active' : ''} ${isPlaying ? 'playing' : ''} ${
-            veil ? 'veil' : ''
-          }`}
+          className={`ayah ${isSel ? 'active' : ''} ${isPlaying ? 'playing' : ''} ${veil ? 'veil' : ''}`}
           role="button"
           tabIndex={0}
           onClick={() => {
@@ -285,7 +280,11 @@ export default function PageView() {
             : karaoke
               ? karaokeText(text, tok)
               : text}
-          {isSajdah(s, a) && <span className="sajdah-mark" title={t('reader.sajdahTitle')}>۩</span>}
+          {isSajdah(s, a) && (
+            <span className="sajdah-mark" title={t('reader.sajdahTitle')}>
+              ۩
+            </span>
+          )}
           {hasNote && <span className="note-dot" title={t('reader.noteHas')} aria-label={t('reader.noteHas')} />}
           <AyahMedallion n={a} uid={`${s}-${a}`} />
         </span>,
@@ -306,9 +305,7 @@ export default function PageView() {
   const firstSurah = quran.surahs[page.ayahs[0][0] - 1]
   const selSurah = sel ? quran.surahs[sel.s - 1] : null
   const uniqueSurahs = [...new Set(page.ayahs.map(([s]) => s))]
-  const pageNames = uniqueSurahs
-    .map((s) => quran.surahs[s - 1].name)
-    .join(dir === 'rtl' ? '، ' : ', ')
+  const pageNames = uniqueSurahs.map((s) => quran.surahs[s - 1].name).join(dir === 'rtl' ? '، ' : ', ')
 
   return (
     <>
@@ -506,9 +503,9 @@ export default function PageView() {
         open={noteOpen}
         surahNumber={selSurah?.number ?? null}
         ayahN={sel?.a ?? null}
-        ayahText={selSurah && sel ? selSurah.ayahs[sel.a - 1]?.text ?? '' : ''}
+        ayahText={selSurah && sel ? (selSurah.ayahs[sel.a - 1]?.text ?? '') : ''}
         onClose={() => setNoteOpen(false)}
-        onChanged={() => setNotesRev((v) => v + 1)}
+        onChanged={() => setNotes(getNotes())}
       />
 
       <AudioPlayer
