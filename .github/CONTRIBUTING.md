@@ -22,10 +22,14 @@
    ```
 2. عدِّل، ثم تأكد أن كل شيء ينجح:
    ```bash
+   npm run lint
+   npm run format:check
    npm run typecheck
+   npm test
    npm run build
    ```
-3. افتح **Pull Request** واشرح: ماذا، ولماذا، وكيف اختبرته (لقطات شاشة للواجهة مرحّب بها).
+   ولميزات الواجهة: `npx playwright install chromium` ثم `npm run test:e2e` بعد البناء.
+   ٣. افتح **Pull Request** واشرح: ماذا، ولماذا، وكيف اختبرته (لقطات شاشة للواجهة مرحّب بها).
 4. لأي فكرة أو سؤال: افتح **Issue** — لا تبدأ عملاً كبيراً قبل اتفاق مبدئي.
 
 ## إضافة لغة جديدة (مناسبة للمبتدئين)
@@ -62,7 +66,9 @@ This project is a **sadaqa jariya for the sake of Allah**, not a commercial prod
 ## Steps
 
 1. Fork, clone, `npm install`, then `git checkout -b feature/your-feature`.
-2. Make your change and verify: `npm run typecheck && npm run build`.
+2. Make your change and verify:
+   `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+   and for UI changes `npx playwright install chromium` then `npm run test:e2e` after the build.
 3. Open a **Pull Request** explaining what, why, and how you tested it (screenshots welcome).
 4. For ideas, open an **Issue** first — please agree on large changes before starting.
 
@@ -75,8 +81,10 @@ Details in [Issue #1](https://github.com/dhariq/quran-app/issues/1).
 ## Add a reciter or tafsir
 
 - **Reciter**: register the full-surah audio URLs and verify offline behavior.
-- **Tafsir**: add the data under `public/data/`, register it in `src/components/TafsirPanel.tsx` and
-  `scripts/fetch-data.mjs`, and **document the source and license** in the README and sources page.
+- **Tafsir**: add the data under `public/data/`, register it in `src/components/TafsirPanel.tsx`,
+  `src/lib/translations.ts` (for translations) and the fetch scripts, and **document the source and license**
+  in the README and on the sources page (`src/pages/Sources.tsx`).
+- **Tests**: add a Vitest test for logic changes (`src/**/__tests__/*.test.ts`) and cover UI flows in `e2e/`.
 
 ## Style
 
