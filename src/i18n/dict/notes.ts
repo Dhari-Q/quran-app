@@ -19,6 +19,10 @@ export const AR_notes = {
   'notes.ayahLabel': '{surah} — الآية {n}',
   'notes.deleteTitle': 'حذف الملاحظة',
   'notes.view': 'عرض',
+  'notes.searchPlaceholder': 'ابحث في ملاحظاتك…',
+  'notes.searchAria': 'البحث في الملاحظات',
+  'notes.noMatch': 'لا توجد ملاحظات مطابقة لبحثك',
+  'notes.filteredCount': 'عرض {shown} من {total}',
 } as const
 
 export const EN_notes: Record<keyof typeof AR_notes, string> = {
@@ -41,4 +45,8 @@ export const EN_notes: Record<keyof typeof AR_notes, string> = {
   'notes.ayahLabel': '{surah} — ayah {n}',
   'notes.deleteTitle': 'Delete note',
   'notes.view': 'View',
+  'notes.searchPlaceholder': 'Search your notes…',
+  'notes.searchAria': 'Search notes',
+  'notes.noMatch': 'No notes match your search',
+  'notes.filteredCount': 'Showing {shown} of {total}',
 }

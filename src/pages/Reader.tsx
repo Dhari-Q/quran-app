@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { globalAyahNumber, loadQuran, loadSurahs } from '../lib/data'
-import type { QuranData, SurahMeta } from '../types'
+import { globalAyahNumber, loadQuran, loadSurahs, loadTranslation } from '../lib/data'
+import type { QuranData, SurahMeta, TranslationData } from '../types'
 import { ar, hasBasmalaBanner, isSajdah, stripBasmala } from '../lib/format'
 import { Corner, AyahMedallion } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
@@ -10,12 +10,21 @@ import { OptionsMenu } from '../components/OptionsMenu'
 import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
 import { NoteDialog } from '../components/NoteDialog'
-import { karaokeText, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
+import { karaokeText, nextHideMode, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
 import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark, getNotes } from '../lib/store'
+import { TRANSLATIONS, getTranslation } from '../lib/translations'
 import { useI18n } from '../i18n/core'
+import type { DictKey } from '../i18n/dict'
 
 const FONT_MIN = 1.4
 const FONT_MAX = 3.2
+
+const HIDE_KEYS: Record<HideMode, DictKey> = {
+  0: 'reader.hideWordsOff',
+  1: 'reader.hideWordsLight',
+  2: 'reader.hideWordsHeavy',
+  3: 'reader.hideWordsAll',
+}
 
 export default function Reader() {
   const { n } = useParams()
@@ -31,6 +40,13 @@ export default function Reader() {
   const [reciter, setReciter] = useState(prefs.current.reciter)
   const [fontSize, setFontSize] = useState(prefs.current.fontSize)
   const [tafsirSlug, setTafsirSlug] = useState(prefs.current.tafsir)
+  /** ترجمة معاني القرآن المختارة (slug) أو '' = بدون */
+  const [translation, setTranslation] = useState(() =>
+    getTranslation(prefs.current.translation) ? prefs.current.translation : '',
+  )
+  const [transData, setTransData] = useState<TranslationData | null>(null)
+  const [transState, setTransState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const transDef = getTranslation(translation)
   const [selected, setSelected] = useState<number | null>(null)
   const [tafsirOpen, setTafsirOpen] = useState(false)
   const [audioOn, setAudioOn] = useState(false)
@@ -76,6 +92,31 @@ export default function Reader() {
 
   const surah = quran?.surahs[num - 1] ?? null
 
+  // تحميل الترجمة المختارة عند تفعيلها فقط
+  useEffect(() => {
+    if (!translation) {
+      setTransData(null)
+      setTransState('idle')
+      return
+    }
+    let alive = true
+    setTransState('loading')
+    loadTranslation(translation)
+      .then((d) => {
+        if (!alive) return
+        setTransData(d)
+        setTransState('ready')
+      })
+      .catch(() => {
+        if (!alive) return
+        setTransData(null)
+        setTransState('error')
+      })
+    return () => {
+      alive = false
+    }
+  }, [translation])
+
   const linkHandled = useRef(false)
 
   // تغيير السورة: إعادة الضبط
@@ -95,9 +136,15 @@ export default function Reader() {
     if (!surah || linkHandled.current) return
     linkHandled.current = true
     const a = Number(params.get('a'))
+    const wantTafsir = params.get('tafsir') === '1'
     if (a && a >= 1 && a <= surah.numberOfAyahs) {
       shouldScroll.current = true
       setSelected(a)
+      if (wantTafsir) setTafsirOpen(true)
+    } else if (wantTafsir) {
+      // رابط بحث في التفسير قد يأتي بلا رقم آية → افتح التفسير من أول السورة
+      setSelected(1)
+      setTafsirOpen(true)
     }
   }, [surah, params])
 
@@ -177,6 +224,12 @@ export default function Reader() {
     setPrefs({ tafsir: slug })
   }
 
+  const changeTranslation = (slug: string) => {
+    const valid = getTranslation(slug) ? slug : ''
+    setTranslation(valid)
+    setPrefs({ translation: valid })
+  }
+
   const changeReciter = (id: string) => {
     prefs.current = setPrefs({ reciter: id })
     setReciter(id)
@@ -205,6 +258,7 @@ export default function Reader() {
   const prevNum = num > 1 ? num - 1 : null
   const nextNum = num < 114 ? num + 1 : null
   const revelation = surah.revelationType === 'Medinan' ? t('reader.revelationMedinan') : t('reader.revelationMeccan')
+  const showTrans = Boolean(transDef && transState === 'ready' && transData && hideWords === 0 && !hidden)
 
   return (
     <>
@@ -279,21 +333,31 @@ export default function Reader() {
                 <button
                   className={`btn ghost menu-item ${hideWords > 0 ? 'gold' : ''}`}
                   onClick={() => {
-                    setHideWords((m) => ((m + 1) % 3) as HideMode)
+                    setHideWords((m) => nextHideMode(m))
                     setRevealedWords(new Set())
                   }}
                   title={t('reader.hideWordsTitle')}
                 >
-                  {t('reader.hideWordsState', {
-                    state: t(
-                      hideWords === 0
-                        ? 'reader.hideWordsOff'
-                        : hideWords === 1
-                          ? 'reader.hideWordsLight'
-                          : 'reader.hideWordsHeavy',
-                    ),
-                  })}
+                  {t('reader.hideWordsState', { state: t(HIDE_KEYS[hideWords]) })}
                 </button>
+                <label className="menu-field">
+                  <span>{t('reader.translationLabel')}</span>
+                  <select
+                    value={translation}
+                    onChange={(e) => {
+                      changeTranslation(e.target.value)
+                      close()
+                    }}
+                    aria-label={t('reader.translationLabel')}
+                  >
+                    <option value="">{t('reader.translationOff')}</option>
+                    {TRANSLATIONS.map((tr) => (
+                      <option key={tr.slug} value={tr.slug}>
+                        {tr.label} — {tr.author}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </>
             )}
           </OptionsMenu>
@@ -315,9 +379,11 @@ export default function Reader() {
         </header>
 
         {hideWords > 0 && <div className="hide-hint">🙈 {t('reader.hideWordsHint')}</div>}
+        {transDef && transState === 'loading' && <div className="hide-hint">⏳ {t('reader.translationLoading')}</div>}
+        {transDef && transState === 'error' && <div className="hide-hint">⚠️ {t('reader.translationError')}</div>}
 
         <div
-          className="mushaf"
+          className={`mushaf ${showTrans ? 'translating' : ''}`}
           ref={bodyRef}
           style={{ fontSize: `${fontSize}rem` }}
           onClick={(e) => {
@@ -375,6 +441,16 @@ export default function Reader() {
                   : isPlayingAyah
                     ? karaokeText(text, tok)
                     : text}
+                {showTrans &&
+                  transDef &&
+                  (() => {
+                    const trText = transData?.[String(num)]?.[a.n - 1] ?? ''
+                    return trText ? (
+                      <span className="ayah-trans" dir={transDef.dir} lang={transDef.code}>
+                        {trText}
+                      </span>
+                    ) : null
+                  })()}
                 {isSajdah(num, a.n) && (
                   <span className="sajdah-mark" title={t('reader.sajdahTitle')}>
                     ۩

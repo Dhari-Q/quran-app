@@ -37,6 +37,14 @@ export const AR_home = {
   'search.resultOne': 'تم العثور على {n} نتيجة',
   'search.resultMany': 'تم العثور على {n} نتائج',
   'search.surahFallback': 'سورة {n}',
+  'search.modeAria': 'نطاق البحث',
+  'search.modeQuran': 'القرآن',
+  'search.modeTafsir': 'التفسير',
+  'search.subtitleTafsir': 'بحث نصي في كتب التفسير — يتجاهل التشكيل ويوحّد الهمزات',
+  'search.tafsirPick': 'اختيار التفسير',
+  'search.tafsirPlaceholder': 'اكتب كلمة في كتب التفسير…',
+  'search.tafsirLoading': 'جارٍ تحميل التفسير للبحث… {done}',
+  'search.tafsirLoadError': 'تعذّر تحميل {name}: {error}',
 } as const
 
 export const EN_home: Record<keyof typeof AR_home, string> = {
@@ -77,4 +85,12 @@ export const EN_home: Record<keyof typeof AR_home, string> = {
   'search.resultOne': 'Found {n} result',
   'search.resultMany': 'Found {n} results',
   'search.surahFallback': 'Surah {n}',
+  'search.modeAria': 'Search scope',
+  'search.modeQuran': 'Quran',
+  'search.modeTafsir': 'Tafsir',
+  'search.subtitleTafsir': 'Full-text search in the tafsir books — diacritics ignored, hamzas unified',
+  'search.tafsirPick': 'Choose a tafsir',
+  'search.tafsirPlaceholder': 'Type a word in the tafsir books…',
+  'search.tafsirLoading': 'Loading tafsir for search… {done}',
+  'search.tafsirLoadError': 'Failed to load {name}: {error}',
 }

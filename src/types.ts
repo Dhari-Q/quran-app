@@ -30,6 +30,9 @@ export interface QuranData {
 /** مفاتيح = رقم السورة (نص)، القيمة = نص التفسير لكل آية بالترتيب */
 export type TafsirData = Record<string, string[]>
 
+/** ترجمة معاني القرآن: مفاتيح = رقم السورة (نص)، القيمة = نصوص الترجمة لكل آية */
+export type TranslationData = TafsirData
+
 export interface TafsirDef {
   slug: string
   name: string
@@ -51,6 +54,8 @@ export interface Prefs {
   repeat: number
   /** سرعة التلاوة (0.75 | 1 | 1.25 | 1.5 | 2) */
   rate: number
+  /** ترجمة معاني القرآن المختارة (slug من TRANSLATIONS) أو '' = بدون */
+  translation: string
 }
 
 /** ملاحظة شخصية على آية */

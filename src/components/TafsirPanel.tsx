@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Surah, TafsirDef } from '../types'
-import { loadTafsir } from '../lib/data'
+import { loadTafsirSurah } from '../lib/data'
 import { ar, isSajdah } from '../lib/format'
 import { useI18n } from '../i18n/core'
 
@@ -22,6 +22,18 @@ export const TAFSIRS: TafsirDef[] = [
     name: 'الميسر',
     full: 'التفسير الميسر',
     author: 'مجمع الملك فهد',
+  },
+  {
+    slug: 'tabari',
+    name: 'الطبري',
+    full: 'جامع البيان',
+    author: 'ابن جرير الطبري',
+  },
+  {
+    slug: 'qurtubi',
+    name: 'القرطبي',
+    full: 'الجامع لأحكام القرآن',
+    author: 'أبو عبد الله القرطبي',
   },
   {
     slug: 'jalalayn',
@@ -72,10 +84,10 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
     let alive = true
     setLoading(true)
     setError('')
-    loadTafsir(effSlug)
-      .then((data) => {
+    loadTafsirSurah(effSlug, surah.number)
+      .then((arr) => {
         if (!alive) return
-        const entry = data[String(surah.number)]?.[ayahN - 1]
+        const entry = arr[ayahN - 1]
         setText(entry || t('tafsir.noEntry'))
       })
       .catch((e) => alive && setError(e.message))
@@ -92,10 +104,10 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
       return
     }
     let alive = true
-    loadTafsir(effSlug2)
-      .then((data) => {
+    loadTafsirSurah(effSlug2, surah.number)
+      .then((arr) => {
         if (!alive) return
-        const entry = data[String(surah.number)]?.[ayahN - 1]
+        const entry = arr[ayahN - 1]
         setText2(entry || t('tafsir.noEntry'))
       })
       .catch((e) => alive && setText2(t('tafsir.loadFailed', { msg: e.message })))

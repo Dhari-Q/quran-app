@@ -6,6 +6,7 @@ import { AR_prayer, EN_prayer } from './prayer'
 import { AR_wird, EN_wird } from './wird'
 import { AR_adhkar, EN_adhkar } from './adhkar'
 import { AR_notes, EN_notes } from './notes'
+import { AR_sources, EN_sources } from './sources'
 
 /** القاموس المُدمج: العربي مرجع لكل المفاتيح، والإنجليزي ملزم بكلها (يفرضه tsc) */
 export const AR = {
@@ -17,6 +18,7 @@ export const AR = {
   ...AR_wird,
   ...AR_adhkar,
   ...AR_notes,
+  ...AR_sources,
 }
 
 export const EN: Record<keyof typeof AR, string> = {
@@ -28,6 +30,7 @@ export const EN: Record<keyof typeof AR, string> = {
   ...EN_wird,
   ...EN_adhkar,
   ...EN_notes,
+  ...EN_sources,
 }
 
 export type DictKey = keyof typeof AR

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { fromGlobal, globalAyahNumber, loadPages, loadQuran, loadSurahs } from '../lib/data'
-import type { MushafPage, PagesData, QuranData, SurahMeta } from '../types'
+import { fromGlobal, globalAyahNumber, loadPages, loadQuran, loadSurahs, loadTranslation } from '../lib/data'
+import type { MushafPage, PagesData, QuranData, SurahMeta, TranslationData } from '../types'
 import { ar, hasBasmalaBanner, isSajdah, stripBasmala } from '../lib/format'
 import { AyahMedallion, Corner } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
@@ -10,14 +10,23 @@ import { OptionsMenu } from '../components/OptionsMenu'
 import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
 import { NoteDialog } from '../components/NoteDialog'
-import { karaokeText, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
+import { karaokeText, nextHideMode, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
 import { getPrefs, getNotes, logWirdPage, setLastPage, setPrefs } from '../lib/store'
+import { TRANSLATIONS, getTranslation } from '../lib/translations'
 import { useI18n } from '../i18n/core'
+import type { DictKey } from '../i18n/dict'
 
 const MAX_PAGE = 604
 const FONT_MIN = 1.4
 const FONT_MAX = 3.2
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
+
+const HIDE_KEYS: Record<HideMode, DictKey> = {
+  0: 'reader.hideWordsOff',
+  1: 'reader.hideWordsLight',
+  2: 'reader.hideWordsHeavy',
+  3: 'reader.hideWordsAll',
+}
 
 interface Sel {
   s: number
@@ -41,6 +50,13 @@ export default function PageView() {
   const [reciter, setReciter] = useState(prefs.current.reciter)
   const [fontSize, setFontSize] = useState(prefs.current.fontSize)
   const [tafsirSlug, setTafsirSlug] = useState(prefs.current.tafsir)
+  /** ترجمة معاني القرآن المختارة (slug) أو '' = بدون */
+  const [translation, setTranslation] = useState(() =>
+    getTranslation(prefs.current.translation) ? prefs.current.translation : '',
+  )
+  const [transData, setTransData] = useState<TranslationData | null>(null)
+  const [transState, setTransState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const transDef = getTranslation(translation)
   const [sel, setSel] = useState<Sel | null>(null)
   const [tafsirOpen, setTafsirOpen] = useState(false)
   const [playing, setPlaying] = useState<Sel | null>(null)
@@ -83,6 +99,37 @@ export default function PageView() {
   }, [])
 
   const page: MushafPage | null = pages ? (pages.pages[pageNum - 1] ?? null) : null
+
+  // تحميل الترجمة المختارة عند تفعيلها فقط
+  useEffect(() => {
+    if (!translation) {
+      setTransData(null)
+      setTransState('idle')
+      return
+    }
+    let alive = true
+    setTransState('loading')
+    loadTranslation(translation)
+      .then((d) => {
+        if (!alive) return
+        setTransData(d)
+        setTransState('ready')
+      })
+      .catch(() => {
+        if (!alive) return
+        setTransData(null)
+        setTransState('error')
+      })
+    return () => {
+      alive = false
+    }
+  }, [translation])
+
+  const changeTranslation = (slug: string) => {
+    const valid = getTranslation(slug) ? slug : ''
+    setTranslation(valid)
+    setPrefs({ translation: valid })
+  }
 
   // تغيير الصفحة: حفظ الموضع + تسجيلها في الورد اليومي + إغلاق التفسير والاختيار
   useEffect(() => {
@@ -306,6 +353,7 @@ export default function PageView() {
   const selSurah = sel ? quran.surahs[sel.s - 1] : null
   const uniqueSurahs = [...new Set(page.ayahs.map(([s]) => s))]
   const pageNames = uniqueSurahs.map((s) => quran.surahs[s - 1].name).join(dir === 'rtl' ? '، ' : ', ')
+  const showTrans = Boolean(transDef && transState === 'ready' && transData && hideWords === 0 && !hidden)
 
   return (
     <>
@@ -372,21 +420,31 @@ export default function PageView() {
                 <button
                   className={`btn ghost menu-item ${hideWords > 0 ? 'gold' : ''}`}
                   onClick={() => {
-                    setHideWords((m) => ((m + 1) % 3) as HideMode)
+                    setHideWords((m) => nextHideMode(m))
                     setRevealedWords(new Set())
                   }}
                   title={t('reader.hideWordsTitle')}
                 >
-                  {t('reader.hideWordsState', {
-                    state: t(
-                      hideWords === 0
-                        ? 'reader.hideWordsOff'
-                        : hideWords === 1
-                          ? 'reader.hideWordsLight'
-                          : 'reader.hideWordsHeavy',
-                    ),
-                  })}
+                  {t('reader.hideWordsState', { state: t(HIDE_KEYS[hideWords]) })}
                 </button>
+                <label className="menu-field">
+                  <span>{t('reader.translationLabel')}</span>
+                  <select
+                    value={translation}
+                    onChange={(e) => {
+                      changeTranslation(e.target.value)
+                      close()
+                    }}
+                    aria-label={t('reader.translationLabel')}
+                  >
+                    <option value="">{t('reader.translationOff')}</option>
+                    {TRANSLATIONS.map((tr) => (
+                      <option key={tr.slug} value={tr.slug}>
+                        {tr.label} — {tr.author}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <Link
                   className="btn ghost menu-item"
                   to={`/surah/${firstSurah.number}`}
@@ -403,6 +461,8 @@ export default function PageView() {
 
       <div className="container">
         {hideWords > 0 && <div className="hide-hint">🙈 {t('reader.hideWordsHint')}</div>}
+        {transDef && transState === 'loading' && <div className="hide-hint">⏳ {t('reader.translationLoading')}</div>}
+        {transDef && transState === 'error' && <div className="hide-hint">⚠️ {t('reader.translationError')}</div>}
         <div
           className="page-sheet"
           style={{ fontSize: `${fontSize}rem` }}
@@ -426,6 +486,29 @@ export default function PageView() {
             <span className="side">{pageNames}</span>
           </div>
         </div>
+
+        {showTrans && transDef && transData && (
+          <section className="trans-page" aria-label={t('reader.translationLabel')}>
+            <div className="trans-head">
+              {t('reader.translationLabel')} · {transDef.label} — {transDef.author}
+            </div>
+            <div className="trans-note">{t('reader.translationNote')}</div>
+            {page.ayahs.map(([s, a]) => {
+              const txt = transData[String(s)]?.[a - 1]
+              if (!txt) return null
+              return (
+                <div className="trans-row" key={`${s}:${a}`}>
+                  <div className="trans-ref">
+                    {quran.surahs[s - 1].name} — {t('home.ayahOf', { n: ar(a) })}
+                  </div>
+                  <p className="trans-text" dir={transDef.dir} lang={transDef.code}>
+                    {txt}
+                  </p>
+                </div>
+              )
+            })}
+          </section>
+        )}
 
         <nav className="page-nav" aria-label={t('page.navLabel')}>
           <button className="btn" onClick={() => go(-1)} disabled={pageNum <= 1}>

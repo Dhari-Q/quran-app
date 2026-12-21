@@ -1,0 +1,178 @@
+import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { TAFSIRS } from '../components/TafsirPanel'
+import { RECITERS } from '../components/AudioPlayer'
+import { TRANSLATIONS } from '../lib/translations'
+import { useI18n } from '../i18n/core'
+import type { DictKey } from '../i18n/dict'
+
+interface TafsirMeta {
+  noteKey: DictKey
+  srcKey: DictKey
+  url: string
+}
+
+const QURAN_COM: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcQuranCom', url: 'https://quran.com' }
+const ALQURAN_CLOUD: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcAlquranCloud', url: 'https://alquran.cloud' }
+
+const TAFSIR_META: Record<string, TafsirMeta> = {
+  tabari: { ...QURAN_COM, noteKey: 'sources.tafsirNoteTabari' },
+  qurtubi: { ...QURAN_COM, noteKey: 'sources.tafsirNoteQurtubi' },
+  ibnkathir: { ...QURAN_COM, noteKey: 'sources.tafsirNoteIbnkathir' },
+  saadi: { ...QURAN_COM, noteKey: 'sources.tafsirNoteSaadi' },
+  muyassar: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteMuyassar' },
+  jalalayn: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteJalalayn' },
+  baghawi: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteBaghawi' },
+  waseet: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteWaseet' },
+}
+
+export default function Sources() {
+  const { t, dir } = useI18n()
+
+  useEffect(() => {
+    document.title = t('app.sourcesDocTitle')
+    window.scrollTo({ top: 0 })
+  }, [t])
+
+  const join = dir === 'rtl' ? '، ' : ', '
+  const reciters = RECITERS.map((r) => r.name).join(join)
+
+  return (
+    <div className="container feature-page sources-page">
+      <div className="feature-nav">
+        <Link className="btn ghost" to="/">
+          ← {t('app.index')}
+        </Link>
+      </div>
+
+      <header className="feature-head">
+        <h2>{t('sources.title')}</h2>
+        <p className="sub">{t('sources.sub')}</p>
+      </header>
+
+      <section className="feature-card source-card privacy-card">
+        <h3>🔒 {t('sources.privacyTitle')}</h3>
+        <p>{t('sources.privacyText')}</p>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>📖 {t('sources.quranTitle')}</h3>
+        <p>{t('sources.quranText')}</p>
+        <div className="source-links">
+          <a href="https://tanzil.net" target="_blank" rel="noreferrer">
+            tanzil.net
+          </a>
+          <a href="https://alquran.cloud" target="_blank" rel="noreferrer">
+            alquran.cloud
+          </a>
+        </div>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>📚 {t('sources.tafsirTitle')}</h3>
+        <p>{t('sources.tafsirText')}</p>
+        <ul className="source-list">
+          {TAFSIRS.map((tf) => {
+            const meta = TAFSIR_META[tf.slug]
+            return (
+              <li key={tf.slug}>
+                <div>
+                  <b>{tf.full}</b> — {tf.author}
+                </div>
+                <div className="source-meta">
+                  {meta && <span className="badge">{t(meta.noteKey)}</span>}
+                  {meta && (
+                    <a href={meta.url} target="_blank" rel="noreferrer">
+                      {t(meta.srcKey)}
+                    </a>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>🌐 {t('sources.transTitle')}</h3>
+        <p>{t('sources.transText')}</p>
+        <ul className="source-list">
+          {TRANSLATIONS.map((tr) => (
+            <li key={tr.slug}>
+              <div>
+                <b lang={tr.code} dir={tr.dir}>
+                  {tr.label}
+                </b>{' '}
+                — {tr.author}
+              </div>
+              <div className="source-meta">
+                <span className="badge">
+                  {t('sources.transEdition')}: {tr.edition}
+                </span>
+                <a href="https://alquran.cloud" target="_blank" rel="noreferrer">
+                  {t('sources.srcAlquranCloud')}
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>🎧 {t('sources.reciteTitle')}</h3>
+        <p>{t('sources.reciteText')}</p>
+        <p className="muted">
+          {t('sources.recitersLabel')} {reciters}
+        </p>
+        <div className="source-links">
+          <a href="https://quranicaudio.com" target="_blank" rel="noreferrer">
+            quranicaudio.com
+          </a>
+          <a href="https://islamic.network" target="_blank" rel="noreferrer">
+            islamic.network
+          </a>
+        </div>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>🕌 {t('sources.prayerTitle')}</h3>
+        <p>{t('sources.prayerText')}</p>
+        <div className="source-links">
+          <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noreferrer">
+            adhan-js (MIT)
+          </a>
+        </div>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>📿 {t('sources.adhkarTitle')}</h3>
+        <p>{t('sources.adhkarText')}</p>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>🔤 {t('sources.fontsTitle')}</h3>
+        <p>{t('sources.fontsText')}</p>
+        <div className="source-links">
+          <a href="https://fontsource.org" target="_blank" rel="noreferrer">
+            fontsource.org
+          </a>
+        </div>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>⚙️ {t('sources.ossTitle')}</h3>
+        <p>{t('sources.ossText')}</p>
+        <div className="source-links">
+          <a href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
+            {t('sources.github')} ↗
+          </a>
+        </div>
+      </section>
+
+      <section className="feature-card source-card">
+        <h3>⚖️ {t('sources.licenseTitle')}</h3>
+        <p>{t('sources.licenseText')}</p>
+      </section>
+    </div>
+  )
+}

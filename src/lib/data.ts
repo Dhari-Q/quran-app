@@ -1,4 +1,14 @@
-import type { PagesData, QuranData, SegmentsData, SurahMeta, TafsirData } from '../types'
+import type { PagesData, QuranData, SegmentsData, SurahMeta, TafsirData, TranslationData } from '../types'
+
+/** نص بديل للآيات التي لم يُفرَد لها تفسير مستقل في كتب التفاسير المقسّمة */
+export const TAFSIR_MISSING = 'لم يُفرَّد لهذه الآية تفسير مستقل في هذا الكتاب؛ ورد ضمن ما قبلها.'
+
+/** التفاسير الكبرى المخزّنة مقسّمة لكل سورة تحت data/tafsir/<slug>/<n>.json وتُجلب عند الحاجة فقط */
+const SPLIT_TAFSIRS = new Set(['tabari', 'qurtubi'])
+
+export function isSplitTafsir(slug: string): boolean {
+  return SPLIT_TAFSIRS.has(slug)
+}
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -24,6 +34,43 @@ export const loadTafsir = (slug: string) => load<TafsirData>(dataUrl(`tafsir-${s
 export const loadPages = () => load<PagesData>(dataUrl('pages.json'))
 /** توقيتات كلمات التلاوة لسورة (لتمييز الكلمات أثناء التشغيل) */
 export const loadSegments = (slug: string, surah: number) => load<SegmentsData>(dataUrl(`seg/${slug}/${surah}.json`))
+/** ترجمة معاني القرآن (تُحمَّل عند اختيارها فقط) */
+export const loadTranslation = (slug: string) => load<TranslationData>(dataUrl(`translation-${slug}.json`))
+
+/** تفسير آية واحدة من سورة — للتفاسير الكبرى المقسّمة يُجلب ملف السورة فقط */
+export function loadTafsirSurah(slug: string, surah: number): Promise<string[]> {
+  if (isSplitTafsir(slug)) return load<string[]>(dataUrl(`tafsir/${slug}/${surah}.json`))
+  return loadTafsir(slug).then((d) => d[String(surah)] ?? [])
+}
+
+/**
+ * تحميل تفسير كامل (للبحث الداخلي) — للتفاسير القديمة ملف واحد،
+ * وللمقسّمة تُجلب ملفات السور الـ١١٤ تدريجياً (٨ بالتوازي) مع إبلاغ التقدّم.
+ */
+export function loadTafsirAll(slug: string, onProgress?: (done: number) => void): Promise<TafsirData> {
+  if (!isSplitTafsir(slug)) return loadTafsir(slug)
+  const key = `tafsir-all:${slug}`
+  const cached = cache.get(key) as Promise<TafsirData> | undefined
+  if (cached) return cached
+  const p = (async () => {
+    const out: TafsirData = {}
+    let next = 1
+    let done = 0
+    const worker = async () => {
+      while (next <= 114) {
+        const n = next++
+        out[String(n)] = await load<string[]>(dataUrl(`tafsir/${slug}/${n}.json`))
+        done++
+        onProgress?.(done)
+      }
+    }
+    await Promise.all(Array.from({ length: 8 }, worker))
+    return out
+  })()
+  cache.set(key, p)
+  p.catch(() => cache.delete(key))
+  return p
+}
 
 /** الترقيم العالمي (1..6236) → [سورة، آية] */
 export function fromGlobal(g: number, all: SurahMeta[]): { s: number; a: number } | null {

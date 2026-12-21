@@ -128,11 +128,11 @@ function makeParts(a: IndexedAyah, startIdx: number, endIdx: number, map: number
 }
 
 /**
- * بحث نصي في القرآن كاملاً — يتجاهل التشكيل ويوحد الهمزات،
+ * بحث نصي في فهرس (آيات قرآن أو نصوص تفسير) — يتجاهل التشكيل ويوحّد الهمزات،
  * ويعمل مع كتابة ألفات صغيرة/كبيرة على حد سواء.
- * نتيجة واحدة على الأكثر لكل آية للتنوع، بحد أقصى `limit`.
+ * نتيجة واحدة على الأكثر لكل عنصر للتنوع، بحد أقصى `limit`.
  */
-export function searchQuran(index: IndexedAyah[], query: string, limit = 200): SearchHit[] {
+export function searchIndex(index: IndexedAyah[], query: string, limit = 200): SearchHit[] {
   const q = normalizeQuery(query.trim())
   const qWith = q.withAlef.trim()
   const qWithout = q.withoutAlef.trim()
@@ -170,4 +170,27 @@ export function searchQuran(index: IndexedAyah[], query: string, limit = 200): S
     if (hits.length >= limit) break
   }
   return hits
+}
+
+/** بحث نصي في القرآن كاملاً */
+export function searchQuran(index: IndexedAyah[], query: string, limit = 200): SearchHit[] {
+  return searchIndex(index, query, limit)
+}
+
+/**
+ * بناء فهرس بحث لنصوص تفسير (مفتاح = رقم السورة، القيمة = مصفوفة نصوص الآيات).
+ * يُتخطّى النص الفارغ والنصوص البديلة (skipTexts) كي لا تظهر نتائج بلا معنى.
+ */
+export function indexTafsir(data: Record<string, string[]>, skipTexts?: Set<string>): IndexedAyah[] {
+  const out: IndexedAyah[] = []
+  for (const [key, arr] of Object.entries(data)) {
+    const surah = Number(key)
+    if (!Number.isInteger(surah) || !Array.isArray(arr)) continue
+    for (let i = 0; i < arr.length; i++) {
+      const text = (arr[i] ?? '').trim()
+      if (!text || skipTexts?.has(text)) continue
+      out.push({ surah, ayah: i + 1, text, ...buildOne(text) })
+    }
+  }
+  return out
 }

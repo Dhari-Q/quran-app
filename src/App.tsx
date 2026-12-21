@@ -7,6 +7,7 @@ import PageView from './pages/PageView'
 import Wird from './pages/Wird'
 import Adhkar from './pages/Adhkar'
 import Notes from './pages/Notes'
+import Sources from './pages/Sources'
 import { BrandMark } from './components/Ornaments'
 import { OptionsMenu } from './components/OptionsMenu'
 import { ToastHost, tt } from './components/Toast'
@@ -148,6 +149,10 @@ function Header() {
                 <Link className="btn ghost menu-item" to="/notes" onClick={close}>
                   {t('app.notes')}
                 </Link>
+                <div className="menu-sep" role="separator" />
+                <Link className="btn ghost menu-item" to="/sources" onClick={close} title={t('app.sourcesDocTitle')}>
+                  {t('app.sources')}
+                </Link>
               </>
             )}
           </OptionsMenu>
@@ -191,6 +196,7 @@ export default function App() {
               <Route path="/wird" element={<Wird />} />
               <Route path="/adhkar" element={<Adhkar />} />
               <Route path="/notes" element={<Notes />} />
+              <Route path="/sources" element={<Sources />} />
               <Route
                 path="/prayer"
                 element={

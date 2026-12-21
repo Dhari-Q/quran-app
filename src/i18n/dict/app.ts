@@ -20,6 +20,7 @@ export const AR_app = {
   'app.surahDocTitle': '{name} — المصحف الشريف',
   'app.pageDocTitle': 'صفحة {n} — المصحف الشريف',
   'app.searchDocTitle': 'البحث — المصحف الشريف',
+  'app.sourcesDocTitle': 'المصادر والتراخيص — المصحف الشريف',
   'app.loading': 'جارٍ التحميل…',
 } as const
 
@@ -44,5 +45,6 @@ export const EN_app: Record<keyof typeof AR_app, string> = {
   'app.surahDocTitle': '{name} — The Noble Quran',
   'app.pageDocTitle': 'Page {n} — The Noble Quran',
   'app.searchDocTitle': 'Search — The Noble Quran',
+  'app.sourcesDocTitle': 'Sources & licenses — The Noble Quran',
   'app.loading': 'Loading…',
 }

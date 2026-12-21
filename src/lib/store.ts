@@ -15,6 +15,7 @@ const DEFAULT_PREFS: Prefs = {
   reciter: 'ar.alafasy',
   repeat: 1,
   rate: 1,
+  translation: '',
 }
 const DEFAULT_PRAYER: PrayerPrefs = {
   method: 'UmmAlQura',

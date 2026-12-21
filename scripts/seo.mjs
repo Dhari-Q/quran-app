@@ -66,10 +66,49 @@ for (const s of surahs) {
   await writeFile(join(DIST, 'surah', String(s.number), 'index.html'), html, 'utf8')
 }
 
+// صفحة المصادر والتراخيص (ثابتة لمحركات البحث)
+{
+  const title = 'المصادر والتراخيص | المصحف الشريف'
+  const desc =
+    'مصادر النص القرآني والتفاسير وترجمات المعاني والتلاوات ومواقيت الصلاة في تطبيق المصحف الشريف، مع التراخيص والخصوصية.'
+  const url = `${SITE}/sources/`
+  let html = base
+  html = setTag(html, /<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+  html = setTag(
+    html,
+    /<meta name="description" content="[^"]*" \/>/,
+    `<meta name="description" content="${esc(desc)}" />`,
+  )
+  html = setTag(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`)
+  html = setTag(
+    html,
+    /<meta property="og:title" content="[^"]*" \/>/,
+    `<meta property="og:title" content="${esc(title)}" />`,
+  )
+  html = setTag(
+    html,
+    /<meta property="og:description" content="[^"]*" \/>/,
+    `<meta property="og:description" content="${esc(desc)}" />`,
+  )
+  html = setTag(html, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`)
+  html = setTag(
+    html,
+    /<meta name="twitter:title" content="[^"]*" \/>/,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+  )
+  html = setTag(
+    html,
+    /<meta name="twitter:description" content="[^"]*" \/>/,
+    `<meta name="twitter:description" content="${esc(desc)}" />`,
+  )
+  await mkdir(join(DIST, 'sources'), { recursive: true })
+  await writeFile(join(DIST, 'sources', 'index.html'), html, 'utf8')
+}
+
 // مسار احتياطي لأي مسار غير مُولَّد (مثل /page/12)
 await writeFile(join(DIST, '404.html'), base, 'utf8')
 
-const urls = [`${SITE}/`, ...surahs.map((s) => `${SITE}/surah/${s.number}/`)]
+const urls = [`${SITE}/`, `${SITE}/sources/`, ...surahs.map((s) => `${SITE}/surah/${s.number}/`)]
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -78,4 +117,4 @@ const sitemap =
 await writeFile(join(DIST, 'sitemap.xml'), sitemap, 'utf8')
 await writeFile(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8')
 
-console.log(`SEO: ${surahs.length} surah pages + 404.html + sitemap.xml + robots.txt`)
+console.log(`SEO: ${surahs.length} surah pages + sources + 404.html + sitemap.xml + robots.txt`)

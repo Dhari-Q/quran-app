@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { loadQuran, loadSurahs } from '../lib/data'
 import { deleteNote, getNotes } from '../lib/store'
-import { ar } from '../lib/format'
+import { ar, normalizeForSearch } from '../lib/format'
 import { useI18n } from '../i18n/core'
 import { toast } from '../components/Toast'
 import type { Note, QuranData, SurahMeta } from '../types'
@@ -12,6 +12,7 @@ export default function Notes() {
   const [notes, setNotes] = useState<Note[]>(() => getNotes())
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     document.title = t('notes.docTitle')
@@ -34,6 +35,16 @@ export default function Notes() {
   const ayahText = (n: Note) => quran?.surahs[n.surah - 1]?.ayahs[n.ayah - 1]?.text ?? ''
 
   const sorted = useMemo(() => [...notes].sort((a, b) => b.ts - a.ts), [notes])
+
+  const filtered = useMemo(() => {
+    const q = normalizeForSearch(query)
+    if (!q) return sorted
+    return sorted.filter((n) => {
+      const name = surahs?.[n.surah - 1]?.name ?? ''
+      const ayah = quran?.surahs[n.surah - 1]?.ayahs[n.ayah - 1]?.text ?? ''
+      return normalizeForSearch(`${n.text} ${name} ${ayah} ${n.surah} ${n.ayah}`).includes(q)
+    })
+  }, [sorted, query, surahs, quran])
 
   const remove = (n: Note) => {
     setNotes(deleteNote(n.surah, n.ayah))
@@ -80,17 +91,41 @@ export default function Notes() {
         <p className="sub">{t('notes.sub')}</p>
       </header>
 
+      <div className="search-wrap notes-search">
+        <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+          <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('notes.searchPlaceholder')}
+          aria-label={t('notes.searchAria')}
+        />
+        {query && (
+          <button className="search-clear" onClick={() => setQuery('')} aria-label={t('search.clearAria')}>
+            ✕
+          </button>
+        )}
+      </div>
+
       <div className="notes-bar">
-        <span className="adhkar-progress">{t('notes.count', { n: ar(notes.length) })}</span>
+        <span className="adhkar-progress">
+          {query.trim()
+            ? t('notes.filteredCount', { shown: ar(filtered.length), total: ar(notes.length) })
+            : t('notes.count', { n: ar(notes.length) })}
+        </span>
         <button className="btn" onClick={exportNotes} disabled={notes.length === 0}>
           {t('notes.export')}
         </button>
       </div>
 
       {notes.length === 0 && <div className="feature-card empty-card">{t('notes.empty')}</div>}
+      {notes.length > 0 && filtered.length === 0 && <div className="feature-card empty-card">{t('notes.noMatch')}</div>}
 
       <div className="notes-list">
-        {sorted.map((n) => (
+        {filtered.map((n) => (
           <article className="note-card" key={`${n.surah}:${n.ayah}`}>
             <div className="note-head">
               <span className="note-ref">

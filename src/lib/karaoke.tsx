@@ -32,8 +32,15 @@ export function karaokeText(text: string, active: number | null): ReactNode {
 
 /* ----------------------- إخفاء كلمات متفرقة (اختبار الحفظ) ----------------------- */
 
-/** 0 = متوقف · 1 = خفيف (كلمة من كل ٤) · 2 = كثيف (كلمة من كل ٢) */
-export type HideMode = 0 | 1 | 2
+/**
+ * 0 = متوقف · 1 = خفيف (كلمة من كل ٤) · 2 = كثيف (كلمة من كل ٢) · 3 = كل الكلمات (اختبار حفظ كامل)
+ */
+export type HideMode = 0 | 1 | 2 | 3
+
+/** الوضع التالي في الدورة: متوقف → خفيف → كثيف → كل الكلمات → متوقف */
+export function nextHideMode(m: HideMode): HideMode {
+  return ((m + 1) % 4) as HideMode
+}
 
 export interface WordRevealOptions {
   /** بذرة ثابتة للآية (مثل "2:255") — تجعل الإخفاء حتمياً لا يتغير بين الإعادات */
@@ -56,6 +63,7 @@ function hashSeed(s: string): number {
 /** هل تُخفى الكلمة عند هذا الفهرس في هذا الوضع؟ */
 export function isWordHidden(seed: string, tokenIndex: number, mode: HideMode): boolean {
   if (mode === 0) return false
+  if (mode === 3) return true
   const v = hashSeed(`${seed}#${tokenIndex}`) % 100
   return mode === 1 ? v < 25 : v < 50
 }
