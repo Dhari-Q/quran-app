@@ -1,0 +1,119 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  deleteNote,
+  getAdhkarProgress,
+  getBookmarks,
+  getNote,
+  getNotes,
+  getPrayerPrefs,
+  getPrefs,
+  getWird,
+  logWirdPage,
+  saveNote,
+  setAdhkarProgress,
+  setPrayerPrefs,
+  setPrefs,
+  setWirdPlan,
+  todayKey,
+  toggleBookmark,
+} from '../store'
+
+beforeEach(() => {
+  localStorage.clear()
+})
+
+describe('prefs', () => {
+  it('returns sensible defaults including no translation', () => {
+    const p = getPrefs()
+    expect(p).toMatchObject({ tafsir: 'muyassar', reciter: 'ar.alafasy', repeat: 1, rate: 1, translation: '' })
+  })
+
+  it('merges partial updates and persists them', () => {
+    setPrefs({ translation: 'en-sahih', fontSize: 2.4 })
+    setPrefs({ fontSize: 3 })
+    const p = getPrefs()
+    expect(p.translation).toBe('en-sahih')
+    expect(p.fontSize).toBe(3)
+    expect(p.tafsir).toBe('muyassar')
+  })
+})
+
+describe('bookmarks', () => {
+  it('adds, unshifts and toggles bookmarks', () => {
+    expect(getBookmarks()).toEqual([])
+    toggleBookmark(2, 255)
+    toggleBookmark(1, 1)
+    const list = getBookmarks()
+    expect(list.map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1', '2:255'])
+    toggleBookmark(2, 255)
+    expect(getBookmarks().map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
+  })
+})
+
+describe('notes', () => {
+  it('saves trimmed notes, updates existing ones and deletes when empty', () => {
+    saveNote(2, 255, '  آية الكرسي — أعظم آية  ')
+    expect(getNote(2, 255)?.text).toBe('آية الكرسي — أعظم آية')
+    saveNote(2, 255, 'تحديث')
+    expect(getNotes()).toHaveLength(1)
+    expect(getNote(2, 255)?.text).toBe('تحديث')
+    saveNote(2, 255, '   ')
+    expect(getNote(2, 255)).toBeNull()
+  })
+
+  it('keeps multiple notes and deletes by reference', () => {
+    saveNote(1, 1, 'أ')
+    saveNote(1, 2, 'ب')
+    expect(getNotes()).toHaveLength(2)
+    deleteNote(1, 1)
+    expect(getNotes().map((n) => n.ayah)).toEqual([2])
+  })
+})
+
+describe('wird', () => {
+  it('starts inactive with an empty plan', () => {
+    expect(getWird()).toMatchObject({ plan: 0, pages: {} })
+  })
+
+  it('starts a fresh khatma plan and logs unique pages', () => {
+    setWirdPlan(60)
+    const w0 = getWird()
+    expect(w0.plan).toBe(60)
+    expect(w0.start).toBe(todayKey())
+    expect(w0.pages).toEqual({})
+
+    logWirdPage(10)
+    logWirdPage(10)
+    logWirdPage(12)
+    logWirdPage(0) // خارج النطاق
+    logWirdPage(605) // خارج النطاق
+    const w = getWird()
+    expect(w.pages[todayKey()]).toEqual([10, 12])
+  })
+
+  it('ignores invalid stored plans and keeps only numeric pages', () => {
+    localStorage.setItem('quran.wird.v1', JSON.stringify({ plan: 7, start: '2026-01-01', pages: { d: [1, 'x', 2] } }))
+    const w = getWird()
+    expect(w.plan).toBe(0)
+    expect(w.pages.d).toEqual([1, 2])
+  })
+})
+
+describe('prayer prefs', () => {
+  it('merges partial updates', () => {
+    expect(getPrayerPrefs()).toMatchObject({ method: 'UmmAlQura', lat: null, lng: null, notify: false })
+    setPrayerPrefs({ lat: 21.42, lng: 39.82 })
+    setPrayerPrefs({ notify: true })
+    expect(getPrayerPrefs()).toMatchObject({ method: 'UmmAlQura', lat: 21.42, lng: 39.82, notify: true })
+  })
+})
+
+describe('adhkar progress', () => {
+  it('stores counts for today and drops stale days', () => {
+    expect(getAdhkarProgress()).toEqual({})
+    setAdhkarProgress({ m01: 3 })
+    expect(getAdhkarProgress()).toEqual({ m01: 3 })
+    localStorage.setItem('quran.adhkar.v1', JSON.stringify({ date: '2000-01-01', counts: { m01: 3 } }))
+    expect(getAdhkarProgress()).toEqual({})
+  })
+})

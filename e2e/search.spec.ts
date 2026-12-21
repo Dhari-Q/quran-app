@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('search', () => {
+  test('searches the Quran text and opens the ayah in the reader', async ({ page }) => {
+    await page.goto('search')
+    const input = page.locator('.search-wrap input[type="search"]')
+    await input.fill('الرحمن')
+
+    const hits = page.locator('.hit-card')
+    await expect(hits.first()).toBeVisible()
+    const count = await hits.count()
+    expect(count).toBeGreaterThan(10)
+
+    const href = await hits.first().getAttribute('href')
+    expect(href).toMatch(/\/surah\/\d+\?a=\d+$/)
+    await hits.first().click()
+    await expect(page).toHaveURL(/\/surah\/\d+\?a=\d+$/)
+    await expect(page.locator('.ayah.active')).toHaveCount(1)
+  })
+
+  test('searches inside tafsir books and links to the tafsir panel', async ({ page }) => {
+    test.setTimeout(150_000)
+    await page.goto('search')
+    await page.getByRole('tab', { name: 'التفسير', exact: true }).click()
+    await expect(page.locator('.search-tafsirs button')).toHaveCount(8)
+
+    const input = page.locator('.search-wrap input[type="search"]')
+    await input.fill('التقوى')
+
+    const hits = page.locator('.hit-card')
+    await expect(hits.first()).toBeVisible({ timeout: 60_000 })
+    await expect(hits.first()).toContainText('الميسر')
+    expect(await hits.count()).toBeGreaterThan(5)
+
+    // picking a split tafsir loads its 114 files with progress and re-indexes
+    await page.getByRole('tab', { name: 'الطبري' }).click()
+    await expect(hits.first()).toContainText('جامع البيان', { timeout: 90_000 })
+    await expect(page.locator('.search-count')).not.toBeEmpty()
+
+    const href = await hits.first().getAttribute('href')
+    expect(href).toMatch(/\/surah\/\d+\?a=\d+&tafsir=1$/)
+
+    await hits.first().click()
+    await expect(page).toHaveURL(/\?a=\d+&tafsir=1$/)
+    const panel = page.locator('.tafsir-panel')
+    await expect(panel).toHaveClass(/open/)
+    await expect(panel.getByRole('tab', { name: 'الطبري' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
+  })
+
+  test('shows a hint for a single-character query', async ({ page }) => {
+    await page.goto('search')
+    const input = page.locator('.search-wrap input[type="search"]')
+    await input.fill('ق')
+    await expect(page.locator('.empty')).toBeVisible()
+    await expect(page.locator('.hit-card')).toHaveCount(0)
+  })
+})

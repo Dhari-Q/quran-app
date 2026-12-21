@@ -1,0 +1,127 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('surah reader', () => {
+  test('shows ayahs, opens the tafsir panel, and loads Tabari per surah', async ({ page }) => {
+    await page.goto('surah/1')
+    await expect(page.locator('.ayah')).toHaveCount(7)
+
+    await page.locator('.ayah[data-ayah="1"]').click()
+    const panel = page.locator('.tafsir-panel')
+    await expect(panel).toHaveClass(/open/)
+    await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
+
+    await panel.getByRole('tab', { name: 'الطبري' }).click()
+    await expect(panel.getByRole('tab', { name: 'الطبري' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.locator('.tafsir-text')).toContainText('القول في تأويل', { timeout: 30_000 })
+
+    await panel.getByRole('tab', { name: 'القرطبي' }).click()
+    await expect(panel.getByRole('tab', { name: 'القرطبي' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.locator('.tafsir-text')).toContainText('اثنتا عشرة مسألة', { timeout: 30_000 })
+    await panel.locator('.tafsir-close').click()
+    await expect(panel).not.toHaveClass(/open/)
+
+    // prefs remembers the chosen tafsir
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.prefs.v1') ?? '{}'))
+    expect(stored.tafsir).toBe('qurtubi')
+  })
+
+  test('deep link with ?a=2&tafsir=1 selects the ayah and opens tafsir', async ({ page }) => {
+    await page.goto('surah/2?a=255&tafsir=1')
+    await expect(page.locator('.ayah[data-ayah="255"]')).toHaveClass(/active/)
+    const panel = page.locator('.tafsir-panel')
+    await expect(panel).toHaveClass(/open/)
+    await expect(panel.locator('.tafsir-ayah-ref')).toContainText('٢٥٥')
+    await expect(panel.locator('.tafsir-text')).not.toBeEmpty({ timeout: 30_000 })
+  })
+
+  test('shows, persists and disables a translation of the meanings', async ({ page }) => {
+    await page.goto('surah/1')
+    await expect(page.locator('.ayah')).toHaveCount(7)
+    await expect(page.locator('.ayah-trans')).toHaveCount(0)
+
+    const menu = page.locator('.reader-head .menu-btn')
+    await menu.click()
+    await page.locator('.reader-head .menu-field select').selectOption('en-sahih')
+
+    const trans = page.locator('.ayah-trans')
+    await expect(trans).toHaveCount(7)
+    await expect(trans.first()).toContainText('In the name of Allah')
+    await expect(trans.first()).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('.mushaf')).toHaveClass(/translating/)
+
+    await page.reload()
+    await expect(page.locator('.ayah-trans')).toHaveCount(7)
+    await expect(page.locator('.ayah-trans').first()).toContainText('In the name of Allah')
+
+    await menu.click()
+    await page.locator('.reader-head .menu-field select').selectOption('')
+    await expect(page.locator('.ayah-trans')).toHaveCount(0)
+  })
+
+  test('hide-words mode cycles through light, heavy, all and off', async ({ page }) => {
+    await page.goto('surah/112')
+    await expect(page.locator('.ayah')).toHaveCount(4)
+
+    const menu = page.locator('.reader-head .menu-btn')
+    const hideBtn = () => page.locator('.reader-head .menu-pop button[title^="إخفاء كلمات"]')
+    await menu.click()
+    await expect(hideBtn()).toContainText('متوقف')
+    await hideBtn().click()
+    await expect(hideBtn()).toContainText('خفيف')
+    await expect(page.locator('.kw.wh').first()).toBeVisible()
+
+    await hideBtn().click()
+    await expect(hideBtn()).toContainText('كثيف')
+    await hideBtn().click()
+    await expect(hideBtn()).toContainText('كل الكلمات')
+    await page.keyboard.press('Escape')
+
+    const hiddenWords = page.locator('.kw.wh')
+    const totalHidden = await hiddenWords.count()
+    expect(totalHidden).toBeGreaterThan(10)
+    const target = hiddenWords.first()
+    const label = await target.getAttribute('aria-label')
+    expect(label).toBeTruthy()
+    await target.click()
+    await expect(page.locator('.kw.wh')).toHaveCount(totalHidden - 1)
+
+    await menu.click()
+    await hideBtn().click()
+    await expect(hideBtn()).toContainText('متوقف')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.kw.wh')).toHaveCount(0)
+  })
+
+  test('adds a note to an ayah and finds it on the notes page with search', async ({ page }) => {
+    await page.goto('surah/112?a=1')
+    await expect(page.locator('.ayah[data-ayah="1"]')).toHaveClass(/active/)
+    const addNote = page.locator('button[title^="ملاحظة على الآية"]')
+    await addNote.click()
+    const dialog = page.getByRole('dialog')
+    await dialog.locator('textarea').fill('سر الله أحد — ملاحظة اختبار')
+    await dialog.locator('.btn.gold').click()
+    await expect(dialog).toHaveCount(0)
+
+    await page.goto('notes')
+    await expect(page.locator('.note-card')).toHaveCount(1)
+    await expect(page.locator('.note-card')).toContainText('ملاحظة اختبار')
+
+    await page.evaluate(() => {
+      const notes = JSON.parse(localStorage.getItem('quran.notes.v1') ?? '[]')
+      notes.push({ surah: 2, ayah: 255, text: 'آية الكرسي — كنز', ts: Date.now() + 1 })
+      localStorage.setItem('quran.notes.v1', JSON.stringify(notes))
+    })
+    await page.reload()
+    await expect(page.locator('.note-card')).toHaveCount(2)
+
+    const search = page.locator('.notes-search input')
+    await search.fill('الكرسي')
+    await expect(page.locator('.note-card')).toHaveCount(1)
+    await expect(page.locator('.note-card')).toContainText('آية الكرسي')
+    await expect(page.locator('.notes-bar')).toContainText('١')
+
+    await search.fill('لا شيء يطابق هذا')
+    await expect(page.locator('.note-card')).toHaveCount(0)
+    await expect(page.locator('.empty-card')).toBeVisible()
+  })
+})
