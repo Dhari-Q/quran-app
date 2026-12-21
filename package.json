@@ -23,6 +23,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "smoke:live": "node scripts/smoke-live.mjs",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "fetch-data": "node scripts/fetch-data.mjs",
     "fetch-translations": "node scripts/fetch-translations.mjs",
