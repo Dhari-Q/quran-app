@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { AR, EN, type DictKey } from '..'
 import { setLangStore } from '../../lang'
+import { translate } from '../../locales'
 
 afterEach(() => setLangStore('ar'))
 
@@ -48,6 +49,14 @@ describe('dictionary parity', () => {
       expect(AR[k], k).toBeTruthy()
       expect(EN[k], k).toBeTruthy()
     }
+  })
+})
+
+describe('locale fallback', () => {
+  it('uses the locale text, then English for missing keys', () => {
+    const partial = { code: 'xx', label: 'Test', dir: 'ltr' as const, dict: { 'app.brand': 'Test Brand' } }
+    expect(translate(partial, 'app.brand')).toBe('Test Brand')
+    expect(translate(partial, 'app.search')).toBe(EN['app.search'])
   })
 })
 

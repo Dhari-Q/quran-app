@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { AR, type DictKey } from './dict'
-import { getLocale, isLocale, nextLocale, type Locale } from './locales'
+import { type DictKey } from './dict'
+import { getLocale, isLocale, nextLocale, translate, type Locale } from './locales'
 import { setLangStore, type Lang } from './lang'
 
 const LANG_KEY = 'quran.lang.v1'
@@ -54,8 +54,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: DictKey, vars?: Record<string, string | number>) => {
-      // اللغة الحالية ثم العربية كمرجع لأي مفتاح لم يُترجم بعد
-      let s: string = locale.dict[key] ?? AR[key]
+      // اللغة الحالية ثم الإنجليزية ثم العربية كمرجع لأي مفتاح لم يُترجم بعد
+      let s: string = translate(locale, key)
       if (vars) {
         for (const [k, v] of Object.entries(vars)) {
           s = s.split(`{${k}}`).join(String(v))

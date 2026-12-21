@@ -15,7 +15,7 @@ labels: good first issue, help wanted, i18n
 
 1. انسخ `src/i18n/dict/en.ts` إلى `src/i18n/dict/<code>.ts` وترجم القيم.
 2. أضِف سطراً في `src/i18n/locales.ts`.
-3. شغّل `npm run typecheck` — سيرفض أي مفتاح ناقص.
+3. أي مفتاح غير مترجم يعود تلقائياً إلى الإنجليزية ثم العربية — لا يتعطّل البناء.
 4. جرّب `npm run dev` ثم بدّل اللغة من 🌐.
 
 ## ملاحظات
@@ -33,7 +33,7 @@ labels: good first issue, help wanted, i18n
 
 1. Copy `src/i18n/dict/en.ts` to `src/i18n/dict/<code>.ts` and translate the values.
 2. Add one line in `src/i18n/locales.ts`.
-3. Run `npm run typecheck` — it rejects any missing key.
+3. Any untranslated key falls back to English, then Arabic — the build never breaks.
 4. Test with `npm run dev`, switching from 🌐.
 
 ## Notes

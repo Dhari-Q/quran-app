@@ -36,7 +36,8 @@
 
 1. انسخ `src/i18n/dict/en.ts` إلى `src/i18n/dict/<code>.ts` وترجم القيم.
 2. أضِف سطراً واحداً في `src/i18n/locales.ts`.
-3. `npm run typecheck` سيرفض أي مفتاح ناقص — أكمل حتى ينجح.
+3. أي مفتاح غير مترجم يعود تلقائياً إلى الإنجليزية ثم العربية — البناء لا يتعطّل.
+   شغّل `npm run typecheck` للتأكد من أنواع المفاتيح.
 
 التفاصيل في [Issue #1](https://github.com/dhariq/quran-app/issues/1).
 
@@ -75,7 +76,8 @@ This project is a **sadaqa jariya for the sake of Allah**, not a commercial prod
 ## Add a language (beginner friendly)
 
 Copy `src/i18n/dict/en.ts` to `src/i18n/dict/<code>.ts`, translate the values, and add one line to
-`src/i18n/locales.ts`. `npm run typecheck` rejects any missing key — keep going until it passes.
+`src/i18n/locales.ts`. Any untranslated key falls back to English, then Arabic, so the build never
+breaks; `npm run typecheck` still checks the key types.
 Details in [Issue #1](https://github.com/dhariq/quran-app/issues/1).
 
 ## Add a reciter or tafsir

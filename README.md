@@ -177,7 +177,8 @@ npm run test:e2e       # end-to-end tests (Playwright) — needs: npx playwright
 
 **أضِف لغتك في نحو ساعة** (مناسبة للمبتدئين): Issue
 [#1 ترجم الواجهة إلى لغتك](https://github.com/dhariq/quran-app/issues/1) — ملف واحد
-`src/i18n/dict/<code>.ts` + سطر واحد في `src/i18n/locales.ts`، و`tsc` يرفض قبول أي مفتاح ناقص.
+`src/i18n/dict/<code>.ts` + سطر واحد في `src/i18n/locales.ts`، وأي مفتاح غير مترجم يعود
+تلقائياً إلى الإنجليزية ثم العربية (لا يتعطّل البناء).
 
 **أفكار مرحّب بها (خارطة طريق مفتوحة):**
 
@@ -205,7 +206,8 @@ open a Pull Request (or an Issue to propose an idea first).
 
 **Add your language in about an hour** (beginner friendly): Issue
 [#1 Translate the app UI into your language](https://github.com/dhariq/quran-app/issues/1) — one file
-`src/i18n/dict/<code>.ts` + one line in `src/i18n/locales.ts`, and `tsc` rejects any missing key.
+`src/i18n/dict/<code>.ts` + one line in `src/i18n/locales.ts`; any untranslated key falls back to
+English, then Arabic, so the build never breaks.
 
 **Open ideas (roadmap):** additional UI languages (Indonesian, Urdu, Turkish) — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) is open** ·
 additional qira'at (Warsh, Qalun, Durri) · adhan times & qibla · more **Sunni-only** tafsir sources ·
