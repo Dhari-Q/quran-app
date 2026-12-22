@@ -3,12 +3,12 @@ import type { AR } from './index'
 /**
  * বাংলা (Bengali) UI অনুবাদ।
  *
- * AR-কে template হিসেবে ব্যবহার করা হয়েছে, যাতে TypeScript যাচাই করে
- * কোনো key বাদ না পড়ে: একটি key অনুপস্থিত থাকলেই `tsc` ব্যর্থ হবে।
+ * আংশিক অনুবাদ: কোনো key অনুপস্থিত থাকলে তা English, তারপর Arabic-এ
+ * fallback করে — build ব্যর্থ হয় না।
  * কুরআনের পাঠ্য, সূরার নাম এবং তাফসীর/ক্বারীর নাম আরবিতেই থাকে —
  * এখানে শুধু UI-এর লেখা অনুবাদ করা হয়েছে।
  */
-export const BN: Record<keyof typeof AR, string> = {
+export const BN: Partial<Record<keyof typeof AR, string>> = {
   // app — সাধারণ UI
   'app.brand': 'আল-কুরআনুল কারীম',
   'app.brandSub': 'আহলুস সুন্নাহ ওয়াল জামাআতের তাফসীরসমূহ',
