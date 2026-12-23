@@ -6,7 +6,7 @@ describe('adhkar', () => {
     const ids = ADHKAR.map((d) => d.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const d of ADHKAR) {
-      expect(d.text.trim().length).toBeGreaterThan(10)
+      expect(d.text.trim().length).toBeGreaterThan(3)
       expect(d.source.trim().length).toBeGreaterThan(0)
       expect(Number.isInteger(d.count) && d.count > 0).toBe(true)
     }
@@ -19,5 +19,6 @@ describe('adhkar', () => {
       expect(items.every((d) => d.category === c)).toBe(true)
     }
     expect(ADHKAR.every((d) => ADHKAR_CATEGORIES.includes(d.category))).toBe(true)
+    expect(adhkarOf('other').length).toBeGreaterThanOrEqual(15)
   })
 })

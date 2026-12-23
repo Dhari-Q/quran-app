@@ -44,6 +44,7 @@ describe('dictionary parity', () => {
       'sources.reciteTitle',
       'sources.prayerTitle',
       'sources.licenseTitle',
+      'adhkar.other',
     ]
     for (const k of required) {
       expect(AR[k], k).toBeTruthy()

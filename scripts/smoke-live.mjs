@@ -66,5 +66,17 @@ const cards = await page.locator('.source-card').count()
 if (cards !== 10) throw new Error(`sources: expected 10 cards, got ${cards}`)
 ok('sources', `${cards} sections`)
 
+// 6) الأذكار: التصنيفات الست وفئة «أذكار أخرى»
+await page.goto(`${BASE}adhkar`, { waitUntil: 'domcontentloaded' })
+const tabs = page.locator('.adhkar-tabs button')
+await tabs.nth(5).waitFor({ timeout: 30_000 })
+const tabCount = await tabs.count()
+if (tabCount !== 6) throw new Error(`adhkar: expected 6 tabs, got ${tabCount}`)
+await tabs.nth(5).click()
+await page.locator('.dhikr-card').first().waitFor({ timeout: 30_000 })
+const otherCards = await page.locator('.dhikr-card').count()
+if (otherCards < 15) throw new Error(`adhkar: expected at least 15 other adhkar, got ${otherCards}`)
+ok('adhkar', `6 categories, ${otherCards} other adhkar`)
+
 await browser.close()
 console.log(`\nlive smoke passed: ${results.length} checks on ${BASE}`)

@@ -59,7 +59,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **تنزيل التلاوة دون اتصال**: زر ⬇ في المشغل يحفظ صوت السورة كاملًا في الجهاز،
   والنصوص والتوقيتات تُخبَّأ تلقائياً — استمع في أي مكان بلا إنترنت
 - **تقوية المشغّل**: سرعة التلاوة (٠٫٧٥× – ٢×)، مؤقّت نوم، وتكرار مقطع أ–ب
-- **أذكار المسلم** من صحيح السنة: الصباح والمساء والاستيقاظ والنوم وبعد الصلاة، بعدّاد لمس وتصفير يومي
+- **أذكار المسلم** من صحيح السنة: الصباح والمساء والاستيقاظ والنوم وبعد الصلاة، **وأذكار أخرى للحياة اليومية**
+  (الطعام، الخلاء، المنزل والمسجد، السفر، الهم والكرب، الاستغفار، الصلاة على النبي ﷺ، عيادة المريض، المطر) بعدّاد لمس وتصفير يومي
 - **ورد يومي وختمة** (٣٠/٦٠/٩٠ يوماً): تُحتسب الصفحات تلقائياً أثناء القراءة، مع إحصاء آخر ٧ أيام
 - **أوقات الصلاة والقبلة** تُحسب على جهازك دون إنترنت (أم القرى وغيره) مع تنبيه عند دخول الوقت
 - **ملاحظات شخصية على الآيات** محفوظة على جهازك فقط مع **بحث وتصفية** داخل ملاحظاتك وتصدير Markdown
@@ -92,7 +93,7 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Offline recitation audio**: the ⬇ button in the player saves the whole surah's audio on the device,
   and texts/timings are cached automatically — listen anywhere without internet
 - **Player upgrades**: playback speed (0.75× – 2×), sleep timer, and A–B range repeat
-- **Authentic adhkar**: morning, evening, waking-up, sleep and after-prayer remembrances from the Sunnah, with tap counters and daily reset
+- **Authentic adhkar**: morning, evening, waking-up, sleep and after-prayer remembrances from the Sunnah, **plus everyday adhkar** (food, restroom, home & mosque, travel, worry & grief, istighfar, salawat, visiting the sick, rain) with tap counters and daily reset
 - **Daily wird & khatma** (30/60/90 days): pages are counted automatically as you read, with a last-7-days chart
 - **Prayer times & qibla** computed on-device offline (Umm al-Qura and more) with a time-entry notification
 - **Personal ayah notes** stored only on your device, with **search/filter** and Markdown export
@@ -157,7 +158,7 @@ npm run test:e2e       # end-to-end tests (Playwright) — needs: npx playwright
 
 **التقنيات / Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright · ESLint · Prettier — بلا أي خادم خلفي (static, backend-free).
 
-**اختبارات / Tests:** ٥٦ اختبار وحدة (تنسيق، بحث، تخزين، ورد، صلاة، أذكار، تمييز الكلمات، الترجمات، تطابق قواميس اللغات والاحتياطي) و١٦ اختبار Playwright على نسخة الإنتاج الفعلية (الرئيسية، القراءة، البحث في القرآن والتفسير، المصادر، الأذكار، الصلاة، الورد، المصحف) — 56 unit tests + 16 Playwright e2e tests. وبعد كل نشر: `npm run smoke:live` يتحقق من النسخة المنشورة مباشرة (الرئيسية، رابط آية مع الطبري والقرطبي، الترجمة، البحث في التفسير، المصادر).
+**اختبارات / Tests:** ٥٦ اختبار وحدة (تنسيق، بحث، تخزين، ورد، صلاة، أذكار، تمييز الكلمات، الترجمات، تطابق قواميس اللغات والاحتياطي) و١٦ اختبار Playwright على نسخة الإنتاج الفعلية (الرئيسية، القراءة، البحث في القرآن والتفسير، المصادر، الأذكار، الصلاة، الورد، المصحف) — 56 unit tests + 16 Playwright e2e tests. وبعد كل نشر: `npm run smoke:live` يتحقق من النسخة المنشورة مباشرة (الرئيسية، رابط آية مع الطبري والقرطبي، الترجمة، البحث في التفسير، المصادر، الأذكار).
 
 ---
 

@@ -20,7 +20,7 @@ test.describe('adhkar page', () => {
   test('tabs between categories and counts dhikr taps', async ({ page }) => {
     await page.goto('adhkar')
     const tabs = page.locator('.adhkar-tabs button')
-    await expect(tabs).toHaveCount(5)
+    await expect(tabs).toHaveCount(6)
     await expect(page.locator('.dhikr-card').first()).toBeVisible()
 
     await tabs.nth(3).click() // sleep category
@@ -33,6 +33,10 @@ test.describe('adhkar page', () => {
     await page.reload()
     await page.locator('.adhkar-tabs button').nth(3).click()
     await expect(page.locator('.dhikr-card').first()).toHaveClass(/done/)
+
+    await page.locator('.adhkar-tabs button').nth(5).click() // other adhkar
+    await expect(page.locator('.dhikr-card').first()).toBeVisible()
+    expect(await page.locator('.dhikr-card').count()).toBeGreaterThanOrEqual(15)
   })
 })
 

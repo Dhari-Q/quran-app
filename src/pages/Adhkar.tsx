@@ -13,6 +13,7 @@ const CAT_KEYS: Record<AdhkarCategory, DictKey> = {
   wake: 'adhkar.wake',
   sleep: 'adhkar.sleep',
   prayer: 'adhkar.prayer',
+  other: 'adhkar.other',
 }
 
 export default function Adhkar() {
