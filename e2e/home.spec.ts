@@ -35,12 +35,19 @@ test.describe('home page', () => {
     await expect(page.locator('.sources-page h2')).toContainText('المصادر والتراخيص')
   })
 
-  test('switches UI to English (LTR) and back, keeping Arabic surah names', async ({ page }) => {
+  test('cycles UI through English and Bengali (LTR) and back to Arabic, keeping Arabic surah names', async ({
+    page,
+  }) => {
     await page.goto('./')
     await page.locator('.lang-btn').click()
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.locator('.hero h1')).toHaveText('The Noble Quran')
+
+    await page.locator('.lang-btn').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('.hero h1')).toHaveText('আল-কুরআনুল কারীম')
 
     await page.goto('surah/1')
     await expect(page.locator('.surah-banner h2')).toContainText('سُورَةُ')
@@ -51,6 +58,7 @@ test.describe('home page', () => {
 
     await page.locator('.lang-btn').click()
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
     await expect(page.locator('.surah-banner h2')).toContainText('سُورَةُ')
   })
 })

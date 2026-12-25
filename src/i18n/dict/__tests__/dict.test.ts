@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { AR, EN, type DictKey } from '..'
 import { setLangStore } from '../../lang'
-import { translate } from '../../locales'
+import { LOCALES, getLocale, translate } from '../../locales'
 
 afterEach(() => setLangStore('ar'))
 
@@ -58,6 +58,29 @@ describe('locale fallback', () => {
     const partial = { code: 'xx', label: 'Test', dir: 'ltr' as const, dict: { 'app.brand': 'Test Brand' } }
     expect(translate(partial, 'app.brand')).toBe('Test Brand')
     expect(translate(partial, 'app.search')).toBe(EN['app.search'])
+  })
+
+  it('keeps every registered locale safe to use', () => {
+    expect(LOCALES.map((l) => l.code)).toEqual(expect.arrayContaining(['ar', 'en', 'bn']))
+    for (const locale of LOCALES) {
+      for (const [key, value] of Object.entries(locale.dict)) {
+        const k = key as DictKey
+        expect(typeof value, `${locale.code}:${k}`).toBe('string')
+        const v = value as string
+        expect(v.trim().length, `${locale.code}:${k}`).toBeGreaterThan(0)
+        expect(EN[k], `${locale.code}:${k}`).toBeTruthy()
+        const expected = [...EN[k].matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+        const actual = [...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+        expect(actual, `${locale.code}:${k}`).toEqual(expected)
+      }
+    }
+  })
+
+  it('falls back from Bengali to English for untranslated keys', () => {
+    const bn = getLocale('bn')
+    expect(bn.dir).toBe('ltr')
+    expect(translate(bn, 'app.brand')).toBe('আল-কুরআনুল কারীম')
+    expect(translate(bn, 'app.sources')).toBe(EN['app.sources'])
   })
 })
 
