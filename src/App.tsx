@@ -7,6 +7,8 @@ import PageView from './pages/PageView'
 import Wird from './pages/Wird'
 import Adhkar from './pages/Adhkar'
 import Notes from './pages/Notes'
+import Bookmarks from './pages/Bookmarks'
+import Juz from './pages/Juz'
 import Sources from './pages/Sources'
 import { BrandMark } from './components/Ornaments'
 import { OptionsMenu } from './components/OptionsMenu'
@@ -133,6 +135,9 @@ function Header() {
                 >
                   {t('app.mushaf')}
                 </Link>
+                <Link className="btn ghost menu-item" to="/juz" title={t('app.juzIndexTitle')} onClick={close}>
+                  {t('app.juzIndex')}
+                </Link>
                 <Link className="btn ghost menu-item" to="/" onClick={close}>
                   {t('app.index')}
                 </Link>
@@ -148,6 +153,9 @@ function Header() {
                 </Link>
                 <Link className="btn ghost menu-item" to="/notes" onClick={close}>
                   {t('app.notes')}
+                </Link>
+                <Link className="btn ghost menu-item" to="/bookmarks" title={t('app.bookmarksTitle')} onClick={close}>
+                  {t('app.bookmarks')}
                 </Link>
                 <div className="menu-sep" role="separator" />
                 <Link className="btn ghost menu-item" to="/sources" onClick={close} title={t('app.sourcesDocTitle')}>
@@ -196,6 +204,8 @@ export default function App() {
               <Route path="/wird" element={<Wird />} />
               <Route path="/adhkar" element={<Adhkar />} />
               <Route path="/notes" element={<Notes />} />
+              <Route path="/bookmarks" element={<Bookmarks />} />
+              <Route path="/juz" element={<Juz />} />
               <Route path="/sources" element={<Sources />} />
               <Route
                 path="/prayer"

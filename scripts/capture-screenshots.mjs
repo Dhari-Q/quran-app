@@ -108,6 +108,45 @@ async function shot(page, name) {
   await ctx.close()
 }
 
+// 7) فهرس الأجزاء الثلاثين (مع تقدّم قراءة مُ seeded من الورد)
+{
+  const { ctx, page } = await open()
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'quran.wird.v1',
+      JSON.stringify({
+        plan: 30,
+        start: '2026-12-01',
+        pages: { '2026-12-24': [1, 2, 3, 4, 5, 6, 7], '2026-12-25': [8, 9, 10] },
+      }),
+    )
+  })
+  await page.goto(`${BASE}juz`)
+  await page.locator('.juz-card').first().waitFor()
+  await page.waitForFunction(() => document.querySelectorAll('.juz-card').length === 30)
+  await shot(page, 'juz.png')
+  await ctx.close()
+}
+
+// 8) العلامات المرجعية (بعلمات تجريبية على جهاز الزائر)
+{
+  const { ctx, page } = await open()
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'quran.bookmarks.v1',
+      JSON.stringify([
+        { surah: 1, ayah: 6, ts: 2 },
+        { surah: 2, ayah: 255, ts: 1 },
+      ]),
+    )
+  })
+  await page.goto(`${BASE}bookmarks`)
+  await page.locator('.note-ayah').first().waitFor()
+  await page.waitForFunction(() => document.querySelectorAll('.note-ayah').length === 2)
+  await shot(page, 'bookmarks.png')
+  await ctx.close()
+}
+
 await browser.close()
 await server.close()
 console.log('done')

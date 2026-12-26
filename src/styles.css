@@ -2632,3 +2632,153 @@ footer a:hover {
     font-size: 0.58em;
   }
 }
+
+/* ================= الدفعة ٤: بحث الترجمات، العلامات المرجعية، فهرس الأجزاء ================= */
+
+.mode-tabs {
+  flex-wrap: wrap;
+}
+.hit-text.trans {
+  font-family: 'Plex Arabic', system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+.hit-text.trans mark {
+  font-weight: 600;
+  padding: 0 1px;
+  border-radius: 3px;
+}
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.reader-bookmarks {
+  max-width: 860px;
+  margin: 34px auto 0;
+}
+.reader-bookmarks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.reader-bookmarks-head .btn {
+  padding: 5px 12px;
+  font-size: 0.76rem;
+}
+.reader-bookmark-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* فهرس الأجزاء */
+.juz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+.juz-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(160deg, rgba(15, 27, 48, 0.85), rgba(9, 17, 32, 0.9));
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+  overflow: hidden;
+}
+.juz-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(320px 120px at 100% 0%, rgba(214, 178, 92, 0.12), transparent 70%);
+  opacity: 0;
+  transition: 0.25s;
+}
+.juz-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.4),
+    inset 0 0 24px rgba(214, 178, 92, 0.07);
+}
+.juz-card:hover::before {
+  opacity: 1;
+}
+.juz-num {
+  position: relative;
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 35% 30%, rgba(214, 178, 92, 0.28), rgba(12, 22, 40, 0.9) 70%);
+  font-family: 'Amiri', serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 16px rgba(214, 178, 92, 0.12);
+}
+.juz-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.juz-name {
+  font-family: 'Amiri', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f2e2b6;
+  line-height: 1.4;
+}
+.juz-range {
+  font-size: 0.8rem;
+  color: var(--text);
+  opacity: 0.85;
+}
+.juz-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.juz-foot span:first-child {
+  color: var(--gold);
+}
+.juz-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(214, 178, 92, 0.12);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.juz-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--emerald), var(--gold));
+  transition: width 0.4s ease;
+}

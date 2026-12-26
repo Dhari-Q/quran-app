@@ -48,6 +48,34 @@ test.describe('search', () => {
     await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
   })
 
+  test('searches translations of the meanings and opens the ayah with that translation', async ({ page }) => {
+    await page.goto('search')
+    await page.getByRole('tab', { name: 'الترجمة', exact: true }).click()
+
+    const picker = page.locator('.search-tafsirs button')
+    await expect(picker).toHaveCount(8)
+    await picker.filter({ hasText: 'English' }).click()
+
+    const input = page.locator('.search-wrap input[type="search"]')
+    await input.fill('mercy')
+
+    const hits = page.locator('.hit-card')
+    await expect(hits.first()).toBeVisible()
+    await expect(hits.first()).toContainText('Saheeh International')
+    await expect(hits.first().locator('mark').first()).toContainText(/merc/i)
+    expect(await hits.count()).toBeGreaterThan(10)
+
+    const href = await hits.first().getAttribute('href')
+    expect(href).toMatch(/\/surah\/\d+\?a=\d+&translation=en-sahih$/)
+
+    await hits.first().click()
+    await expect(page).toHaveURL(/\?a=\d+&translation=en-sahih$/)
+    await expect(page.locator('.ayah.active')).toHaveCount(1)
+    const activeTrans = page.locator('.ayah.active .ayah-trans')
+    await expect(activeTrans).toBeVisible()
+    await expect(activeTrans).toContainText(/merc/i)
+  })
+
   test('shows a hint for a single-character query', async ({ page }) => {
     await page.goto('search')
     const input = page.locator('.search-wrap input[type="search"]')

@@ -9,6 +9,7 @@ import {
   getPrefs,
   getWird,
   logWirdPage,
+  removeBookmark,
   saveNote,
   setAdhkarProgress,
   setPrayerPrefs,
@@ -47,6 +48,15 @@ describe('bookmarks', () => {
     expect(list.map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1', '2:255'])
     toggleBookmark(2, 255)
     expect(getBookmarks().map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
+  })
+
+  it('removes a specific bookmark and keeps the rest', () => {
+    toggleBookmark(2, 255)
+    toggleBookmark(1, 1)
+    const left = removeBookmark(2, 255)
+    expect(left.map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
+    expect(getBookmarks().map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
+    expect(removeBookmark(9, 9).map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
   })
 })
 

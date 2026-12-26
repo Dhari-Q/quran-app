@@ -34,6 +34,8 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 | ![Tafsir panel](docs/screenshots/tafsir.png) | ![Tafsir search](docs/screenshots/search-tafsir.png) |
 | **المصحف صفحة بصفحة · Page mushaf** | **أوقات الصلاة والقبلة · Prayer & qibla** |
 | ![Mushaf page](docs/screenshots/mushaf.png) | ![Prayer times and qibla](docs/screenshots/prayer.png) |
+| **فهرس الأجزاء · Juz index** | **العلامات المرجعية · Bookmarks** |
+| ![Juz index](docs/screenshots/juz.png) | ![Bookmarks](docs/screenshots/bookmarks.png) |
 
 > اللقطات مُولَّدة آلياً من نسخة الإنتاج عبر `npm run build && npm run screenshots` ·
 > Screenshots are generated automatically from the production build.
@@ -45,13 +47,13 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 ## ✨ المزايا
 
 - **قراءة كاملة** برواية حفص عن عاصم — ١١٤ سورة و٦٢٣٦ آية، بخط عربي فاخر
-- **مصحف صفحة بصفحة** كما في المطبوعات القياسية (٦٠٤ صفحات) مع وضع الآيات
+- **مصحف صفحة بصفحة** كما في المطبوعات القياسية (٦٠٤ صفحات) مع وضع الآيات، و**فهرس الأجزاء الثلاثين** (`/juz`) ببداية كل جزء ونهايته وتقدّم قراءته من وردك
 - **ثمانية تفاسير من أهل السنة والجماعة**: الطبري (جامع البيان) · القرطبي (الجامع لأحكام القرآن) ·
   ابن كثير · السعدي · الميسر · الجلالين · البغوي · الوسيط — **بحث شامل داخل كتب التفسير**،
   والطبري والقرطبي يُحمَّلان سورةً سورة عند الحاجة، ولا سطر واحد من كتب غير أهل السنة
 - **ترجمات معاني القرآن بثماني لغات**: الإنجليزية (Saheeh International) · الأردية · الإندونيسية ·
   الفرنسية · الإسبانية · التركية · الروسية · الملايوية — تُعرض تحت كل آية أو تحت صفحة المصحف،
-  والنص العربي هو الأصل دائماً
+  مع **بحث نصي داخل كل ترجمة**، والنص العربي هو الأصل دائماً
 - **تلاوة بصوت أشهر القراء** مع **تمييز الكلمة أثناء التلاوة** (كاريوكي) وانتقال تلقائي بين الآيات
   — العفاسي · عبد الباسط · الحصري · المنشاوي · السديس · الشاطري
 - **وضع التسميع والحفظ**: تكرار الآية (١/٣/٥/∞) بفاصل قصير بين الدورات مع عدّاد الدورات،
@@ -64,14 +66,15 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **ورد يومي وختمة** (٣٠/٦٠/٩٠ يوماً): تُحتسب الصفحات تلقائياً أثناء القراءة، مع إحصاء آخر ٧ أيام
 - **أوقات الصلاة والقبلة** تُحسب على جهازك دون إنترنت (أم القرى وغيره) مع تنبيه عند دخول الوقت
 - **ملاحظات شخصية على الآيات** محفوظة على جهازك فقط مع **بحث وتصفية** داخل ملاحظاتك وتصدير Markdown
+- **صفحة العلامات المرجعية** (`/bookmarks`): كل آية حفظتها للرجوع السريع مع بحث وفتح مباشر وحذف — محفوظة على جهازك فقط
 - **اختبار الحفظ بإخفاء الكلمات** بأربعة أوضاع: متوقف · خفيف · كثيف · **كل الكلمات** — اضغط الكلمة المخفية لكشفها
 - **صفحة المصادر والتراخيص** (`/sources`): كل تفسير وترجمة وقارئ وترخيص في مكان واحد بشفافية
 - **واجهة ثنائية اللغة** عربي/إنجليزي بمبدّل 🌐 واحد — يتبع الاتجاه تلقائياً (RTL/LTR)
 - **واجهة نظيفة ومركّزة**: كل الخيارات الثانوية (بحث، حجم الخط، علامة، تفسير، تلاوة، انتقال)
   مخبّئة في قائمة ☰ واحدة — لا شيء يزاحم نص القرآن
-- **بحث شامل** في نص القرآن كاملاً + نسخ ومشاركة الآية مع **رابط مباشر للآية** (`/surah/2?a=255`)
+- **بحث شامل** في نص القرآن كاملاً، وفي كتب التفسير، و**في ترجمات المعاني** بثماني لغات + نسخ ومشاركة الآية مع **رابط مباشر للآية** (`/surah/2?a=255`)
 - **بطاقة آية كصورة**: زر 🖼️ يصمّم الآية في بطاقة فاخرة جاهزة للنشر على واتساب وغيره
-- **روابط حقيقية لكل سورة** (`/surah/2`) مع صفحات مُفهرسة لمحركات البحث (sitemap + OG)
+- **روابط حقيقية لكل سورة** (`/surah/2`) و`/juz` و`/bookmarks` مع صفحات مُفهرسة لمحركات البحث (sitemap + OG)
 - **تطبيق ويب لامس (PWA)** يعمل دون اتصال بعد أول زيارة، مع **اختصارات** من أيقونة التطبيق (متابعة القراءة · المصحف · البحث)
 - **متابعة القراءة** وعلامات مرجعية محفوظة محلياً
 - وضع ليلي فاخر مستوحى من المصحف المطبوع (كحلي/زمردي + ذهبي)
@@ -81,12 +84,12 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 ## ✨ Features
 
 - **Complete Quran** (Hafs 'an Asim) — 114 surahs, 6,236 ayahs with elegant Arabic typography
-- **Page-by-page mushaf** like printed mushafs (604 pages) with ayah-level selection
+- **Page-by-page mushaf** like printed mushafs (604 pages) with ayah-level selection, plus a **30-juz index** (`/juz`) with each juz's start, end and reading progress
 - **Eight Sunni tafsirs** — Tabari (*Jami' al-Bayan*), Qurtubi (*Al-Jami' li-Ahkam al-Quran*), Ibn Kathir, Sa'di,
   Muyassar, Jalalayn, Baghawi, Waseet — **full-text search inside tafsir books**; Tabari and Qurtubi are fetched
   surah-by-surah on demand. Ahl al-Sunnah wal-Jama'ah only, nothing else
 - **Translations of the meanings in 8 languages** — English (Saheeh International), Urdu, Indonesian, French,
-  Spanish, Turkish, Russian, Malay — shown under each ayah or below the mushaf page; the Arabic text is always the original
+  Spanish, Turkish, Russian, Malay — shown under each ayah or below the mushaf page, with **full-text search inside each translation**; the Arabic text is always the original
 - **Recitation by renowned reciters** with **live word-by-word highlighting** and automatic ayah progression
 - **Memorization mode**: repeat an ayah (1/3/5/∞) with a short pause between cycles and a cycle counter,
   plus **hide-the-text** to test your memorization (tap any ayah to reveal it)
@@ -97,14 +100,15 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Daily wird & khatma** (30/60/90 days): pages are counted automatically as you read, with a last-7-days chart
 - **Prayer times & qibla** computed on-device offline (Umm al-Qura and more) with a time-entry notification
 - **Personal ayah notes** stored only on your device, with **search/filter** and Markdown export
+- **Bookmarks page** (`/bookmarks`): every ayah you saved for quick return, with search, direct open and remove — stored only on your device
 - **Word-hiding memorization test** with four modes: off, light, heavy and **all words** — tap a hidden word to reveal it
 - **Sources & licenses page** (`/sources`): every tafsir, translation, reciter and license listed transparently
 - **Bilingual UI** — Arabic/English with a single 🌐 toggle and automatic RTL/LTR layout
 - **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir,
   recitation, page jump) is tucked into one ☰ menu — nothing competes with the Quran text
-- **Full-text search** across the Quran **and inside all tafsir books** + copy & share ayahs with a **direct ayah link** (`/surah/2?a=255&tafsir=1`)
+- **Full-text search** across the Quran, **inside all tafsir books, and inside translations of the meanings** in all 8 languages + copy & share ayahs with a **direct ayah link** (`/surah/2?a=255&tafsir=1`)
 - **Ayah image card**: 🖼️ renders the ayah as a designed card ready to share
-- **Real routes per surah** (`/surah/2`) and `/sources` with SEO pages (sitemap + Open Graph)
+- **Real routes per surah** (`/surah/2`), `/juz`, `/bookmarks` and `/sources` with SEO pages (sitemap + Open Graph)
 - **PWA** — installable and fully offline after the first visit, with app-icon **shortcuts** (continue reading · mushaf · search)
 - **Reading progress & bookmarks** saved locally
 - **Automated quality**: Vitest unit tests, Playwright end-to-end tests, ESLint + Prettier, GitHub Actions CI
@@ -158,7 +162,7 @@ npm run test:e2e       # end-to-end tests (Playwright) — needs: npx playwright
 
 **التقنيات / Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright · ESLint · Prettier — بلا أي خادم خلفي (static, backend-free).
 
-**اختبارات / Tests:** ٥٦ اختبار وحدة (تنسيق، بحث، تخزين، ورد، صلاة، أذكار، تمييز الكلمات، الترجمات، تطابق قواميس اللغات والاحتياطي) و١٦ اختبار Playwright على نسخة الإنتاج الفعلية (الرئيسية، القراءة، البحث في القرآن والتفسير، المصادر، الأذكار، الصلاة، الورد، المصحف) — 56 unit tests + 16 Playwright e2e tests. وبعد كل نشر: `npm run smoke:live` يتحقق من النسخة المنشورة مباشرة (الرئيسية، رابط آية مع الطبري والقرطبي، الترجمة، البحث في التفسير، المصادر، الأذكار).
+**اختبارات / Tests:** ٦٤ اختبار وحدة (تنسيق، بحث القرآن والتفسير والترجمات، فهرس الأجزاء، تخزين وعلامات مرجعية، ورد، صلاة، أذكار، تمييز الكلمات، الترجمات، تطابق قواميس اللغات والاحتياطي) و١٩ اختبار Playwright على نسخة الإنتاج الفعلية (الرئيسية، القراءة، البحث في القرآن والتفسير والترجمات، العلامات المرجعية، فهرس الأجزاء، المصادر، الأذكار، الصلاة، الورد، المصحف) — 64 unit tests + 19 Playwright e2e tests. وبعد كل نشر: `npm run smoke:live` يتحقق من النسخة المنشورة مباشرة (الرئيسية، رابط آية مع الطبري والقرطبي، الترجمة، البحث في التفسير، البحث في الترجمات، العلامات المرجعية، المصادر، الأذكار، فهرس الأجزاء) — 9 live checks.
 
 ---
 
@@ -227,7 +231,7 @@ quran-app/
 │   ├── fonts/           # خطوط عربية محلية (تعمل دون اتصال)
 │   └── sw.js            # Service Worker للعمل دون اتصال
 ├── src/
-│   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، المصادر، الصلاة، الأذكار، الورد، الملاحظات
+│   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات المرجعية، فهرس الأجزاء
 │   ├── components/      # المشغّل الصوتي، لوحة التفسير، الزخارف، القائمة ☰
 │   ├── lib/             # البيانات، الترجمات، البحث، التمييز (karaoke)، التخزين المحلي، التنسيق
 │   ├── i18n/            # القواميس (عربي/إنجليزي) ونظام اللغات
@@ -245,7 +249,7 @@ quran-app/
 quran-app/
 ├── public/data/     # Quran text, 8 tafsirs, 8 translations, 604-page mushaf, word-by-word timings
 ├── public/fonts/    # Local Arabic fonts (offline-ready)
-├── src/pages/       # Home, Reader, page mushaf, Search, Sources, Prayer, Adhkar, Wird, Notes
+├── src/pages/       # Home, Reader, page mushaf, Search, Sources, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz
 ├── src/components/  # Audio player, tafsir panel, ornaments, ☰ menu
 ├── src/lib/         # Data loading, translations, search, karaoke, storage, formatting
 ├── src/i18n/        # Dictionaries (Arabic/English) and language system

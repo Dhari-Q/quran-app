@@ -105,6 +105,12 @@ export function toggleBookmark(surah: number, ayah: number): Bookmark[] {
   return list
 }
 
+export function removeBookmark(surah: number, ayah: number): Bookmark[] {
+  const list = getBookmarks().filter((b) => !(b.surah === surah && b.ayah === ayah))
+  write(BM_KEY, list)
+  return list
+}
+
 /* ----------------------------- الملاحظات ----------------------------- */
 
 export function getNotes(): Note[] {

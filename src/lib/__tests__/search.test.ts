@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getSearchIndex, indexTafsir, searchIndex, searchQuran } from '../search'
+import { getSearchIndex, indexTafsir, indexTranslation, searchIndex, searchQuran } from '../search'
 import type { QuranData } from '../../types'
 
 const quran: QuranData = {
@@ -91,5 +91,34 @@ describe('tafsir search index', () => {
     expect(byTaqwa[0]).toMatchObject({ surah: 2, ayah: 2 })
     expect(byTaqwa[0].parts.some((p) => p.hit)).toBe(true)
     expect(searchIndex(idx, 'لا يوجد')).toEqual([])
+  })
+})
+
+describe('translation search index', () => {
+  const data = {
+    '1': [
+      'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
+      'All praise is due to Allah, Lord of the worlds.',
+    ],
+    '2': ['This is the Book about which there is no doubt, a guidance for the righteous.'],
+  }
+
+  it('searches translated meanings case-insensitively and keeps ayah references', () => {
+    const idx = indexTranslation(data)
+    expect(idx).toHaveLength(3)
+
+    const mercy = searchIndex(idx, 'merciful')
+    expect(mercy).toHaveLength(1)
+    expect(mercy[0]).toMatchObject({ surah: 1, ayah: 1 })
+    expect(mercy[0].parts.filter((p) => p.hit).map((p) => p.text)).toEqual(['Merciful'])
+
+    const guidance = searchIndex(idx, 'GUIDANCE')
+    expect(guidance).toHaveLength(1)
+    expect(guidance[0]).toMatchObject({ surah: 2, ayah: 1 })
+    expect(flat(guidance[0])).toContain('guidance')
+  })
+
+  it('skips blank translation entries', () => {
+    expect(indexTranslation({ '1': ['', '   '], '2': ['Mercy'] })).toHaveLength(1)
   })
 })

@@ -390,6 +390,9 @@ export default function PageView() {
                     {t('page.go')}
                   </button>
                 </form>
+                <Link className="btn ghost menu-item" to="/juz" title={t('app.juzIndexTitle')} onClick={close}>
+                  {t('app.juzIndex')}
+                </Link>
                 <div className="font-ctrl menu-font" role="group" aria-label={t('reader.fontGroupLabel')}>
                   <button
                     onClick={() => changeFont(-0.2)}

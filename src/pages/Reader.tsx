@@ -137,6 +137,11 @@ export default function Reader() {
     linkHandled.current = true
     const a = Number(params.get('a'))
     const wantTafsir = params.get('tafsir') === '1'
+    const trSlug = params.get('translation')
+    if (trSlug && getTranslation(trSlug)) {
+      setTranslation(trSlug)
+      setPrefs({ translation: trSlug })
+    }
     if (a && a >= 1 && a <= surah.numberOfAyahs) {
       shouldScroll.current = true
       setSelected(a)
@@ -259,6 +264,7 @@ export default function Reader() {
   const nextNum = num < 114 ? num + 1 : null
   const revelation = surah.revelationType === 'Medinan' ? t('reader.revelationMedinan') : t('reader.revelationMeccan')
   const showTrans = Boolean(transDef && transState === 'ready' && transData && hideWords === 0 && !hidden)
+  const hereBookmarks = bookmarks.filter((b) => b.surah === num)
 
   return (
     <>
@@ -555,20 +561,16 @@ export default function Reader() {
         )}
 
         {bookmarks.length > 0 && (
-          <div style={{ maxWidth: 860, margin: '34px auto 0' }}>
-            <div
-              style={{
-                fontSize: '0.8rem',
-                color: 'var(--muted)',
-                marginBottom: 10,
-              }}
-            >
-              {t('reader.bookmarksHere')}
+          <div className="reader-bookmarks">
+            <div className="reader-bookmarks-head">
+              {hereBookmarks.length > 0 && <span>{t('reader.bookmarksHere')}</span>}
+              <Link className="btn ghost" to="/bookmarks">
+                {t('reader.allBookmarks', { n: ar(bookmarks.length) })}
+              </Link>
             </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {bookmarks
-                .filter((b) => b.surah === num)
-                .map((b) => (
+            {hereBookmarks.length > 0 && (
+              <div className="reader-bookmark-chips">
+                {hereBookmarks.map((b) => (
                   <button
                     key={`${b.surah}:${b.ayah}`}
                     className="btn"
@@ -580,7 +582,8 @@ export default function Reader() {
                     {t('reader.ayahN', { n: ar(b.ayah) })}
                   </button>
                 ))}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </div>

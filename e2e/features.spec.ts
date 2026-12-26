@@ -40,6 +40,66 @@ test.describe('adhkar page', () => {
   })
 })
 
+test.describe('bookmarks page', () => {
+  test('saves a bookmark from the reader and manages it on the bookmarks page', async ({ page }) => {
+    await page.goto('surah/2?a=255')
+    await expect(page.locator('.ayah.active')).toHaveCount(1)
+
+    await page.locator('.reader-head .menu-btn').click()
+    await page.locator('.reader-head .menu-pop').getByRole('button', { name: /علامة/ }).click()
+
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'))
+    expect(stored[0]).toMatchObject({ surah: 2, ayah: 255 })
+
+    await page.locator('.topbar .menu-btn').click()
+    await page
+      .locator('.topbar .menu-pop')
+      .getByRole('link', { name: /العلامات المرجعية/ })
+      .click()
+    await expect(page).toHaveURL(/\/bookmarks$/)
+
+    const cards = page.locator('.note-card')
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first().locator('.note-ref')).toContainText('سُورَةُ البَقَرَةِ')
+    await expect(cards.first().locator('.note-ref')).toContainText('٢٥٥')
+    await expect(cards.first().locator('.note-ayah')).not.toBeEmpty()
+    await expect(cards.first().getByRole('link', { name: 'فتح الآية' })).toHaveAttribute('href', /\/surah\/2\?a=255$/)
+
+    const search = page.locator('.notes-search input')
+    await search.fill('الفاتحة')
+    await expect(page.locator('.empty-card')).toBeVisible()
+    await expect(cards).toHaveCount(0)
+
+    await search.fill('البقرة')
+    await expect(cards).toHaveCount(1)
+
+    await cards.first().getByRole('button', { name: 'حذف' }).click()
+    await expect(cards).toHaveCount(0)
+    await expect(page.locator('.empty-card')).toContainText('لا توجد علامات')
+    const after = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'))
+    expect(after).toEqual([])
+  })
+})
+
+test.describe('juz index', () => {
+  test('lists 30 juz and opens the start page of a juz', async ({ page }) => {
+    await page.goto('juz')
+    const cards = page.locator('.juz-card')
+    await expect(cards).toHaveCount(30)
+    await expect(cards.first()).toContainText('الجزء ١')
+
+    const href = await cards.nth(29).getAttribute('href')
+    expect(href).toMatch(/\/page\/582$/)
+
+    await cards.nth(29).click()
+    await expect(page).toHaveURL(/\/page\/582$/)
+    await expect(page.locator('.page-foot .side').first()).toContainText('الجزء ٣٠')
+
+    await page.locator('.reader-head .menu-btn').click()
+    await expect(page.locator('.reader-head .menu-pop').getByRole('link', { name: /فهرس الأجزاء/ })).toBeVisible()
+  })
+})
+
 test.describe('prayer page', () => {
   test.use({ geolocation: { latitude: 21.4225, longitude: 39.8262 }, permissions: ['geolocation'] })
 

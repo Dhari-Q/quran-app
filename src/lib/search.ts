@@ -1,4 +1,4 @@
-import type { QuranData } from '../types'
+import type { QuranData, TranslationData } from '../types'
 
 const DIACRITIC_RE = /[\u064B-\u065F\u0670\u06D6-\u06ED\u06DF\u0640]/
 
@@ -193,4 +193,9 @@ export function indexTafsir(data: Record<string, string[]>, skipTexts?: Set<stri
     }
   }
   return out
+}
+
+/** بناء فهرس بحث لترجمة معاني القرآن (بنية الملفات مطابقة لبيانات التفسير) */
+export function indexTranslation(data: TranslationData): IndexedAyah[] {
+  return indexTafsir(data)
 }

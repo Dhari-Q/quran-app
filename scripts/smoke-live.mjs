@@ -59,14 +59,44 @@ await page.locator('.hit-card').first().waitFor({ timeout: 60_000 })
 const hits = await page.locator('.hit-card').count()
 ok('search-tafsir', `${hits} hits`)
 
-// 5) صفحة المصادر والتراخيص
+// 5) البحث في ترجمات المعاني + فتح الآية بالترجمة المختارة
+await page.goto(`${BASE}search`, { waitUntil: 'domcontentloaded' })
+await page.getByRole('tab', { name: 'الترجمة', exact: true }).click()
+await page.locator('.search-tafsirs button').first().waitFor({ timeout: 30_000 })
+const transButtons = await page.locator('.search-tafsirs button').count()
+if (transButtons !== 8) throw new Error(`translations: expected 8 choices, got ${transButtons}`)
+await page.locator('.search-wrap input[type="search"]').fill('mercy')
+const transHits = page.locator('.hit-card')
+await transHits.first().waitFor({ timeout: 60_000 })
+const transHref = await transHits.first().getAttribute('href')
+if (!transHref?.includes('translation=en-sahih')) throw new Error(`translation href unexpected: ${transHref}`)
+const transHitCount = await transHits.count()
+await transHits.first().click()
+await page.locator('.ayah.active .ayah-trans').first().waitFor({ timeout: 30_000 })
+ok('search-translation', `${transHitCount} hits, opens ayah with translation`)
+
+// 6) صفحة العلامات المرجعية (نزرع علامة في التخزين المحلي)
+await context.addInitScript(() => {
+  if (!localStorage.getItem('quran.bookmarks.v1')) {
+    localStorage.setItem('quran.bookmarks.v1', JSON.stringify([{ surah: 2, ayah: 255, ts: 1 }]))
+  }
+})
+await page.goto(`${BASE}bookmarks`, { waitUntil: 'domcontentloaded' })
+await page.locator('.note-card').first().waitFor({ timeout: 30_000 })
+const bmCount = await page.locator('.note-card').count()
+if (bmCount !== 1) throw new Error(`bookmarks: expected 1 card, got ${bmCount}`)
+if (!(await page.locator('.note-card').first().innerText()).includes('البقرة'))
+  throw new Error('bookmarks: missing surah')
+ok('bookmarks', '1 bookmark card with ayah text')
+
+// 7) صفحة المصادر والتراخيص
 await page.goto(`${BASE}sources`, { waitUntil: 'domcontentloaded' })
 await page.locator('.source-card').first().waitFor({ timeout: 30_000 })
 const cards = await page.locator('.source-card').count()
 if (cards !== 10) throw new Error(`sources: expected 10 cards, got ${cards}`)
 ok('sources', `${cards} sections`)
 
-// 6) الأذكار: التصنيفات الست وفئة «أذكار أخرى»
+// 8) الأذكار: التصنيفات الست وفئة «أذكار أخرى»
 await page.goto(`${BASE}adhkar`, { waitUntil: 'domcontentloaded' })
 const tabs = page.locator('.adhkar-tabs button')
 await tabs.nth(5).waitFor({ timeout: 30_000 })
@@ -77,6 +107,19 @@ await page.locator('.dhikr-card').first().waitFor({ timeout: 30_000 })
 const otherCards = await page.locator('.dhikr-card').count()
 if (otherCards < 15) throw new Error(`adhkar: expected at least 15 other adhkar, got ${otherCards}`)
 ok('adhkar', `6 categories, ${otherCards} other adhkar`)
+
+// 9) فهرس الأجزاء الثلاثين
+await page.goto(`${BASE}juz`, { waitUntil: 'domcontentloaded' })
+const juzCards = page.locator('.juz-card')
+await juzCards.first().waitFor({ timeout: 30_000 })
+const juzCount = await juzCards.count()
+if (juzCount !== 30) throw new Error(`juz: expected 30 cards, got ${juzCount}`)
+await juzCards.nth(29).click()
+await page.waitForURL(/\/page\/582$/, { timeout: 15_000 })
+await page.locator('.page-foot .side').first().waitFor({ timeout: 30_000 })
+const juzFoot = await page.locator('.page-foot .side').first().innerText()
+if (!juzFoot.includes('٣٠')) throw new Error(`juz: unexpected page footer "${juzFoot}"`)
+ok('juz', '30 juz, last opens page 582')
 
 await browser.close()
 console.log(`\nlive smoke passed: ${results.length} checks on ${BASE}`)
