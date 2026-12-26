@@ -85,8 +85,10 @@ await page.goto(`${BASE}bookmarks`, { waitUntil: 'domcontentloaded' })
 await page.locator('.note-card').first().waitFor({ timeout: 30_000 })
 const bmCount = await page.locator('.note-card').count()
 if (bmCount !== 1) throw new Error(`bookmarks: expected 1 card, got ${bmCount}`)
-if (!(await page.locator('.note-card').first().innerText()).includes('البقرة'))
-  throw new Error('bookmarks: missing surah')
+const bmRef = await page.locator('.note-card .note-ref').first().innerText()
+if (!bmRef.includes('٢٥٥') || !bmRef.includes('البَقَرَةِ')) throw new Error(`bookmarks: unexpected reference "${bmRef}"`)
+if ((await page.locator('.note-card .note-ayah').first().innerText()).trim().length < 20)
+  throw new Error('bookmarks: missing ayah text')
 ok('bookmarks', '1 bookmark card with ayah text')
 
 // 7) صفحة المصادر والتراخيص
