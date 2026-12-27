@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { type DictKey } from './dict'
-import { getLocale, isLocale, nextLocale, translate, type Locale } from './locales'
+import { getLocale, isLocale, translate, type Locale } from './locales'
 import { setLangStore, type Lang } from './lang'
 
 const LANG_KEY = 'quran.lang.v1'
@@ -11,8 +11,6 @@ interface I18nCtx {
   /** ترجمة مفتاح من القاموس مع تمرير المتغيرات {اسم} */
   t: (key: DictKey, vars?: Record<string, string | number>) => string
   setLang: (l: Lang) => void
-  /** الانتقال إلى اللغة التالية في السجل (زر 🌐) */
-  toggleLang: () => void
 }
 
 const Ctx = createContext<I18nCtx | null>(null)
@@ -72,7 +70,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       dir,
       t,
       setLang: setLangState,
-      toggleLang: () => setLangState((l) => nextLocale(l).code),
     }),
     [lang, dir, t],
   )

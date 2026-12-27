@@ -61,7 +61,7 @@ describe('locale fallback', () => {
   })
 
   it('keeps every registered locale safe to use', () => {
-    expect(LOCALES.map((l) => l.code)).toEqual(expect.arrayContaining(['ar', 'en', 'bn']))
+    expect(LOCALES.map((l) => l.code)).toEqual(expect.arrayContaining(['ar', 'en', 'bn', 'id']))
     for (const locale of LOCALES) {
       for (const [key, value] of Object.entries(locale.dict)) {
         const k = key as DictKey
@@ -81,6 +81,18 @@ describe('locale fallback', () => {
     expect(bn.dir).toBe('ltr')
     expect(translate(bn, 'app.brand')).toBe('আল-কুরআনুল কারীম')
     expect(translate(bn, 'app.sources')).toBe(EN['app.sources'])
+  })
+
+  it('ships a complete Indonesian dictionary', () => {
+    const id = getLocale('id')
+    expect(id.dir).toBe('ltr')
+    expect(id.label).toBe('Bahasa Indonesia')
+    for (const k of Object.keys(AR) as DictKey[]) {
+      expect(id.dict[k], `id:${k}`).toBeTruthy()
+    }
+    expect(translate(id, 'app.brand')).toBe('Al-Quran Karim')
+    expect(translate(id, 'app.langMenu')).toBe('Bahasa')
+    expect(translate(id, 'bookmarks.title')).toBe('Penanda')
   })
 })
 

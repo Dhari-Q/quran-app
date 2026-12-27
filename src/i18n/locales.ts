@@ -1,10 +1,11 @@
 import { AR, EN, type DictKey } from './dict'
 import { BN } from './dict/bn'
+import { ID } from './dict/id'
 
 /**
  * سجل اللغات — نقطة الإضافة الوحيدة لكل لغة جديدة.
  *
- * لإضافة لغة (مثال: إندونيسية):
+ * لإضافة لغة (مثال: أردية):
  *   1) أنشئ `src/i18n/dict/id.ts` يصدّر قاموساً بالصيغة:
  *      `export const ID: Partial<Record<DictKey, string>> = { … }`
  *      (يمكن البدء بترجمة ما تستطيعه؛ أي مفتاح ناقص يعود تلقائياً إلى الإنجليزية ثم العربية)
@@ -16,7 +17,7 @@ import { BN } from './dict/bn'
 export interface Locale {
   /** رمز اللغة مثل `en` أو `id` — يُخزَّن في localStorage ويُضبط على <html lang> */
   code: string
-  /** الاسم بلغتها نفسها لعرضه في زر التبديل 🌐 */
+  /** الاسم بلغتها نفسها لعرضه في قائمة اللغة 🌐 */
   label: string
   dir: 'rtl' | 'ltr'
   /** قاموس جزئي مسموح: المفاتيح الناقصة تُترجم من الإنجليزية ثم العربية */
@@ -26,6 +27,7 @@ export interface Locale {
 export const LOCALES: Locale[] = [
   { code: 'ar', label: 'العربية', dir: 'rtl', dict: AR },
   { code: 'en', label: 'English', dir: 'ltr', dict: EN },
+  { code: 'id', label: 'Bahasa Indonesia', dir: 'ltr', dict: ID },
   { code: 'bn', label: 'বাংলা', dir: 'ltr', dict: BN },
 ]
 
@@ -37,12 +39,6 @@ export function translate(locale: Locale, key: DictKey): string {
 /** اللغة الحالية أو العربية افتراضياً عند رمز مجهول */
 export function getLocale(code: string): Locale {
   return LOCALES.find((l) => l.code === code) ?? LOCALES[0]
-}
-
-/** اللغة التالية في الدورة (لزر 🌐) */
-export function nextLocale(code: string): Locale {
-  const i = LOCALES.findIndex((l) => l.code === code)
-  return LOCALES[(i + 1) % LOCALES.length]
 }
 
 /** هل الرمز لغة مسجّلة فعلاً؟ */

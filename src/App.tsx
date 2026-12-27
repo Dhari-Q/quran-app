@@ -11,12 +11,12 @@ import Bookmarks from './pages/Bookmarks'
 import Juz from './pages/Juz'
 import Sources from './pages/Sources'
 import { BrandMark } from './components/Ornaments'
+import { LanguageMenu } from './components/LanguageMenu'
 import { OptionsMenu } from './components/OptionsMenu'
 import { ToastHost, tt } from './components/Toast'
 import { TAFSIRS } from './components/TafsirPanel'
 import { getLastPage, getPrayerPrefs, todayKey } from './lib/store'
 import { I18nProvider, useI18n } from './i18n/core'
-import { nextLocale } from './i18n/locales'
 import './styles.css'
 
 /** صفحة الصلاة (adhan) تُحمَّل عند الطلب كي لا يكبر التحميل الأول */
@@ -98,8 +98,7 @@ function PrayerNotifier() {
 }
 
 function Header() {
-  const { t, lang, toggleLang } = useI18n()
-  const next = nextLocale(lang)
+  const { t } = useI18n()
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -113,14 +112,7 @@ function Header() {
           </span>
         </Link>
         <div className="topbar-actions">
-          <button
-            className="btn ghost lang-btn"
-            onClick={toggleLang}
-            title={t('app.langSwitchTo', { lang: next.label })}
-            aria-label={t('app.langSwitchTo', { lang: next.label })}
-          >
-            🌐 {next.label}
-          </button>
+          <LanguageMenu />
           <OptionsMenu label={t('app.menu')}>
             {(close) => (
               <>

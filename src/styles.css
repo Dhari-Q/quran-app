@@ -159,6 +159,40 @@ body {
   margin-inline-start: auto;
   display: flex;
   gap: 8px;
+  align-items: center;
+}
+.lang-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 140px;
+}
+.lang-pop {
+  min-width: 196px;
+  gap: 4px;
+}
+.lang-pop .lang-option {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+}
+.lang-pop .lang-option.on {
+  background: linear-gradient(145deg, rgba(214, 178, 92, 0.22), rgba(154, 117, 38, 0.18));
+  border-color: var(--line);
+  color: #f7e9c2;
+}
+.lang-check {
+  color: var(--gold-bright);
+  font-size: 0.8rem;
+}
+@media (max-width: 520px) {
+  .lang-label {
+    display: none;
+  }
+  .lang-btn {
+    padding: 8px 10px;
+  }
 }
 
 /* --------------------------------- الأزرار --------------------------------- */

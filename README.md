@@ -69,7 +69,7 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **صفحة العلامات المرجعية** (`/bookmarks`): كل آية حفظتها للرجوع السريع مع بحث وفتح مباشر وحذف — محفوظة على جهازك فقط
 - **اختبار الحفظ بإخفاء الكلمات** بأربعة أوضاع: متوقف · خفيف · كثيف · **كل الكلمات** — اضغط الكلمة المخفية لكشفها
 - **صفحة المصادر والتراخيص** (`/sources`): كل تفسير وترجمة وقارئ وترخيص في مكان واحد بشفافية
-- **واجهة ثنائية اللغة** عربي/إنجليزي بمبدّل 🌐 واحد — يتبع الاتجاه تلقائياً (RTL/LTR)
+- **واجهة بأربع لغات** عربية/إنجليزية/إندونيسية/بنغالية مع قائمة 🌐 لاختيار اللغة مباشرة (بلا ضغطات دورية) — يتبع الاتجاه تلقائياً (RTL/LTR)، وأي مفتاح غير مترجم يعود للإنجليزية ثم العربية
 - **واجهة نظيفة ومركّزة**: كل الخيارات الثانوية (بحث، حجم الخط، علامة، تفسير، تلاوة، انتقال)
   مخبّئة في قائمة ☰ واحدة — لا شيء يزاحم نص القرآن
 - **بحث شامل** في نص القرآن كاملاً، وفي كتب التفسير، و**في ترجمات المعاني** بثماني لغات + نسخ ومشاركة الآية مع **رابط مباشر للآية** (`/surah/2?a=255`)
@@ -103,7 +103,7 @@ monetization — feel free to use, fork, and extend it. Every contribution is an
 - **Bookmarks page** (`/bookmarks`): every ayah you saved for quick return, with search, direct open and remove — stored only on your device
 - **Word-hiding memorization test** with four modes: off, light, heavy and **all words** — tap a hidden word to reveal it
 - **Sources & licenses page** (`/sources`): every tafsir, translation, reciter and license listed transparently
-- **Bilingual UI** — Arabic/English with a single 🌐 toggle and automatic RTL/LTR layout
+- **Four UI languages** — Arabic, English, Indonesian (complete) and Bengali, picked from a 🌐 language list (no cycling), with automatic RTL/LTR layout; any untranslated key falls back to English, then Arabic
 - **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir,
   recitation, page jump) is tucked into one ☰ menu — nothing competes with the Quran text
 - **Full-text search** across the Quran, **inside all tafsir books, and inside translations of the meanings** in all 8 languages + copy & share ayahs with a **direct ayah link** (`/surah/2?a=255&tafsir=1`)
@@ -162,7 +162,7 @@ npm run test:e2e       # end-to-end tests (Playwright) — needs: npx playwright
 
 **التقنيات / Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright · ESLint · Prettier — بلا أي خادم خلفي (static, backend-free).
 
-**اختبارات / Tests:** ٦٤ اختبار وحدة (تنسيق، بحث القرآن والتفسير والترجمات، فهرس الأجزاء، تخزين وعلامات مرجعية، ورد، صلاة، أذكار، تمييز الكلمات، الترجمات، تطابق قواميس اللغات والاحتياطي) و١٩ اختبار Playwright على نسخة الإنتاج الفعلية (الرئيسية، القراءة، البحث في القرآن والتفسير والترجمات، العلامات المرجعية، فهرس الأجزاء، المصادر، الأذكار، الصلاة، الورد، المصحف) — 64 unit tests + 19 Playwright e2e tests. وبعد كل نشر: `npm run smoke:live` يتحقق من النسخة المنشورة مباشرة (الرئيسية، رابط آية مع الطبري والقرطبي، الترجمة، البحث في التفسير، البحث في الترجمات، العلامات المرجعية، المصادر، الأذكار، فهرس الأجزاء) — 9 live checks.
+**اختبارات / Tests:** ٦٥ اختبار وحدة (تنسيق، بحث القرآن والتفسير والترجمات، فهرس الأجزاء، تخزين وعلامات مرجعية، ورد، صلاة، أذكار، تمييز الكلمات، الترجمات، تطابق قواميس اللغات والاحتياطي واكتمال الإندونيسية) و١٩ اختبار Playwright على نسخة الإنتاج الفعلية (الرئيسية وقائمة اللغات، القراءة، البحث في القرآن والتفسير والترجمات، العلامات المرجعية، فهرس الأجزاء، المصادر، الأذكار، الصلاة، الورد، المصحف) — 65 unit tests + 19 Playwright e2e tests. وبعد كل نشر: `npm run smoke:live` يتحقق من النسخة المنشورة مباشرة (الرئيسية، رابط آية مع الطبري والقرطبي، الترجمة، البحث في التفسير، البحث في الترجمات، العلامات المرجعية، المصادر، الأذكار، فهرس الأجزاء، قائمة اللغات) — 10 live checks.
 
 ---
 
@@ -189,7 +189,7 @@ npm run test:e2e       # end-to-end tests (Playwright) — needs: npx playwright
 
 | المجال | أفكار |
 |---|---|
-| 🌍 الترجمة (i18n) | لغات واجهة إضافية: إندونيسية، أردو، تركية، فرنسية… — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) مفتوح الآن** |
+| 🌍 الترجمة (i18n) | لغات واجهة إضافية: أردو، تركية، فرنسية، إسبانية… — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) مفتوح الآن** |
 | 🔊 التلاوة | روايات أخرى (ورش، قالون، الدوري)، وضع الترتيل، تسجيل التلاوة |
 | 🕌 عبادات أخرى | أذكار الصباح والمساء، أوقات الصلاة، اتجاه القبلة، تقويم هجري |
 | 🎨 التصميم وتجربة المستخدم | تحسين وضع القراءة، مقارنة التفاسير، دعم الشاشات الصغيرة |
@@ -214,7 +214,7 @@ open a Pull Request (or an Issue to propose an idea first).
 `src/i18n/dict/<code>.ts` + one line in `src/i18n/locales.ts`; any untranslated key falls back to
 English, then Arabic, so the build never breaks.
 
-**Open ideas (roadmap):** additional UI languages (Indonesian, Urdu, Turkish) — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) is open** ·
+**Open ideas (roadmap):** additional UI languages (Urdu, Turkish, French, Spanish) — **[Issue #1](https://github.com/dhariq/quran-app/issues/1) is open** ·
 additional qira'at (Warsh, Qalun, Durri) · adhan times & qibla · more **Sunni-only** tafsir sources ·
 automated tests · a11y & small-screen polish.
 
@@ -234,7 +234,7 @@ quran-app/
 │   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات المرجعية، فهرس الأجزاء
 │   ├── components/      # المشغّل الصوتي، لوحة التفسير، الزخارف، القائمة ☰
 │   ├── lib/             # البيانات، الترجمات، البحث، التمييز (karaoke)، التخزين المحلي، التنسيق
-│   ├── i18n/            # القواميس (عربي/إنجليزي) ونظام اللغات
+│   ├── i18n/            # القواميس (عربي/إنجليزي/إندونيسي/بنغالي) ونظام اللغات
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # اختبارات الوحدة (Vitest)
 │   └── styles.css       # الهوية البصرية (ليل فاخر + ذهبي)
 ├── e2e/                 # اختبارات Playwright من طرف لطرف
@@ -252,7 +252,7 @@ quran-app/
 ├── src/pages/       # Home, Reader, page mushaf, Search, Sources, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz
 ├── src/components/  # Audio player, tafsir panel, ornaments, ☰ menu
 ├── src/lib/         # Data loading, translations, search, karaoke, storage, formatting
-├── src/i18n/        # Dictionaries (Arabic/English) and language system
+├── src/i18n/        # Dictionaries (Arabic/English/Indonesian/Bengali) and language system
 ├── e2e/             # Playwright end-to-end specs
 ├── docs/screenshots/# README screenshots (generated automatically)
 └── scripts/         # Data/translation/tafsir fetch, SEO pages, screenshot capture
@@ -265,6 +265,11 @@ quran-app/
 - الصوت: [quranicaudio.com](https://quranicaudio.com) — ملفات السور الكاملة لكل قارئ
 - توقيتات الكلمات أثناء التلاوة: منصة [quran.com](https://quran.com) (QDC) — تُخزَّن محلياً للعمل دون اتصال
 - القائمة الكاملة بالتراخيص والتفاصيل داخل التطبيق في صفحة **المصادر** (`/sources`)
+
+## 🤝 المساهمون / Contributors
+
+- **البنغالية / Bengali**: XD Jibon Mahmud ([@XD4RK-W4RR10R](https://github.com/XD4RK-W4RR10R)) — PR #3
+- **الإندونيسية / Indonesian**: Flavio Martil ([@flaviomartil](https://github.com/flaviomartil)) — الترجمة الأولى في PR #2، وأُكملت مفاتيحها الجديدة · original PR #2 translation, completed for all current keys
 
 ## 📜 الرخصة / License
 

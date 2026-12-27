@@ -35,16 +35,27 @@ test.describe('home page', () => {
     await expect(page.locator('.sources-page h2')).toContainText('المصادر والتراخيص')
   })
 
-  test('cycles UI through English and Bengali (LTR) and back to Arabic, keeping Arabic surah names', async ({
+  test('picks UI languages from the language list and returns to Arabic, keeping Arabic surah names', async ({
     page,
   }) => {
     await page.goto('./')
-    await page.locator('.lang-btn').click()
+    const langBtn = page.locator('.lang-btn')
+    const choose = async (name: string) => {
+      await langBtn.click()
+      await page.locator('.lang-pop').getByRole('menuitemradio', { name }).click()
+    }
+
+    await langBtn.click()
+    await expect(page.locator('.lang-pop').getByRole('menuitemradio')).toHaveCount(4)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.lang-pop')).toHaveCount(0)
+
+    await choose('English')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.locator('.hero h1')).toHaveText('The Noble Quran')
 
-    await page.locator('.lang-btn').click()
+    await choose('বাংলা')
     await expect(page.locator('html')).toHaveAttribute('lang', 'bn')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('.hero h1')).toHaveText('আল-কুরআনুল কারীম')
@@ -56,7 +67,13 @@ test.describe('home page', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 
-    await page.locator('.lang-btn').click()
+    await choose('Bahasa Indonesia')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'id')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('.brand-title')).toHaveText('Al-Quran Karim')
+    await expect(page.locator('.surah-banner h2')).toContainText('سُورَةُ')
+
+    await choose('العربية')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
     await expect(page.locator('.surah-banner h2')).toContainText('سُورَةُ')
