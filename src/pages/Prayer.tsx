@@ -8,6 +8,7 @@ import {
   METHODS,
   angleDiff,
   nextPrayer,
+  parseManualCoords,
   prayerTimesAt,
   qiblaAngle,
   type MethodKey,
@@ -52,6 +53,9 @@ export default function Prayer() {
   const [now, setNow] = useState(() => new Date())
   const [locating, setLocating] = useState(false)
   const [locErr, setLocErr] = useState('')
+  const [latInput, setLatInput] = useState('')
+  const [lngInput, setLngInput] = useState('')
+  const [manualErr, setManualErr] = useState('')
   const [notifyOn, setNotifyOn] = useState(prefs.notify)
   const [compassAsked, setCompassAsked] = useState(false)
   const [heading, setHeading] = useState<number | null>(null)
@@ -96,10 +100,24 @@ export default function Prayer() {
     )
   }
 
+  const saveManualLocation = () => {
+    const parsed = parseManualCoords(latInput, lngInput)
+    if (!parsed) {
+      setManualErr(t('prayer.manualError'))
+      return
+    }
+    setManualErr('')
+    setLocErr('')
+    setPrefs(setPrayerPrefs({ lat: parsed.lat, lng: parsed.lng }))
+  }
+
   const changeLocation = () => {
     const next = setPrayerPrefs({ lat: null, lng: null })
     setPrefs(next)
     setLocErr('')
+    setManualErr('')
+    setLatInput('')
+    setLngInput('')
   }
 
   const setMethod = (method: string) => {
@@ -269,6 +287,38 @@ export default function Prayer() {
             {locating ? t('prayer.locating') : t('prayer.locate')}
           </button>
           {locErr && <p className="form-err">{locErr}</p>}
+
+          <div className="manual-loc">
+            <h3>{t('prayer.manualTitle')}</h3>
+            <div className="manual-grid">
+              <label className="field">
+                <span>{t('prayer.latLabel')}</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  dir="ltr"
+                  value={latInput}
+                  onChange={(e) => setLatInput(e.target.value)}
+                  placeholder="21.4225"
+                />
+              </label>
+              <label className="field">
+                <span>{t('prayer.lngLabel')}</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  dir="ltr"
+                  value={lngInput}
+                  onChange={(e) => setLngInput(e.target.value)}
+                  placeholder="39.8262"
+                />
+              </label>
+            </div>
+            <button className="btn" onClick={saveManualLocation}>
+              {t('prayer.manualSave')}
+            </button>
+            {manualErr && <p className="form-err">{manualErr}</p>}
+          </div>
         </div>
       )}
 

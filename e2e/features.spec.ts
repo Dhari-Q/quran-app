@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 test.describe('wird page', () => {
@@ -142,6 +143,182 @@ test.describe('prayer page', () => {
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.prayer.v1') ?? '{}'))
     expect(stored.lat).toBeCloseTo(21.4225, 2)
     expect(stored.lng).toBeCloseTo(39.8262, 2)
+  })
+
+  test('accepts manually entered coordinates and rejects invalid input', async ({ page }) => {
+    await page.goto('prayer')
+    const card = page.locator('.locate-card')
+    await expect(card.locator('.manual-loc h3')).toContainText('الإحداثيات يدوياً')
+    const inputs = card.locator('.manual-loc input')
+    await expect(inputs).toHaveCount(2)
+
+    await inputs.nth(0).fill('200')
+    await inputs.nth(1).fill('31.2357')
+    await card.locator('.manual-loc .btn').click()
+    await expect(card.locator('.manual-loc .form-err')).toContainText('إحداثيات غير صحيحة')
+    await expect(page.locator('.prayer-grid')).toHaveCount(0)
+
+    await inputs.nth(0).fill('٣٠٫٠٤٤٤')
+    await inputs.nth(1).fill('٣١٫٢٣٥٧')
+    await card.locator('.manual-loc .btn').click()
+
+    await expect(page.locator('.prayer-grid .prayer-cell')).toHaveCount(6)
+    await expect(page.locator('.locate-card')).toHaveCount(0)
+    await expect(page.locator('.settings-card .loc-text').first()).toContainText('موقعك')
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.prayer.v1') ?? '{}'))
+    expect(stored.lat).toBeCloseTo(30.0444, 2)
+    expect(stored.lng).toBeCloseTo(31.2357, 2)
+
+    // changing location returns to the locate card with both options
+    await page.locator('.settings-card').getByRole('button', { name: 'تغيير الموقع' }).click()
+    await expect(page.locator('.locate-card .btn.gold')).toBeVisible()
+    await expect(page.locator('.locate-card .manual-loc')).toBeVisible()
+  })
+})
+
+test.describe('storage page', () => {
+  const audioUrl = (n: number) => `https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/${n}.mp3`
+
+  test('lists cached audio downloads, deletes one and clears all', async ({ page }) => {
+    await page.goto('storage')
+    await expect(page.locator('.feature-head h2')).toContainText('التخزين والنسخ الاحتياطي')
+    await expect(page.locator('.storage-card')).toHaveCount(3)
+    await expect(page.locator('.storage-card').first().locator('.storage-note')).toBeVisible()
+
+    await page.evaluate(
+      async (urls) => {
+        const cache = await caches.open('quran-audio-v1')
+        await cache.put(urls[0], new Response(new Uint8Array(2048), { headers: { 'content-length': '2048' } }))
+        await cache.put(urls[1], new Response(new Uint8Array(4096), { headers: { 'content-length': '4096' } }))
+      },
+      [audioUrl(1), audioUrl(2)],
+    )
+
+    await page.getByRole('button', { name: /تحديث/ }).click()
+    const rows = page.locator('.dl-row')
+    await expect(rows).toHaveCount(2)
+    await expect(page.locator('.dl-summary .loc-text')).toContainText('٢')
+    await expect(page.locator('.dl-summary .loc-text')).toContainText('KB')
+    await expect(rows.first()).toContainText('مشاري العفاسي — 1.mp3')
+    await expect(rows.first()).toContainText('2.00 KB')
+    await expect(rows.nth(1)).toContainText('مشاري العفاسي — 2.mp3')
+    await expect(rows.nth(1)).toContainText('4.00 KB')
+
+    await rows.first().locator('.dl-del').click()
+    await expect(page.locator('.toast')).toContainText('حُذف التنزيل')
+    await expect(rows).toHaveCount(1)
+    const remaining = await page.evaluate(async () => {
+      const cache = await caches.open('quran-audio-v1')
+      return (await cache.keys()).map((r) => r.url)
+    })
+    expect(remaining).toEqual([audioUrl(2)])
+
+    await page.getByRole('button', { name: 'حذف كل التنزيلات' }).click()
+    await expect(page.locator('.toast')).toContainText('حُذفت كل التنزيلات الصوتية')
+    await expect(page.locator('.dl-row')).toHaveCount(0)
+    await expect(page.locator('.storage-card').first().locator('.storage-note')).toBeVisible()
+    const left = await page.evaluate(async () => {
+      const cache = await caches.open('quran-audio-v1')
+      return (await cache.keys()).length
+    })
+    expect(left).toBe(0)
+  })
+
+  test('exports and imports a JSON backup from the menu-reached page', async ({ page }) => {
+    await page.goto('./')
+    await expect(page.locator('.surah-card')).toHaveCount(114)
+    await page.evaluate(() => {
+      localStorage.setItem('quran.bookmarks.v1', JSON.stringify([{ surah: 2, ayah: 255, ts: 1700000000000 }]))
+      localStorage.setItem(
+        'quran.notes.v1',
+        JSON.stringify([{ surah: 1, ayah: 1, text: 'ملاحظة للنسخة الاحتياطية', ts: 1700000000001 }]),
+      )
+      localStorage.setItem('quran.prefs.v1', JSON.stringify({ fontSize: 2.5, translation: 'en-sahih' }))
+      localStorage.setItem('quran.lang.v1', 'ar')
+    })
+
+    await page.locator('.topbar .menu-btn').click()
+    await page
+      .locator('.topbar .menu-pop')
+      .getByRole('link', { name: /التخزين والنسخ الاحتياطي/ })
+      .click()
+    await expect(page).toHaveURL(/\/storage$/)
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /تصدير نسخة احتياطية/ }).click(),
+    ])
+    expect(download.suggestedFilename()).toMatch(/^quran-backup-\d{4}-\d{2}-\d{2}\.json$/)
+    await expect(page.locator('.toast')).toContainText('نُزّلت النسخة الاحتياطية')
+    const filePath = await download.path()
+    expect(filePath).toBeTruthy()
+    const exported = JSON.parse(await readFile(filePath!, 'utf8')) as {
+      app: string
+      version: number
+      data: Record<string, unknown>
+    }
+    expect(exported.app).toBe('quran-app')
+    expect(exported.version).toBe(1)
+    expect(exported.data['quran.bookmarks.v1']).toEqual([{ surah: 2, ayah: 255, ts: 1700000000000 }])
+    expect(exported.data['quran.notes.v1']).toEqual([
+      { surah: 1, ayah: 1, text: 'ملاحظة للنسخة الاحتياطية', ts: 1700000000001 },
+    ])
+    expect(exported.data['quran.lang.v1']).toBeUndefined()
+
+    // import into a clean storage (language is never overwritten by a backup)
+    await page.evaluate(() => {
+      localStorage.removeItem('quran.bookmarks.v1')
+      localStorage.removeItem('quran.notes.v1')
+      localStorage.removeItem('quran.prefs.v1')
+      localStorage.setItem('quran.lang.v1', 'fr')
+    })
+    const payload = {
+      app: 'quran-app',
+      version: 1,
+      exportedAt: '2026-12-29T10:00:00.000Z',
+      data: {
+        'quran.bookmarks.v1': [{ surah: 36, ayah: 1, ts: 123 }],
+        'quran.notes.v1': [{ surah: 2, ayah: 7, text: 'ملاحظة مستوردة', ts: 456 }],
+        'quran.prefs.v1': { fontSize: 2.25, translation: 'fr-hamidullah' },
+        'quran.prayer.v1': { method: 'Egyptian', lat: 30.0444, lng: 31.2357, notify: true },
+      },
+    }
+    const input = page.locator('input[type="file"]')
+    await input.setInputFiles({
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(payload)),
+    })
+    await expect(page.locator('.toast')).toContainText('استُعيدت النسخة الاحتياطية بنجاح')
+    const restored = await page.evaluate(() => ({
+      bookmarks: JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'),
+      notes: JSON.parse(localStorage.getItem('quran.notes.v1') ?? '[]'),
+      prefs: JSON.parse(localStorage.getItem('quran.prefs.v1') ?? '{}'),
+      prayer: JSON.parse(localStorage.getItem('quran.prayer.v1') ?? '{}'),
+      lang: localStorage.getItem('quran.lang.v1'),
+    }))
+    expect(restored.bookmarks).toEqual([{ surah: 36, ayah: 1, ts: 123 }])
+    expect(restored.notes).toEqual([{ surah: 2, ayah: 7, text: 'ملاحظة مستوردة', ts: 456 }])
+    expect(restored.prefs).toMatchObject({ fontSize: 2.25, translation: 'fr-hamidullah' })
+    expect(restored.prayer).toMatchObject({ method: 'Egyptian', notify: true })
+    expect(restored.lang).toBe('fr')
+
+    // invalid file shows an error toast and leaves data untouched
+    await input.setInputFiles({
+      name: 'bad.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"app":"other","version":1,"data":{}}'),
+    })
+    await expect(page.locator('.toast')).toContainText('الملف ليس نسخة احتياطية صالحة')
+    const afterBad = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'))
+    expect(afterBad).toEqual([{ surah: 36, ayah: 1, ts: 123 }])
+
+    await input.setInputFiles({
+      name: 'empty.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"app":"quran-app","version":1,"data":{}}'),
+    })
+    await expect(page.locator('.toast')).toContainText('الملف لا يحتوي على بيانات قابلة للاستيراد')
   })
 })
 

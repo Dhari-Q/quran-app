@@ -67,26 +67,30 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   التركية (Diyanet) · الروسية (Kuliev) · الملايوية (Basmeih) — تحت كل آية أو أسفل صفحة المصحف، والنص
   العربي هو الأصل دائماً.
 - **بحث شامل**: في نص القرآن، وفي **١٦ تفسيراً**، وفي كل ترجمة على حدة، ووضع **«جميع الترجمات»** الذي
-  يجمع النتائج مع إسناد كل نتيجة إلى ترجمتها.
+  يجمع النتائج مع إسناد كل نتيجة إلى ترجمتها — وتجري الفهرسة والبحث في **Web Worker** خلفي فلا تتجمّد الواجهة.
 - **٨ لغات لواجهة التطبيق**: العربية · الإنجليزية · الأردية · الإندونيسية · البنغالية · التركية ·
-  الفرنسية · الإسبانية — قواميس **كاملة** (٣٨٨ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه RTL/LTR
+  الفرنسية · الإسبانية — قواميس **كاملة** (٤٢١ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه RTL/LTR
   تلقائي. يبقى نص القرآن وأسماء السور والتفاسير وأسماء القراء بالعربية دائماً في كل اللغات، وأي مفتاح
   غير مترجم يعود تلقائياً إلى الإنجليزية ثم العربية.
 - **تلاوة بعشرة قراء** مع **تمييز الكلمات أثناء التلاوة** وانتقال تلقائي للآية التالية:
   مشاري العفاسي · عبد الباسط (مرتل) · محمود خليل الحصري · محمد صديق المنشاوي · عبد الرحمن السديس ·
   أبو بكر الشاطري · ماهر المعيقلي · ياسر الدوسري · سعود الشريم · سعد الغامدي.
-- **تنزيل صوت السورة للعمل دون اتصال** (زر ⬇) — استمع في أي مكان بلا إنترنت.
+- **تنزيل صوت السورة للعمل دون اتصال** (زر ⬇) — استمع في أي مكان بلا إنترنت، وأدر التنزيلات من صفحة التخزين.
 - **ترقيات المشغّل**: سرعات (٠٫٧٥×–٢×)، مؤقّت نوم، تكرار الآية (١/٣/٥/∞)، وتكرار نطاق أ–ب.
 - **أذكار من حصن المسلم بتخريج مختصر مدقّق**: الصباح والمساء، الاستيقاظ، النوم، ما بعد الصلاة، **وأذكار أخرى** (الطعام، الخلاء،
   البيت والمسجد، السفر، الهم والغم، الاستغفار، الصلاة على النبي ﷺ، عيادة المريض، المطر) بعدّادات نقر
   وتصفير يومي.
 - **ورد يومي وختمة** (٣٠/٦٠/٩٠ يوماً): تُحسب الصفحات تلقائياً أثناء القراءة مع مخطط آخر ٧ أيام.
 - **مواقيت الصلاة والقبلة** تُحسب محلياً دون اتصال (١٠ طرق حساب، منها أم القرى) مع **تنبيه دخول الوقت**
-  والتطبيق مفتوح (أو مثبّتاً في الخلفية حيث يسمح المتصفح) — بلا أي خادم إشعارات.
+  والتطبيق مفتوح (أو مثبّتاً في الخلفية حيث يسمح المتصفح) — بلا أي خادم إشعارات. وإن لم تسمح بخدمة الموقع
+  يمكنك **إدخال خط العرض والطول يدوياً** (مع قبول الأرقام العربية-الهندية) وتُحفظ على جهازك.
 - **اختبار الحفظ**: إخفاء الكلمات بأربعة أوضاع (إيقاف، خفيف، كثيف، **كل الكلمات**) والضغط على أي كلمة
   لإظهارها.
 - **ملاحظات شخصية** محفوظة على جهازك فقط، مع بحث وتصفية وتصدير Markdown.
 - **صفحة العلامات المرجعية** (`/bookmarks`): كل آية حفظتها للرجوع السريع مع البحث والفتح المباشر والحذف.
+- **صفحة التخزين والنسخ الاحتياطي** (`/storage`): التنزيلات الصوتية المخزّنة مع أحجامها وحذفها (ملفاً ملفاً أو
+  الكل)، وتقدير مساحة الموقع، وتصدير/استيراد **نسخة JSON واحدة** تجمع العلامات والملاحظات والورد وآخر قراءة
+  والصلاة والأذكار والإعدادات (تبقى اللغة وإشعارات الصلاة خارج النسخة) — والبيانات لا تُرسل إلى أي خادم.
 - **صفحة حقوق المصادر** (`/sources`، ورابط صغير في التذييل): كل التفسير والترجمة والقارئ والرخصة بوضوح،
   مع بطاقة **«أصحاب الحقوق والمصادر»** بأسمائهم بخط صغير للعزو والتقدير — وذكر الأسماء لا يُسقط حقوقهم
   ولا يمنح ترخيصاً باستخدام محتواهم.
@@ -94,12 +98,14 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   داخل قائمة ☰ واحدة — لا شيء يزاحم نص القرآن.
 - **بطاقة آية للتصميم** (زر 🖼) جاهزة للمشاركة، ونسخ الآية ومشاركتها، **ورابط آية مباشر**
   (`/surah/2?a=255&tafsir=1`).
-- **روابط حقيقية لكل سورة** (`/surah/2`) و`/juz` و`/bookmarks` و`/sources` مع صفحات SEO
+- **روابط حقيقية لكل سورة** (`/surah/2`) و`/juz` و`/bookmarks` و`/sources` و`/storage` مع صفحات SEO
   (sitemap + Open Graph).
+- **أداء وتحميل خفيف**: كل الصفحات الثانوية تُقسَّم وتُحمَّل عند الطلب (Lazy + Suspense) فيبقى التحميل الأول
+  خفيفاً، وفهرسة البحث تجري في خيط خلفي، والتنزيلات الصوتية في مخزن مستقل لا يمسحها تحديث التطبيق.
 - **تطبيق ويب تقدّمي (PWA)** يعمل **بالكامل دون اتصال** بعد أول زيارة: يخزّن Service Worker هيكل التطبيق
   وملفاته (JS/CSS) وخطوطه وبيانات القرآن الأساسية، ثم يخزّن التفاسير والترجمات والتوقيتات عند فتحها؛
   مع اختصارات أيقونة التطبيق (متابعة القراءة · المصحف · البحث).
-- **إتاحة (a11y)**: فحص آلي axe لمعايير WCAG 2 A/AA على ٥ صفحات بلا مخالفات حرجة أو جسيمة، تنقّل
+- **إتاحة (a11y)**: فحص آلي axe لمعايير WCAG 2 A/AA على ١٢ صفحة بلا مخالفات حرجة أو جسيمة، تنقّل
   كامل بلوحة المفاتيح، وتخطيط بلا تمرير أفقي حتى عرض 390px.
 - **تقدّم القراءة والعلامات** محفوظة محلياً، ومصحف ليلي فاخر بروح المصاحف المطبوعة.
 
@@ -134,9 +140,9 @@ npm run smoke:live     # فحص مباشر بعد النشر (أو SMOKE_BASE=ht
 **التقنيات:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright ·
 `@axe-core/playwright` · ESLint · Prettier — بلا أي خادم خلفي (static, backend-free).
 
-**الاختبارات:** ٧٤ اختبار وحدة (Vitest) + ٧٩ اختبار Playwright (٣٧ على Chromium للحاسب تشمل ٢٣ اختبار
-للمزايا و١٤ لاختبارات التخطيط والإتاحة والعمل دون اتصال، و١٤ على جوال 390px، و١٤ على Firefox، و١٤ على WebKit؛
-تنجح ٧٧ ويتخطى ٢ فحص التخزين المؤقت الخاص بمحركات Chromium على Firefox/WebKit) + ١٠ فحوص
+**الاختبارات:** ٩٢ اختبار وحدة (Vitest) + ٨٦ اختبار Playwright (٤١ على Chromium للحاسب تشمل ٢٦ اختبار
+للمزايا و١٥ لاختبارات التخطيط والإتاحة والعمل دون اتصال، و١٥ على جوال 390px، و١٥ على Firefox، و١٥ على WebKit؛
+تنجح ٨٤ ويتخطى ٢ فحص التخزين المؤقت الخاص بمحركات Chromium على Firefox/WebKit) + ١٢ فحص
 `smoke:live` على النسخة المنشورة، إضافة إلى `npm run audit:data` الذي يتحقق بلا اتصال من اكتمال النص
 والصفحات والترجمات والتفاسير وتوقيتات الكلمات.
 
@@ -181,13 +187,14 @@ quran-app/
 │   ├── fonts/           # خطوط عربية محلية (تعمل دون اتصال)
 │   └── sw.js            # Service Worker: تخزين الهيكل والملفات والخطوط وبيانات القرآن للعمل دون اتصال
 ├── src/
-│   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، حقوق المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات، الأجزاء
+│   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، حقوق المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات، الأجزاء، التخزين والنسخ الاحتياطي
 │   ├── components/      # المشغّل الصوتي، لوحة التفسير (قائمة ١٦ تفسيراً + مقارنة)، الزخارف، القائمة ☰
-│   ├── lib/             # البيانات، tafsirs.ts (سجل التفاسير)، translations.ts، البحث، التمييز، التخزين، الصلاة
-│   ├── i18n/            # ٨ قواميس واجهة كاملة (٣٨٨ مفتاحاً) ونظام اللغات والاحتياطي
+│   ├── workers/         # عامل البحث في الخلفية (Web Worker)
+│   ├── lib/             # البيانات، tafsirs.ts (سجل التفاسير)، translations.ts، البحث ومحرّكه، التمييز، التخزين، النسخ الاحتياطي، الصلاة
+│   ├── i18n/            # ٨ قواميس واجهة كاملة (٤٢١ مفتاحاً) ونظام اللغات والاحتياطي
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # اختبارات الوحدة (Vitest)
 │   └── styles.css       # الهوية البصرية (ليل فاخر + ذهبي)
-├── e2e/                 # Playwright: home · reader · search · sources · cross (تخطيط/إتاحة/دون اتصال)
+├── e2e/                 # Playwright: home · reader · search · sources · features · cross (تخطيط/إتاحة/دون اتصال)
 ├── docs/screenshots/    # لقطات README (مولَّدة آلياً)
 ├── scripts/             # fetch-data · fetch-translations · fetch-dump-tafsirs · fetch-translated-tafsirs · fetch-segments · seo · screenshots · smoke-live
 └── .github/workflows/   # CI + النشر على GitHub Pages
@@ -245,16 +252,17 @@ quran-app/
   (Diyanet), Russian (Kuliev), Malay (Basmeih) — shown under each ayah or below the mushaf page;
   the Arabic text is always the original.
 - **Full-text search** across the Quran, **inside all 16 tafsirs**, inside each translation, and an
-  **"All translations"** mode that merges hits with per-hit attribution.
+  **"All translations"** mode that merges hits with per-hit attribution — indexing and querying run in
+  a background **Web Worker** so the UI stays responsive.
 - **8 UI languages** — Arabic, English, Urdu, Indonesian, Bengali, Turkish, French and Spanish — with
-  **complete dictionaries** (388 keys each), picked from a dropdown, automatic RTL/LTR layout. Quran
+  **complete dictionaries** (421 keys each), picked from a dropdown, automatic RTL/LTR layout. Quran
   text, surah names, tafsir and reciter names always stay Arabic; any missing key falls back to
   English, then Arabic.
 - **Recitation by 10 reciters** with **live word-by-word highlighting** and automatic ayah progression:
   Mishary Alafasy, Abdul Basit (Murattal), Mahmoud Khalil Al-Husary, Siddiq Minshawi, Abdurrahman
   As-Sudais, Abu Bakr Ash-Shaatree, Maher Al-Muaiqly, Yasser Al-Dosari, Saud Ash-Shuraim, Sa'd Al-Ghamdi.
 - **Offline recitation audio**: the ⬇ button saves a whole surah on the device — listen anywhere without
-  internet.
+  internet, and manage downloads from the Storage page.
 - **Player upgrades**: playback speed (0.75×–2×), sleep timer, ayah repeat (1/3/5/∞) and A–B range repeat.
 - **Adhkar from Hisn al-Muslim with audited brief references**: morning, evening, waking-up, sleep and
   after-prayer remembrances, **plus everyday adhkar** (food, restroom, home & mosque, travel, worry &
@@ -262,11 +270,16 @@ quran-app/
 - **Daily wird & khatma** (30/60/90 days): pages counted automatically as you read, with a last-7-days chart.
 - **Prayer times & qibla** computed on-device offline (10 calculation methods including Umm al-Qura)
   with a **prayer-time notification** while the app is open (or installed in the background where the
-  browser permits) — no notification server involved.
+  browser permits) — no notification server involved. If you prefer not to share geolocation, **enter
+  latitude and longitude manually** (Arabic-Indic digits accepted); the coordinates stay on your device.
 - **Memorization test**: hide words in four modes (off, light, heavy, **all words**) and tap any hidden
   word to reveal it.
 - **Personal ayah notes** stored only on your device, with search/filter and Markdown export.
 - **Bookmarks page** (`/bookmarks`): every saved ayah for quick return, with search, direct open and remove.
+- **Storage & backup page** (`/storage`): cached audio downloads with their sizes and per-file or clear-all
+  deletion, site storage usage estimate, and **one JSON backup** export/import for bookmarks, notes, wird,
+  last read, prayer, adhkar and preferences (UI language and prayer-notification stamp stay out) — your
+  data never goes to any server.
 - **Sources & rights page** (`/sources`, plus a tiny footer link): every tafsir, translation, reciter and
   license listed transparently, with a dedicated **Rights holders & sources** card naming them in a very
   small font for attribution only — listing names neither waives their rights nor grants a licence to
@@ -275,12 +288,15 @@ quran-app/
   page jump) is tucked into one ☰ menu — nothing competes with the Quran text.
 - **Ayah image card** (🖼 button) ready to share, ayah copy & share, and a **direct ayah link**
   (`/surah/2?a=255&tafsir=1`).
-- **Real routes per surah** (`/surah/2`), `/juz`, `/bookmarks` and `/sources` with SEO pages
+- **Real routes per surah** (`/surah/2`), `/juz`, `/bookmarks`, `/sources` and `/storage` with SEO pages
   (sitemap + Open Graph).
+- **Lean loading & performance**: every secondary route is code-split and lazy-loaded behind Suspense so
+  the first load stays light; search indexing runs on a background thread, and audio downloads live in a
+  cache separate from the app shell so app updates never wipe them.
 - **PWA** — fully offline after the first visit: the service worker precaches the app shell, JS/CSS
   bundles, fonts and core Quran data, then caches tafsirs, translations and timings as they are opened;
   app-icon **shortcuts** (continue reading · mushaf · search).
-- **Accessibility (a11y)**: automated axe checks for WCAG 2 A/AA on 5 pages with no critical or serious
+- **Accessibility (a11y)**: automated axe checks for WCAG 2 A/AA on 12 pages with no critical or serious
   violations, full keyboard navigation, and layouts with no horizontal overflow down to 390px.
 - **Reading progress & bookmarks** saved locally, in a luxury night design inspired by printed mushafs.
 
@@ -315,9 +331,9 @@ unit tests, build, then Playwright e2e tests on all three browser engines.
 **Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright ·
 `@axe-core/playwright` · ESLint · Prettier — static, backend-free.
 
-**Tests:** 74 Vitest unit tests + 79 Playwright tests (37 on desktop Chromium: 23 feature tests + 14
-layout/a11y/offline checks; 14 on 390px mobile; 14 on Firefox; 14 on WebKit — 77 pass and 2 skip only the
-Chromium-specific offline-cache assertion on Firefox/WebKit) + 10 `smoke:live` checks against the
+**Tests:** 92 Vitest unit tests + 86 Playwright tests (41 on desktop Chromium: 26 feature tests + 15
+layout/a11y/offline checks; 15 on 390px mobile; 15 on Firefox; 15 on WebKit — 84 pass and 2 skip only the
+Chromium-specific offline-cache assertion on Firefox/WebKit) + 12 `smoke:live` checks against the
 deployed site, plus `npm run audit:data`, which verifies offline that Quran text, pages, translations,
 tafsirs and word timings are complete.
 
@@ -364,13 +380,14 @@ quran-app/
 │   ├── fonts/           # Local Arabic fonts (offline-ready)
 │   └── sw.js            # Service worker: precaches shell, bundles, fonts and core Quran data for offline use
 ├── src/
-│   ├── pages/           # Home, Reader, page mushaf, Search, Sources & rights, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz
+│   ├── pages/           # Home, Reader, page mushaf, Search, Sources & rights, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz, Storage & backup
 │   ├── components/      # Audio player, tafsir panel (16-tafsir picker + compare), ornaments, ☰ menu
-│   ├── lib/             # Data loading, tafsirs.ts registry, translations.ts, search, karaoke, storage, prayer
-│   ├── i18n/            # 8 complete UI dictionaries (388 keys each) and the language/fallback system
+│   ├── workers/         # Background search worker (Web Worker)
+│   ├── lib/             # Data loading, tafsirs.ts registry, translations.ts, search + engine, karaoke, store, backup, prayer
+│   ├── i18n/            # 8 complete UI dictionaries (421 keys each) and the language/fallback system
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # unit tests (Vitest)
 │   └── styles.css       # Visual identity (luxury night + gold)
-├── e2e/                 # Playwright: home · reader · search · sources · cross (layout/a11y/offline)
+├── e2e/                 # Playwright: home · reader · search · sources · features · cross (layout/a11y/offline)
 ├── docs/screenshots/    # README screenshots (generated automatically)
 ├── scripts/             # fetch-data · fetch-translations · fetch-dump-tafsirs · fetch-translated-tafsirs · fetch-segments · seo · screenshots · smoke-live
 └── .github/workflows/   # CI + GitHub Pages deployment

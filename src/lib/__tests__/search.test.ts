@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { getSearchIndex, indexTafsir, indexTranslation, searchIndex, searchQuran } from '../search'
+import {
+  getSearchIndex,
+  indexTafsir,
+  indexTranslation,
+  searchIndex,
+  searchQuran,
+  searchTranslationIndexes,
+} from '../search'
 import type { QuranData } from '../../types'
 
 const quran: QuranData = {
@@ -120,5 +127,30 @@ describe('translation search index', () => {
 
   it('skips blank translation entries', () => {
     expect(indexTranslation({ '1': ['', '   '], '2': ['Mercy'] })).toHaveLength(1)
+  })
+
+  it('merges hits across translations ordered by surah, ayah then language order', () => {
+    const en = indexTranslation({ '1': ['Mercy and mercy'], '2': ['Mercy'] })
+    const fr = indexTranslation({ '1': ['La miséricorde'], '2': ['Miséricorde'] })
+    const merged = searchTranslationIndexes(
+      [
+        { slug: 'fr-hamidullah', index: fr },
+        { slug: 'en-sahih', index: en },
+      ],
+      'mercy',
+      ['en-sahih', 'fr-hamidullah'],
+    )
+    expect(merged.every((h) => h.transSlug === 'en-sahih')).toBe(true)
+    expect(merged.map((h) => `${h.surah}:${h.ayah}`)).toEqual(['1:1', '2:1'])
+    const both = searchTranslationIndexes(
+      [
+        { slug: 'en-sahih', index: indexTranslation({ '1': ['Mercy'] }) },
+        { slug: 'fr-hamidullah', index: indexTranslation({ '1': ['Mercy in French'] }) },
+      ],
+      'mercy',
+      ['en-sahih', 'fr-hamidullah'],
+    )
+    expect(both.map((h) => h.transSlug)).toEqual(['en-sahih', 'fr-hamidullah'])
+    expect(both[1]).toMatchObject({ surah: 1, ayah: 1 })
   })
 })

@@ -127,6 +127,15 @@ test.describe('accessibility (axe, WCAG 2 A/AA)', () => {
       },
     },
     {
+      name: 'storage',
+      path: 'storage',
+      ready: async (page) => {
+        await expect(page.locator('.storage-card')).toHaveCount(3)
+        await expect(page.locator('.storage-card .loading')).toHaveCount(0)
+        await expect(page.locator('.storage-card .btn.gold')).toBeVisible()
+      },
+    },
+    {
       name: 'bookmarks',
       path: 'bookmarks',
       seed: () => {
@@ -190,6 +199,12 @@ test.describe('offline PWA', () => {
       await expect(page.locator('.surah-card')).toHaveCount(114, { timeout: 30_000 })
       await page.goto('surah/1')
       await expect(page.locator('.ayah')).toHaveCount(7, { timeout: 30_000 })
+      // lazy-loaded routes and the background search worker are precached too
+      await page.goto('search')
+      const input = page.locator('.search-wrap input[type="search"]')
+      await expect(input).toBeVisible({ timeout: 30_000 })
+      await input.fill('الرحمن')
+      await expect(page.locator('.hit-card').first()).toBeVisible({ timeout: 30_000 })
     } finally {
       await context.setOffline(false)
     }

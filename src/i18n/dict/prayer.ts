@@ -46,6 +46,11 @@ export const AR_prayer = {
   'prayer.notifyNote':
     'تنبيه دخول الوقت يعمل والتطبيق مفتوح (أو مثبّتاً في الخلفية حيث يسمح المتصفح)؛ لا يُرسل أي تنبيه من خادم.',
   'prayer.loading': 'جارٍ الحساب…',
+  'prayer.manualTitle': 'أو أدخل الإحداثيات يدوياً',
+  'prayer.latLabel': 'خط العرض (Latitude)',
+  'prayer.lngLabel': 'خط الطول (Longitude)',
+  'prayer.manualSave': 'حفظ الموقع',
+  'prayer.manualError': 'إحداثيات غير صحيحة — خط العرض بين −90 و90، وخط الطول بين −180 و180.',
 } as const
 
 export const EN_prayer: Record<keyof typeof AR_prayer, string> = {
@@ -96,4 +101,9 @@ export const EN_prayer: Record<keyof typeof AR_prayer, string> = {
   'prayer.notifyNote':
     'Prayer-time notifications fire while the app is open (or installed and allowed by the browser); nothing is sent from a server.',
   'prayer.loading': 'Calculating…',
+  'prayer.manualTitle': 'Or enter coordinates manually',
+  'prayer.latLabel': 'Latitude',
+  'prayer.lngLabel': 'Longitude',
+  'prayer.manualSave': 'Save location',
+  'prayer.manualError': 'Invalid coordinates — latitude must be between −90 and 90, longitude between −180 and 180.',
 }

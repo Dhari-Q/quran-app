@@ -1,20 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { loadQuran, loadSurahs, loadTafsirAll, loadTranslation, TAFSIR_MISSING } from '../lib/data'
-import {
-  getSearchIndex,
-  indexTafsir,
-  indexTranslation,
-  searchIndex,
-  searchQuran,
-  type IndexedAyah,
-  type SearchHit,
-} from '../lib/search'
 import { getPrefs, setPrefs } from '../lib/store'
 import { ARABIC_TAFSIRS, TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { TRANSLATIONS, getTranslation } from '../lib/translations'
 import type { QuranData, SurahMeta } from '../types'
 import { ar } from '../lib/format'
+import { SearchEngine, type ResultHit } from '../lib/searchEngine'
 import { useI18n } from '../i18n/core'
 
 const SUGGESTIONS = ['الرَّحْمَن', 'التَّوْبَة', 'يَوْمِ الْقِيَامَة', 'الصَّبْر', 'الجَنَّة', 'الصَّلَاة']
@@ -40,11 +32,9 @@ const TRANSLATION_SUGGESTIONS: Record<string, string[]> = {
   ur: ['رحمت', 'صبر', 'جنت', 'نماز'],
   bn: ['রহমত', 'ধৈর্য', 'জান্নাত', 'ক্ষমা'],
 }
-const SKIP_TEXTS = new Set([TAFSIR_MISSING])
+const SKIP_TEXTS = [TAFSIR_MISSING]
 
 type Mode = 'quran' | 'tafsir' | 'translation'
-type ResultHit = SearchHit & { transSlug?: string }
-type LoadedTrans = { slug: string; index: IndexedAyah[] }
 
 function TafsirOptions() {
   const { t } = useI18n()
@@ -70,18 +60,21 @@ function TafsirOptions() {
 
 export default function Search() {
   const { t, lang } = useI18n()
+  const [engine, setEngine] = useState<SearchEngine | null>(null)
   const [mode, setMode] = useState<Mode>('quran')
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [quran, setQuran] = useState<QuranData | null>(null)
+  const [quranReady, setQuranReady] = useState(false)
   const [surahs, setSurahs] = useState<SurahMeta[]>([])
   const [error, setError] = useState('')
+  const [hits, setHits] = useState<ResultHit[]>([])
+  const [searching, setSearching] = useState(false)
   const [tafsirSlug, setTafsirSlug] = useState(() => {
     const p = getPrefs().tafsir
     return TAFSIRS.some((x) => x.slug === p) ? p : TAFSIRS[0].slug
   })
-  const [tafsirIndex, setTafsirIndex] = useState<IndexedAyah[] | null>(null)
-  const [indexedSlug, setIndexedSlug] = useState('')
+  const [tafsirReadySlug, setTafsirReadySlug] = useState('')
   const [tafsirLoading, setTafsirLoading] = useState(false)
   const [tafsirProgress, setTafsirProgress] = useState(0)
   const [tafsirError, setTafsirError] = useState('')
@@ -90,13 +83,22 @@ export default function Search() {
     return getTranslation(p) ? p : TRANSLATIONS[0].slug
   })
   const [transAll, setTransAll] = useState(false)
-  const [transIndex, setTransIndex] = useState<IndexedAyah[] | null>(null)
-  const [indexedTransSlug, setIndexedTransSlug] = useState('')
-  const [allIndexes, setAllIndexes] = useState<LoadedTrans[] | null>(null)
+  const [transReadySlug, setTransReadySlug] = useState('')
+  const [allTransReady, setAllTransReady] = useState(false)
   const [transLoading, setTransLoading] = useState(false)
   const [transError, setTransError] = useState('')
-  const transIndexCache = useRef(new Map<string, IndexedAyah[]>())
+  const builtTafsirs = useRef(new Set<string>())
+  const builtTrans = useRef(new Set<string>())
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // محرّك البحث في الخلفية (Web Worker) — يُنشأ عند فتح الصفحة ويُغلق عند مغادرتها
+  useEffect(() => {
+    const e = new SearchEngine()
+    setEngine(e)
+    return () => {
+      e.dispose()
+    }
+  }, [])
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -122,153 +124,192 @@ export default function Search() {
     return () => window.clearTimeout(timer)
   }, [query])
 
-  const index = useMemo(() => (quran ? getSearchIndex(quran) : null), [quran])
+  // بناء فهرس القرآن في العامل الخلفي
+  useEffect(() => {
+    if (!engine || !quran) return
+    let alive = true
+    engine
+      .buildQuran(quran)
+      .then(() => {
+        if (alive) setQuranReady(true)
+      })
+      .catch((e: unknown) => {
+        if (alive) setError(e instanceof Error ? e.message : String(e))
+      })
+    return () => {
+      alive = false
+    }
+  }, [engine, quran])
 
   const longEnough = debounced.trim().length >= 2
   const wantTafsir = mode === 'tafsir' && longEnough
   const wantTrans = mode === 'translation' && longEnough
 
-  // تحميل التفسير المختار وفهرسته للبحث (يبدأ عند الكتابة فقط)
+  // تحميل التفسير المختار وفهرسته في العامل الخلفي (يبدأ عند الكتابة فقط)
   useEffect(() => {
-    if (!wantTafsir || indexedSlug === tafsirSlug) return
+    if (!wantTafsir || !engine || tafsirReadySlug === tafsirSlug) return
+    if (builtTafsirs.current.has(tafsirSlug)) {
+      setTafsirReadySlug(tafsirSlug)
+      setTafsirError('')
+      setTafsirLoading(false)
+      return
+    }
     let alive = true
-    setTafsirIndex(null)
     setTafsirError('')
     setTafsirLoading(true)
     setTafsirProgress(0)
     loadTafsirAll(tafsirSlug, (done) => {
       if (alive) setTafsirProgress(done)
     })
-      .then((data) => {
-        if (!alive) return
-        setTafsirIndex(indexTafsir(data, SKIP_TEXTS))
-        setIndexedSlug(tafsirSlug)
+      .then(async (data) => {
+        await engine.buildTafsir(tafsirSlug, data, SKIP_TEXTS)
+        builtTafsirs.current.add(tafsirSlug)
+        if (alive) setTafsirReadySlug(tafsirSlug)
       })
-      .catch((e) => alive && setTafsirError(e.message))
-      .finally(() => alive && setTafsirLoading(false))
+      .catch((e: unknown) => {
+        if (alive) setTafsirError(e instanceof Error ? e.message : String(e))
+      })
+      .finally(() => {
+        if (alive) setTafsirLoading(false)
+      })
     return () => {
       alive = false
     }
-  }, [wantTafsir, tafsirSlug, indexedSlug])
+  }, [wantTafsir, engine, tafsirSlug, tafsirReadySlug])
 
-  // تحميل الترجمة المختارة (أو جميع الترجمات) وفهرستها للبحث
+  // تحميل الترجمة المختارة (أو جميع الترجمات) وفهرستها في العامل الخلفي
   useEffect(() => {
-    if (!wantTrans) return
+    if (!wantTrans || !engine) return
     if (transAll) {
-      if (allIndexes) {
-        setTransLoading(false)
-        setTransError('')
-        return
-      }
+      if (allTransReady) return
       let alive = true
       setTransError('')
       setTransLoading(true)
       ;(async () => {
-        const loaded: LoadedTrans[] = []
         for (const tr of TRANSLATIONS) {
-          let idx = transIndexCache.current.get(tr.slug)
-          if (!idx) {
-            const data = await loadTranslation(tr.slug)
-            idx = indexTranslation(data)
-            transIndexCache.current.set(tr.slug, idx)
-          }
-          loaded.push({ slug: tr.slug, index: idx })
+          if (builtTrans.current.has(tr.slug)) continue
+          const data = await loadTranslation(tr.slug)
+          await engine.buildTranslation(tr.slug, data)
+          builtTrans.current.add(tr.slug)
         }
-        return loaded
       })()
-        .then((loaded) => {
-          if (alive) setAllIndexes(loaded)
+        .then(() => {
+          if (alive) setAllTransReady(true)
         })
-        .catch((e) => alive && setTransError(e.message))
-        .finally(() => alive && setTransLoading(false))
+        .catch((e: unknown) => {
+          if (alive) setTransError(e instanceof Error ? e.message : String(e))
+        })
+        .finally(() => {
+          if (alive) setTransLoading(false)
+        })
       return () => {
         alive = false
       }
     }
-    if (indexedTransSlug === transSlug) {
-      setTransLoading(false)
-      return
-    }
-    setTransError('')
-    const cached = transIndexCache.current.get(transSlug)
-    if (cached) {
-      setTransIndex(cached)
-      setIndexedTransSlug(transSlug)
+    if (transReadySlug === transSlug) return
+    if (builtTrans.current.has(transSlug)) {
+      setTransReadySlug(transSlug)
+      setTransError('')
       setTransLoading(false)
       return
     }
     let alive = true
-    setTransIndex(null)
+    setTransError('')
     setTransLoading(true)
     loadTranslation(transSlug)
-      .then((data) => {
-        if (!alive) return
-        const idx = indexTranslation(data)
-        transIndexCache.current.set(transSlug, idx)
-        setTransIndex(idx)
-        setIndexedTransSlug(transSlug)
+      .then(async (data) => {
+        await engine.buildTranslation(transSlug, data)
+        builtTrans.current.add(transSlug)
+        if (alive) setTransReadySlug(transSlug)
       })
-      .catch((e) => alive && setTransError(e.message))
-      .finally(() => alive && setTransLoading(false))
+      .catch((e: unknown) => {
+        if (alive) setTransError(e instanceof Error ? e.message : String(e))
+      })
+      .finally(() => {
+        if (alive) setTransLoading(false)
+      })
     return () => {
       alive = false
     }
-  }, [wantTrans, transAll, transSlug, indexedTransSlug, allIndexes])
+  }, [wantTrans, transAll, transSlug, transReadySlug, allTransReady, engine])
 
-  const hits: ResultHit[] = useMemo(() => {
-    if (!longEnough) return []
-    if (mode === 'tafsir') {
-      if (!tafsirIndex || indexedSlug !== tafsirSlug) return []
-      return searchIndex(tafsirIndex, debounced)
+  // البحث غير المتزامن في العامل — تُهمَل الردود القديمة عند تغيّر الاستعلام
+  useEffect(() => {
+    if (!longEnough) {
+      setHits([])
+      setSearching(false)
+      return
     }
-    if (mode === 'translation') {
-      if (transAll) {
-        if (!allIndexes) return []
-        const order = new Map(TRANSLATIONS.map((tr, i) => [tr.slug, i]))
-        const merged: ResultHit[] = []
-        for (const { slug, index: idx } of allIndexes) {
-          for (const h of searchIndex(idx, debounced, 60)) merged.push({ ...h, transSlug: slug })
-        }
-        merged.sort(
-          (a, b) =>
-            a.surah - b.surah ||
-            a.ayah - b.ayah ||
-            (order.get(a.transSlug ?? '') ?? 0) - (order.get(b.transSlug ?? '') ?? 0),
-        )
-        return merged.slice(0, 200)
-      }
-      if (!transIndex || indexedTransSlug !== transSlug) return []
-      return searchIndex(transIndex, debounced).map((h) => ({ ...h, transSlug }))
+    if (!engine) return
+    const ready =
+      mode === 'quran'
+        ? quranReady
+        : mode === 'tafsir'
+          ? tafsirReadySlug === tafsirSlug
+          : transAll
+            ? allTransReady
+            : transReadySlug === transSlug
+    if (!ready) {
+      setHits([])
+      setSearching(false)
+      return
     }
-    if (!index) return []
-    return searchQuran(index, debounced)
+    let stale = false
+    setSearching(true)
+    let job: Promise<ResultHit[]>
+    if (mode === 'quran') job = engine.searchQuran(debounced)
+    else if (mode === 'tafsir') job = engine.searchTafsir(tafsirSlug, debounced)
+    else if (transAll)
+      job = engine.searchAllTranslations(
+        TRANSLATIONS.map((tr) => tr.slug),
+        debounced,
+      )
+    else job = engine.searchTranslation(transSlug, debounced)
+    job
+      .then((result) => {
+        if (stale) return
+        setHits(result)
+        setSearching(false)
+      })
+      .catch((e: unknown) => {
+        if (stale) return
+        setHits([])
+        setSearching(false)
+        const message = e instanceof Error ? e.message : String(e)
+        if (mode === 'tafsir') setTafsirError(message)
+        else if (mode === 'translation') setTransError(message)
+        else setError(message)
+      })
+    return () => {
+      stale = true
+    }
   }, [
+    engine,
     mode,
-    index,
-    tafsirIndex,
-    indexedSlug,
+    longEnough,
+    debounced,
+    quranReady,
+    tafsirReadySlug,
     tafsirSlug,
     transAll,
-    allIndexes,
-    transIndex,
-    indexedTransSlug,
+    allTransReady,
+    transReadySlug,
     transSlug,
-    debounced,
-    longEnough,
   ])
 
   const surahName = (n: number) => surahs[n - 1]?.name ?? t('search.surahFallback', { n })
   const tooShort = debounced.trim().length === 1
   const tafsirDef = TAFSIRS.find((x) => x.slug === tafsirSlug) ?? TAFSIRS[0]
-  const tafsirReady = Boolean(tafsirIndex && indexedSlug === tafsirSlug)
+  const tafsirReady = tafsirReadySlug === tafsirSlug
   const transDef = getTranslation(transSlug) ?? TRANSLATIONS[0]
-  const transReady = transAll ? Boolean(allIndexes) : Boolean(transIndex && indexedTransSlug === transSlug)
+  const transReady = transAll ? allTransReady : transReadySlug === transSlug
   const uiTrans = TRANSLATIONS.find((x) => x.code === lang) ?? getTranslation('en-sahih') ?? TRANSLATIONS[0]
 
   const showCount =
     longEnough &&
+    !searching &&
     (mode === 'quran'
-      ? Boolean(quran) && !error
+      ? quranReady && !error
       : mode === 'tafsir'
         ? tafsirReady && !tafsirLoading && !tafsirError
         : transReady && !transLoading && !transError)
@@ -404,7 +445,7 @@ export default function Search() {
       </div>
 
       {error && <div className="empty">{t('search.loadError', { error })}</div>}
-      {!quran && !error && (
+      {(!quran || !quranReady) && !error && (
         <div className="loading">
           <div className="spinner" />
           {t('search.loading')}

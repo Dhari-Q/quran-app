@@ -1,5 +1,5 @@
 /* خدمة العمل — عمل التطبيق بدون إنترنت (PWA) */
-const VERSION = 'mushaf-v9'
+const VERSION = 'mushaf-v10'
 const CORE_CACHE = `${VERSION}-core`
 const DATA_CACHE = `${VERSION}-data`
 const FONTS_CACHE = `${VERSION}-fonts`
@@ -52,6 +52,7 @@ self.addEventListener('install', (event) => {
           const html = await res.clone().text()
           await cache.put('./index.html', res)
           const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1])
+          const cachedAssets = new Set()
           await Promise.all(
             urls.map(async (raw) => {
               let u
@@ -65,6 +66,7 @@ self.addEventListener('install', (event) => {
               const isCss = u.pathname.includes('/assets/') && u.pathname.endsWith('.css')
               const isAsset = u.pathname.includes('/assets/')
               if (!isFont && !isAsset) return
+              if (isAsset) cachedAssets.add(u.href)
               const r = await putUrl(isFont ? fonts : cache, u.href)
               if (r && isCss) {
                 // الخطوط المعلنة داخل CSS (بقية أوزان الخطوط غير المُحمَّلة مسبقاً في HTML)
@@ -90,6 +92,31 @@ self.addEventListener('install', (event) => {
               }
             }),
           )
+
+          // كل حزم الصفحات المقسَّمة (المحمَّلة عند الطلب) من قائمة البناء — لتعمل دون اتصال من أول زيارة
+          try {
+            const manifestRes = await fetch('./assets-manifest.json', { cache: 'no-cache' })
+            if (manifestRes.ok) {
+              const list = await manifestRes.json()
+              if (Array.isArray(list)) {
+                await Promise.all(
+                  list.map(async (raw) => {
+                    if (typeof raw !== 'string') return
+                    try {
+                      const u = new URL(raw, scope)
+                      if (u.origin !== scope.origin || !u.pathname.startsWith(scope.pathname)) return
+                      if (cachedAssets.has(u.href)) return
+                      await putUrl(cache, u.href)
+                    } catch {
+                      /* تجاهل */
+                    }
+                  }),
+                )
+              }
+            }
+          } catch {
+            /* تجاهل */
+          }
         } catch {
           /* تجاهل */
         }

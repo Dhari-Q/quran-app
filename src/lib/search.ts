@@ -199,3 +199,27 @@ export function indexTafsir(data: Record<string, string[]>, skipTexts?: Set<stri
 export function indexTranslation(data: TranslationData): IndexedAyah[] {
   return indexTafsir(data)
 }
+
+export type SearchHitWithSlug = SearchHit & { transSlug?: string }
+
+/**
+ * البحث في عدة ترجمات ودمج النتائج: ترتيبها بحسب السورة ثم الآية ثم ترتيب اللغات،
+ * مع حد أقصى 60 نتيجة لكل ترجمة و200 نتيجة إجمالاً.
+ */
+export function searchTranslationIndexes(
+  entries: { slug: string; index: IndexedAyah[] }[],
+  query: string,
+  order: string[],
+  limit = 200,
+): SearchHitWithSlug[] {
+  const rank = new Map(order.map((slug, i) => [slug, i]))
+  const merged: SearchHitWithSlug[] = []
+  for (const { slug, index } of entries) {
+    for (const h of searchIndex(index, query, 60)) merged.push({ ...h, transSlug: slug })
+  }
+  merged.sort(
+    (a, b) =>
+      a.surah - b.surah || a.ayah - b.ayah || (rank.get(a.transSlug ?? '') ?? 0) - (rank.get(b.transSlug ?? '') ?? 0),
+  )
+  return merged.slice(0, limit)
+}

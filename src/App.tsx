@@ -1,15 +1,6 @@
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Suspense, lazy, useEffect } from 'react'
 import Home from './pages/Home'
-import Reader from './pages/Reader'
-import Search from './pages/Search'
-import PageView from './pages/PageView'
-import Wird from './pages/Wird'
-import Adhkar from './pages/Adhkar'
-import Notes from './pages/Notes'
-import Bookmarks from './pages/Bookmarks'
-import Juz from './pages/Juz'
-import Sources from './pages/Sources'
 import { BrandMark } from './components/Ornaments'
 import { LanguageMenu } from './components/LanguageMenu'
 import { OptionsMenu } from './components/OptionsMenu'
@@ -20,7 +11,18 @@ import { claimPrayerNotice, prayerNoticeKey, showPrayerNotification } from './li
 import { I18nProvider, useI18n } from './i18n/core'
 import './styles.css'
 
-/** صفحة الصلاة (adhan) تُحمَّل عند الطلب كي لا يكبر التحميل الأول */
+/** الصفحات الثانوية تُحمَّل عند الطلب (تقسيم الحزمة) كي يبقى التحميل الأول خفيفاً */
+const Reader = lazy(() => import('./pages/Reader'))
+const Search = lazy(() => import('./pages/Search'))
+const PageView = lazy(() => import('./pages/PageView'))
+const Wird = lazy(() => import('./pages/Wird'))
+const Adhkar = lazy(() => import('./pages/Adhkar'))
+const Notes = lazy(() => import('./pages/Notes'))
+const Bookmarks = lazy(() => import('./pages/Bookmarks'))
+const Juz = lazy(() => import('./pages/Juz'))
+const Sources = lazy(() => import('./pages/Sources'))
+const Storage = lazy(() => import('./pages/Storage'))
+/** صفحة الصلاة (adhan) تُحمَّل عند الطلب أيضاً */
 const Prayer = lazy(() => import('./pages/Prayer'))
 
 /** مجلد النشر (/quran-app في الإنتاج، / في التطوير) — الجذر دون شرطة أخيرة */
@@ -134,6 +136,9 @@ function Header() {
                 <Link className="btn ghost menu-item" to="/bookmarks" title={t('app.bookmarksTitle')} onClick={close}>
                   {t('app.bookmarks')}
                 </Link>
+                <Link className="btn ghost menu-item" to="/storage" onClick={close}>
+                  {t('app.storage')}
+                </Link>
                 <div className="menu-sep" role="separator" />
                 <Link className="btn ghost menu-item" to="/sources" onClick={close} title={t('app.sourcesDocTitle')}>
                   {t('app.sources')}
@@ -187,27 +192,23 @@ export default function App() {
           <Header />
           <main>
             <ScrollToTop />
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/surah/:n" element={<Reader />} />
-              <Route path="/page/:n" element={<PageView />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/wird" element={<Wird />} />
-              <Route path="/adhkar" element={<Adhkar />} />
-              <Route path="/notes" element={<Notes />} />
-              <Route path="/bookmarks" element={<Bookmarks />} />
-              <Route path="/juz" element={<Juz />} />
-              <Route path="/sources" element={<Sources />} />
-              <Route
-                path="/prayer"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Prayer />
-                  </Suspense>
-                }
-              />
-              <Route path="*" element={<Home />} />
-            </Routes>
+            <Suspense fallback={<PageLoading />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/surah/:n" element={<Reader />} />
+                <Route path="/page/:n" element={<PageView />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/wird" element={<Wird />} />
+                <Route path="/adhkar" element={<Adhkar />} />
+                <Route path="/notes" element={<Notes />} />
+                <Route path="/bookmarks" element={<Bookmarks />} />
+                <Route path="/juz" element={<Juz />} />
+                <Route path="/sources" element={<Sources />} />
+                <Route path="/storage" element={<Storage />} />
+                <Route path="/prayer" element={<Prayer />} />
+                <Route path="*" element={<Home />} />
+              </Routes>
+            </Suspense>
           </main>
           <Footer />
           <ToastHost />

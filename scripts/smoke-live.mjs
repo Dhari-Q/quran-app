@@ -1,6 +1,7 @@
 /* دخان مباشر على النسخة المنشورة — يتحقق من المسارات والبيانات الحقيقية بعد النشر.
    التشغيل: node scripts/smoke-live.mjs
    أو محلياً: SMOKE_BASE=http://localhost:4173/quran-app/ node scripts/smoke-live.mjs */
+import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 
 const BASE = process.env.SMOKE_BASE ?? 'https://dhariq.github.io/quran-app/'
@@ -112,6 +113,14 @@ await page.goto(`${BASE}bookmarks`, { waitUntil: 'domcontentloaded' })
 await page.locator('.note-card').first().waitFor({ timeout: 30_000 })
 const bmCount = await page.locator('.note-card').count()
 if (bmCount !== 1) throw new Error(`bookmarks: expected 1 card, got ${bmCount}`)
+await page.waitForFunction(
+  () => {
+    const t = document.querySelector('.note-card .note-ref')?.textContent ?? ''
+    return t.includes('٢٥٥') && t.includes('البَقَرَةِ')
+  },
+  null,
+  { timeout: 30_000 },
+)
 const bmRef = await page.locator('.note-card .note-ref').first().innerText()
 if (!bmRef.includes('٢٥٥') || !bmRef.includes('البَقَرَةِ')) throw new Error(`bookmarks: unexpected reference "${bmRef}"`)
 if ((await page.locator('.note-card .note-ayah').first().innerText()).trim().length < 20)
@@ -171,7 +180,45 @@ const juzFoot = await page.locator('.page-foot .side').first().innerText()
 if (!juzFoot.includes('٣٠')) throw new Error(`juz: unexpected page footer "${juzFoot}"`)
 ok('juz', '30 juz, last opens page 582')
 
-// 10) قائمة اللغات: ثماني لغات، والتبديل إلى الإندونيسية ثم الأوردية ثم العودة للعربية
+// 10) أوقات الصلاة بالإحداثيات اليدوية (بلا خدمة الموقع)
+await page.goto(`${BASE}prayer`, { waitUntil: 'domcontentloaded' })
+const manualInputs = page.locator('.locate-card .manual-loc input')
+await manualInputs.first().waitFor({ timeout: 30_000 })
+await manualInputs.nth(0).fill('30.0444')
+await manualInputs.nth(1).fill('31.2357')
+await page.locator('.locate-card .manual-loc .btn').click()
+await page.locator('.prayer-grid .prayer-cell').first().waitFor({ timeout: 30_000 })
+if ((await page.locator('.prayer-grid .prayer-cell').count()) !== 6)
+  throw new Error('prayer: expected 6 prayer times from manual coordinates')
+const prayerStored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.prayer.v1') ?? '{}'))
+if (Math.abs(prayerStored.lat - 30.0444) > 0.01 || Math.abs(prayerStored.lng - 31.2357) > 0.01)
+  throw new Error(`prayer: manual coordinates not stored (${prayerStored.lat}, ${prayerStored.lng})`)
+if (!(await page.locator('.settings-card .loc-text').first().innerText()).includes('موقعك'))
+  throw new Error('prayer: saved location text missing')
+ok('prayer', 'manual coordinates (30.0444, 31.2357) → 6 prayer times + qibla')
+
+// 11) التخزين والنسخ الاحتياطي: الصفحة والتصدير
+await page.goto(`${BASE}storage`, { waitUntil: 'domcontentloaded' })
+await page.locator('.storage-card').first().waitFor({ timeout: 30_000 })
+if ((await page.locator('.storage-card').count()) !== 3)
+  throw new Error(`storage: expected 3 cards, got ${await page.locator('.storage-card').count()}`)
+const storageTitle = await page.locator('.feature-head h2').innerText()
+if (!storageTitle.includes('التخزين')) throw new Error(`storage: unexpected title "${storageTitle}"`)
+const [backupDownload] = await Promise.all([
+  page.waitForEvent('download', { timeout: 30_000 }),
+  page.getByRole('button', { name: /تصدير نسخة احتياطية/ }).click(),
+])
+const backupName = backupDownload.suggestedFilename()
+if (!/^quran-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backupName))
+  throw new Error(`storage: unexpected backup filename "${backupName}"`)
+const backupPath = await backupDownload.path()
+const backupJson = JSON.parse(await readFile(backupPath, 'utf8'))
+if (backupJson.app !== 'quran-app' || backupJson.version !== 1) throw new Error('storage: invalid backup header')
+if (!Array.isArray(backupJson.data?.['quran.bookmarks.v1']) || backupJson.data['quran.bookmarks.v1'].length !== 1)
+  throw new Error('storage: backup missing seeded bookmark')
+ok('storage', '3 cards + JSON backup export with user data')
+
+// 12) قائمة اللغات: ثماني لغات، والتبديل إلى الإندونيسية ثم الأوردية ثم العودة للعربية
 await page.locator('.lang-btn').click()
 const langOptions = page.locator('.lang-pop [role="menuitemradio"]')
 await langOptions.first().waitFor({ timeout: 15_000 })

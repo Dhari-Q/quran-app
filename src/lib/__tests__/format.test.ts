@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { ar, hasBasmalaBanner, isSajdah, normalizeForSearch, stripBasmala, surahSearchText } from '../format'
+import {
+  ar,
+  formatBytes,
+  hasBasmalaBanner,
+  isSajdah,
+  normalizeForSearch,
+  stripBasmala,
+  surahSearchText,
+} from '../format'
 import { setLangStore } from '../../i18n/lang'
 
 afterEach(() => setLangStore('ar'))
@@ -13,6 +21,20 @@ describe('ar', () => {
   it('keeps Western digits under LTR', () => {
     setLangStore('en')
     expect(ar(6236)).toBe('6236')
+  })
+})
+
+describe('formatBytes', () => {
+  it('formats bytes across units with sensible precision', () => {
+    expect(formatBytes(0)).toBe('0 B')
+    expect(formatBytes(-5)).toBe('0 B')
+    expect(formatBytes(512)).toBe('512 B')
+    expect(formatBytes(1024)).toBe('1.00 KB')
+    expect(formatBytes(1536)).toBe('1.50 KB')
+    expect(formatBytes(15 * 1024)).toBe('15.0 KB')
+    expect(formatBytes(250 * 1024)).toBe('250 KB')
+    expect(formatBytes(3.5 * 1024 * 1024)).toBe('3.50 MB')
+    expect(formatBytes(2 * 1024 ** 3)).toBe('2.00 GB')
   })
 })
 

@@ -74,3 +74,32 @@ export function angleDiff(a: number, b: number): number {
   const d = Math.abs(a - b) % 360
   return d > 180 ? 360 - d : d
 }
+
+/** إحداثيات مُدخلة يدوياً */
+export interface ManualCoords {
+  lat: number
+  lng: number
+}
+
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+
+function parseCoordPart(raw: string): number {
+  const normalized = raw
+    .trim()
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+    .replace(/٫/g, '.')
+  if (!normalized) return Number.NaN
+  return Number(normalized)
+}
+
+/**
+ * تحليل خطي العرض والطول المُدخلين يدوياً (يقبل الأرقام العربية-الهندية والفاصلة العشرية ٫).
+ * يعيد null إن كان الإدخال غير رقمي أو خارج النطاق: خط العرض −90..90 وخط الطول −180..180.
+ */
+export function parseManualCoords(latText: string, lngText: string): ManualCoords | null {
+  const lat = parseCoordPart(latText)
+  const lng = parseCoordPart(lngText)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
+  return { lat, lng }
+}

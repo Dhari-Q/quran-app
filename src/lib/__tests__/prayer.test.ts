@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_PRAYERS, FIVE_PRAYERS, METHODS, angleDiff, nextPrayer, prayerTimesAt, qiblaAngle } from '../prayer'
+import {
+  ALL_PRAYERS,
+  FIVE_PRAYERS,
+  METHODS,
+  angleDiff,
+  nextPrayer,
+  parseManualCoords,
+  prayerTimesAt,
+  qiblaAngle,
+} from '../prayer'
 
 const DATE = new Date(2026, 5, 21, 12)
 
@@ -57,5 +66,31 @@ describe('angleDiff', () => {
     expect(angleDiff(0, 180)).toBeCloseTo(180)
     expect(angleDiff(90, 270)).toBeCloseTo(180)
     expect(angleDiff(45, 45)).toBeCloseTo(0)
+  })
+})
+
+describe('parseManualCoords', () => {
+  it('parses valid decimal coordinates including negative values', () => {
+    expect(parseManualCoords('21.4225', '39.8262')).toEqual({ lat: 21.4225, lng: 39.8262 })
+    expect(parseManualCoords(' -33.8688 ', '151.2093')).toEqual({ lat: -33.8688, lng: 151.2093 })
+    expect(parseManualCoords('0', '0')).toEqual({ lat: 0, lng: 0 })
+    expect(parseManualCoords('-90', '180')).toEqual({ lat: -90, lng: 180 })
+    expect(parseManualCoords('90', '-180')).toEqual({ lat: 90, lng: -180 })
+  })
+
+  it('accepts Arabic-Indic digits and decimal separator', () => {
+    expect(parseManualCoords('٢١٫٤٢٢٥', '٣٩٫٨٢٦٢')).toEqual({ lat: 21.4225, lng: 39.8262 })
+    expect(parseManualCoords('٣٠', '٣١')).toEqual({ lat: 30, lng: 31 })
+  })
+
+  it('rejects empty, non-numeric and out-of-range input', () => {
+    expect(parseManualCoords('', '39.8')).toBeNull()
+    expect(parseManualCoords('abc', '39.8')).toBeNull()
+    expect(parseManualCoords('21.4', '')).toBeNull()
+    expect(parseManualCoords('Infinity', '0')).toBeNull()
+    expect(parseManualCoords('90.01', '0')).toBeNull()
+    expect(parseManualCoords('-90.01', '0')).toBeNull()
+    expect(parseManualCoords('0', '180.01')).toBeNull()
+    expect(parseManualCoords('0', '-180.01')).toBeNull()
   })
 })
