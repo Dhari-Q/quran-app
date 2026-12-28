@@ -20,8 +20,12 @@ test.describe('home page', () => {
     expect(shortCount).toBeLessThan(114)
   })
 
-  test('☰ menu opens, closes on Escape, and navigates to sources', async ({ page }) => {
+  test('☰ menu opens, closes on Escape, and navigates to rights', async ({ page }) => {
     await page.goto('./')
+    const footerRights = page.locator('footer .footer-rights')
+    await expect(footerRights).toHaveText('حقوق المصادر')
+    await expect(footerRights).toHaveAttribute('href', /\/sources$/)
+
     const menuBtn = page.locator('.topbar .menu-btn')
     await menuBtn.click()
     const pop = page.locator('.topbar .menu-pop')
@@ -30,9 +34,9 @@ test.describe('home page', () => {
     await expect(pop).toHaveCount(0)
 
     await menuBtn.click()
-    await pop.getByRole('link', { name: /المصادر والتراخيص/ }).click()
+    await pop.getByRole('link', { name: /حقوق/ }).click()
     await expect(page).toHaveURL(/\/sources$/)
-    await expect(page.locator('.sources-page h2')).toContainText('المصادر والتراخيص')
+    await expect(page.locator('.sources-page h2')).toContainText('حقوق المصادر')
   })
 
   test('picks UI languages from the language list and returns to Arabic, keeping Arabic surah names', async ({

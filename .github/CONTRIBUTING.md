@@ -45,7 +45,7 @@
 
 - **قارئ**: أضِفه في `src/lib/audio.ts` (أو ما يقابله) مع رابط ملفات السورة الكاملة، وتأكد من العمل دون اتصال.
 - **تفسير**: أضِف البيانات في `public/data/` وسجّله في `src/components/TafsirPanel.tsx` و`scripts/fetch-data.mjs`،
-  مع **توثيق المصدر والترخيص** في README وصفحة المصادر.
+  مع **توثيق المصدر والترخيص** في README وصفحة حقوق المصادر.
 
 ## الأسلوب
 
@@ -85,7 +85,7 @@ Details in [Issue #1](https://github.com/dhariq/quran-app/issues/1).
 - **Reciter**: register the full-surah audio URLs and verify offline behavior.
 - **Tafsir**: add the data under `public/data/`, register it in `src/components/TafsirPanel.tsx`,
   `src/lib/translations.ts` (for translations) and the fetch scripts, and **document the source and license**
-  in the README and on the sources page (`src/pages/Sources.tsx`).
+  in the README and on the sources & rights page (`src/pages/Sources.tsx`).
 - **Tests**: add a Vitest test for logic changes (`src/**/__tests__/*.test.ts`) and cover UI flows in `e2e/`.
 
 ## Style

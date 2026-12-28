@@ -3,7 +3,7 @@ export const AR_adhkar = {
   'adhkar.docTitle': 'الأذكار — المصحف الشريف',
   'adhkar.title': 'الأذكار',
   'adhkar.sub':
-    'أذكار الصباح والمساء والنوم والاستيقاظ وبعد الصلاة وأذكار الحياة اليومية من السنة الصحيحة — تُصفَّر يومياً.',
+    'أذكار الصباح والمساء والنوم والاستيقاظ وبعد الصلاة وأذكار الحياة اليومية من حصن المسلم وأدلته — تُصفَّر يومياً.',
   'adhkar.morning': 'أذكار الصباح',
   'adhkar.evening': 'أذكار المساء',
   'adhkar.wake': 'أذكار الاستيقاظ',
@@ -25,7 +25,7 @@ export const EN_adhkar: Record<keyof typeof AR_adhkar, string> = {
   'adhkar.docTitle': 'Adhkar — The Noble Quran',
   'adhkar.title': 'Adhkar',
   'adhkar.sub':
-    'Morning, evening, waking-up, sleep, after-prayer and everyday adhkar from authentic Sunnah — counters reset daily.',
+    'Morning, evening, waking-up, sleep, after-prayer and everyday adhkar from Hisn al-Muslim with brief references — counters reset daily.',
   'adhkar.morning': 'Morning adhkar',
   'adhkar.evening': 'Evening adhkar',
   'adhkar.wake': 'Waking-up adhkar',

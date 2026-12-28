@@ -17,14 +17,11 @@ const ALQURAN_CLOUD: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcAlquran
 const QURAN_ENC: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcQuranEnc', url: 'https://quranenc.com' }
 
 const TAFSIR_META: Record<string, TafsirMeta> = {
-  tabari: { ...QURAN_COM, noteKey: 'sources.tafsirNoteTabari' },
   qurtubi: { ...QURAN_COM, noteKey: 'sources.tafsirNoteQurtubi' },
   ibnkathir: { ...QURAN_COM, noteKey: 'sources.tafsirNoteIbnkathir' },
   saadi: { ...QURAN_COM, noteKey: 'sources.tafsirNoteSaadi' },
   muyassar: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteMuyassar' },
-  jalalayn: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteJalalayn' },
   baghawi: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteBaghawi' },
-  waseet: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteWaseet' },
   ...Object.fromEntries(
     TRANSLATED_TAFSIRS.map((tf) => [
       tf.slug,
@@ -37,6 +34,38 @@ const TAFSIR_META: Record<string, TafsirMeta> = {
     ]),
   ),
 }
+
+/** أسماء أصحاب الحقوق والجهات — تُعرض بخط صغير في بطاقة «أصحاب الحقوق» في آخر الصفحة */
+const RIGHTS_ROWS: Array<{ labelKey: DictKey; names: string }> = [
+  { labelKey: 'sources.quranTitle', names: 'Tanzil.net (مشروع تنزيل) · alquran.cloud (Islamic Network)' },
+  {
+    labelKey: 'sources.tafsirTitle',
+    names:
+      'إسماعيل بن عمر بن كثير · عبد الرحمن بن ناصر السعدي · مجمع الملك فهد لطباعة المصحف الشريف · أبو عبد الله القرطبي · البغوي · مركز تفسير للدراسات القرآنية · QuranEnc · quran.com · alquran.cloud',
+  },
+  {
+    labelKey: 'sources.transTitle',
+    names:
+      'Saheeh International · فتح محمد جالندھری · মুহিউদ্দীন খান (Muhiuddin Khan) · Kementerian Agama RI (Kemenag) · Muhammad Hamidullah · Julio Cortés · Diyanet İşleri Başkanlığı · Elmir Kuliev · Abdullah Basmeih · alquran.cloud',
+  },
+  {
+    labelKey: 'sources.reciteTitle',
+    names:
+      'مشاري العفاسي · عبد الباسط عبد الصمد · محمود خليل الحصري · محمد صديق المنشاوي · عبد الرحمن السديس · أبو بكر الشاطري · ماهر المعيقلي · ياسر الدوسري · سعود الشريم · سعد الغامدي · quranicaudio.com · islamic.network · quran.com (QDC)',
+  },
+  { labelKey: 'sources.prayerTitle', names: 'Batoul Apps — adhan-js (MIT)' },
+  { labelKey: 'sources.adhkarTitle', names: 'سعيد بن علي بن وهف القحطاني — «حصن المسلم» · دار الوطن للنشر' },
+  {
+    labelKey: 'sources.fontsTitle',
+    names:
+      'Amiri & Amiri Quran — Khaled Hosny / Amiri Project · IBM Plex Sans Arabic — IBM · Fontsource · SIL Open Font License 1.1',
+  },
+  {
+    labelKey: 'sources.ossTitle',
+    names:
+      'React & React DOM — Meta Platforms, Inc. · React Router — Shopify · Vite & Vitest — VoidZero · TypeScript & Playwright — Microsoft · ESLint & Prettier — contributors · adhan-js — Batoul Apps',
+  },
+]
 
 export default function Sources() {
   const { t, dir } = useI18n()
@@ -187,6 +216,18 @@ export default function Sources() {
       <section className="feature-card source-card">
         <h3>⚖️ {t('sources.licenseTitle')}</h3>
         <p>{t('sources.licenseText')}</p>
+      </section>
+
+      <section className="feature-card source-card rights-card">
+        <h3>©️ {t('sources.rightsTitle')}</h3>
+        <p>{t('sources.rightsText')}</p>
+        <div className="rights-names">
+          {RIGHTS_ROWS.map((row) => (
+            <div key={row.labelKey}>
+              <b>{t(row.labelKey)}:</b> {row.names}
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   )

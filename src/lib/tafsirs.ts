@@ -6,7 +6,7 @@ import type { TafsirDef } from '../types'
  * ترجمات التفاسير المتاحة كاملة ومنشورة بشروط QuranEnc (QuranEnc terms):
  * - «التفسير المختصر» (Al-Mukhtasar) — مركز تفسير للدراسات القرآنية — بسبع لغات.
  * - «تيسير الكريم الرحمن» للسعدي — بترجماته الكاملة (الأردية والإندونيسية والتركية والروسية).
- * لا توجد ترجمات كاملة منشورة بشروط مفتوحة للتفاسير التراثية الثمانية نفسها،
+ * لا توجد ترجمات كاملة منشورة بشروط مفتوحة للتفاسير التراثية نفسها،
  * لذا لم تُستخدم ترجمات آلية ولا ناقصة. يجب أن تطابق قائمة الترجمات
  * scripts/fetch-translated-tafsirs.mjs.
  */
@@ -36,14 +36,6 @@ export const TAFSIRS: TafsirDef[] = [
     dir: 'rtl',
   },
   {
-    slug: 'tabari',
-    name: 'الطبري',
-    full: 'جامع البيان',
-    author: 'ابن جرير الطبري',
-    lang: 'ar',
-    dir: 'rtl',
-  },
-  {
     slug: 'qurtubi',
     name: 'القرطبي',
     full: 'الجامع لأحكام القرآن',
@@ -51,23 +43,7 @@ export const TAFSIRS: TafsirDef[] = [
     lang: 'ar',
     dir: 'rtl',
   },
-  {
-    slug: 'jalalayn',
-    name: 'الجلاليين',
-    full: 'تفسير الجلالين',
-    author: 'المحلي والسيوطي',
-    lang: 'ar',
-    dir: 'rtl',
-  },
   { slug: 'baghawi', name: 'البغوي', full: 'معالم التنزيل', author: 'البغوي', lang: 'ar', dir: 'rtl' },
-  {
-    slug: 'waseet',
-    name: 'الوسيط',
-    full: 'التفسير الوسيط',
-    author: 'وهبة الزحيلي',
-    lang: 'ar',
-    dir: 'rtl',
-  },
 
   // التفسير المختصر — سبع لغات
   {

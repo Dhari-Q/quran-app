@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('surah reader', () => {
-  test('shows ayahs, opens the tafsir panel, and loads Tabari per surah', async ({ page }) => {
+  test('shows ayahs, opens the tafsir panel, and loads Qurtubi per surah', async ({ page }) => {
     await page.goto('surah/1')
     await expect(page.locator('.ayah')).toHaveCount(7)
 
@@ -12,16 +12,12 @@ test.describe('surah reader', () => {
 
     const picker = panel.locator('.tafsir-picker').first()
     await expect(picker.locator('optgroup')).toHaveCount(2)
-    await expect(picker.locator('option')).toHaveCount(19)
-
-    await picker.selectOption('tabari')
-    await expect(picker).toHaveValue('tabari')
-    await expect(panel.locator('.tafsir-text')).toContainText('القول في تأويل', { timeout: 30_000 })
-    await expect(panel.locator('.tafsir-text')).toHaveAttribute('dir', 'rtl')
+    await expect(picker.locator('option')).toHaveCount(16)
 
     await picker.selectOption('qurtubi')
     await expect(picker).toHaveValue('qurtubi')
     await expect(panel.locator('.tafsir-text')).toContainText('اثنتا عشرة مسألة', { timeout: 30_000 })
+    await expect(panel.locator('.tafsir-text')).toHaveAttribute('dir', 'rtl')
 
     // translated tafsir: LTR English text, complete and attributed
     await picker.selectOption('mukhtasar-en')

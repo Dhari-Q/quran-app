@@ -33,14 +33,14 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
 | الرئيسية · Home | ترجمات المعاني · Translations |
 |---|---|
 | ![Home](docs/screenshots/home.png) | ![Translation of the meanings](docs/screenshots/translation.png) |
-| **تفسير الطبري · Tabari tafsir** | **تفسير المختصر بالإنجليزية · Translated tafsir (EN)** |
+| **تفسير القرطبي · Qurtubi tafsir** | **تفسير المختصر بالإنجليزية · Translated tafsir (EN)** |
 | ![Tafsir panel](docs/screenshots/tafsir.png) | ![Translated tafsir](docs/screenshots/tafsir-en.png) |
 | **البحث في التفاسير · Tafsir search** | **المصحف صفحة بصفحة · Page mushaf** |
 | ![Tafsir search](docs/screenshots/search-tafsir.png) | ![Mushaf page](docs/screenshots/mushaf.png) |
 | **أوقات الصلاة والقبلة · Prayer & qibla** | **فهرس الأجزاء · Juz index** |
 | ![Prayer times and qibla](docs/screenshots/prayer.png) | ![Juz index](docs/screenshots/juz.png) |
-| **العلامات المرجعية · Bookmarks** | **المصادر والتراخيص · Sources & licenses** |
-| ![Bookmarks](docs/screenshots/bookmarks.png) | ![Sources and licenses](docs/screenshots/sources.png) |
+| **العلامات المرجعية · Bookmarks** | **حقوق المصادر · Sources & rights** |
+| ![Bookmarks](docs/screenshots/bookmarks.png) | ![Sources and rights](docs/screenshots/sources.png) |
 
 > اللقطات مولَّدة آلياً من نسخة الإنتاج: `npm run build && npm run screenshots` —
 > Screenshots are generated automatically from the production build.
@@ -54,9 +54,9 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
 - **القرآن الكريم كاملاً** برواية حفص عن عاصم — ١١٤ سورة و٦٢٣٦ آية بخط عربي أنيق.
 - **المصحف صفحة بصفحة** (٦٠٤ صفحات) مع تحديد الآية، و**فهرس الأجزاء الثلاثين** (`/juz`) مع بداية كل جزء
   ونهايته وتقدّم القراءة فيه.
-- **١٩ تفسيراً من أهل السنة والجماعة** — لا غير:
-  - **٨ تفاسير عربية كلاسيكية**: الطبري، القرطبي، ابن كثير، السعدي، الميسر، الجلالين، البغوي، الوسيط —
-    مع بحث كامل داخل نصوصها، والطبري والقرطبي يُحمَّلان سورةً سورة عند الطلب.
+- **١٦ تفسيراً من أهل السنة والجماعة** — لا غير:
+  - **٥ تفاسير عربية**: ابن كثير، السعدي، الميسر، القرطبي، البغوي —
+    مع بحث كامل داخل نصوصها، والقرطبي يُحمَّل سورةً سورة عند الطلب.
   - **١١ ترجمة تفسيرية كاملة** (١١٤ سورة لكل لغة): «المختصر في تفسير القرآن الكريم» بالإنجليزية
     والفرنسية والإسبانية والإندونيسية والبنغالية والتركية والروسية (٧)، و«تيسير الكريم الرحمن» للسعدي
     بالأردية والإندونيسية والتركية والروسية (٤). جميعها منشورة وفق شروط **QuranEnc** (حفظ النص الأصلي
@@ -66,7 +66,7 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   البنغالية (Muhiuddin Khan) · الإندونيسية (Kemenag RI) · الفرنسية (Hamidullah) · الإسبانية (Cortés) ·
   التركية (Diyanet) · الروسية (Kuliev) · الملايوية (Basmeih) — تحت كل آية أو أسفل صفحة المصحف، والنص
   العربي هو الأصل دائماً.
-- **بحث شامل**: في نص القرآن، وفي **١٩ تفسيراً**، وفي كل ترجمة على حدة، ووضع **«جميع الترجمات»** الذي
+- **بحث شامل**: في نص القرآن، وفي **١٦ تفسيراً**، وفي كل ترجمة على حدة، ووضع **«جميع الترجمات»** الذي
   يجمع النتائج مع إسناد كل نتيجة إلى ترجمتها.
 - **٨ لغات لواجهة التطبيق**: العربية · الإنجليزية · الأردية · الإندونيسية · البنغالية · التركية ·
   الفرنسية · الإسبانية — قواميس **كاملة** (٣٨٤ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه RTL/LTR
@@ -77,7 +77,7 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   أبو بكر الشاطري · ماهر المعيقلي · ياسر الدوسري · سعود الشريم · سعد الغامدي.
 - **تنزيل صوت السورة للعمل دون اتصال** (زر ⬇) — استمع في أي مكان بلا إنترنت.
 - **ترقيات المشغّل**: سرعات (٠٫٧٥×–٢×)، مؤقّت نوم، تكرار الآية (١/٣/٥/∞)، وتكرار نطاق أ–ب.
-- **أذكار صحيحة**: الصباح والمساء، الاستيقاظ، النوم، ما بعد الصلاة، **وأذكار أخرى** (الطعام، الخلاء،
+- **أذكار من حصن المسلم وأدلته**: الصباح والمساء، الاستيقاظ، النوم، ما بعد الصلاة، **وأذكار أخرى** (الطعام، الخلاء،
   البيت والمسجد، السفر، الهم والغم، الاستغفار، الصلاة على النبي ﷺ، عيادة المريض، المطر) بعدّادات نقر
   وتصفير يومي.
 - **ورد يومي وختمة** (٣٠/٦٠/٩٠ يوماً): تُحسب الصفحات تلقائياً أثناء القراءة مع مخطط آخر ٧ أيام.
@@ -87,7 +87,9 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   لإظهارها.
 - **ملاحظات شخصية** محفوظة على جهازك فقط، مع بحث وتصفية وتصدير Markdown.
 - **صفحة العلامات المرجعية** (`/bookmarks`): كل آية حفظتها للرجوع السريع مع البحث والفتح المباشر والحذف.
-- **صفحة المصادر والتراخيص** (`/sources`): كل التفسير والترجمة والقارئ والرخصة بوضوح.
+- **صفحة حقوق المصادر** (`/sources`، ورابط صغير في التذييل): كل التفسير والترجمة والقارئ والرخصة بوضوح،
+  مع بطاقة **«أصحاب الحقوق والمصادر»** بأسمائهم بخط صغير للعزو والتقدير — وذكر الأسماء لا يُسقط حقوقهم
+  ولا يمنح ترخيصاً باستخدام محتواهم.
 - **واجهة مركّزة**: كل الخيارات الثانوية (البحث، حجم الخط، العلامة، التفسير، التلاوة، الانتقال لصفحة)
   داخل قائمة ☰ واحدة — لا شيء يزاحم نص القرآن.
 - **بطاقة آية للتصميم** (زر 🖼) جاهزة للمشاركة، ونسخ الآية ومشاركتها، **ورابط آية مباشر**
@@ -163,20 +165,22 @@ npm run smoke:live     # فحص مباشر بعد النشر (أو SMOKE_BASE=ht
   لذا لا تُرسل إشعارات بعد إغلاق التطبيق بالكامل على بعض الأنظمة (خصوصاً iOS).
 - التطبيق يقدّم رواية حفص عن عاصم؛ إضافة روايات أخرى (ورش، قالون، الدوري) تحتاج مصحفاً كاملاً وترقيم
   آيات وتخطيط صفحات خاصاً بها، وهي فكرة مستقبلية.
-- لا توجد ترجمات كاملة مفتوحة الرخصة للتفاسير الكلاسيكية الثمانية نفسها؛ لذلك قُدِّمت الترجمات الكاملة
+- لا توجد ترجمات كاملة مفتوحة الرخصة للتفاسير العربية الخمسة نفسها؛ لذلك قُدِّمت الترجمات الكاملة
   للمختصر والسعدي المذكورة أعلاه، ولم تُستخدم ترجمة آلية ولا نصوص ناقصة.
+- لم يُضمَّن تفسير الطبري لأن النص الرقمي المتاح لا يخلو من حواشي المحقق المحمية بحقوق ناشر، ولا يمكن
+  إزالتها بأمان دون فقد بعض المتن، فتُرك احتياطاً؛ ولا تُنشر تفاسير مخالفة لعقيدة أهل السنة والجماعة.
 
 ## 🗂 بنية المشروع
 
 ```
 quran-app/
 ├── public/
-│   ├── data/            # نص القرآن (حفص)، ١٩ تفسيراً (٨ عربية + ١١ مترجمة)، ٩ ترجمات، ٦٠٤ صفحات، توقيتات ١٠ قراء
+│   ├── data/            # نص القرآن (حفص)، ١٦ تفسيراً (٥ عربية + ١١ مترجمة)، ٩ ترجمات، ٦٠٤ صفحات، توقيتات ١٠ قراء
 │   ├── fonts/           # خطوط عربية محلية (تعمل دون اتصال)
 │   └── sw.js            # Service Worker: تخزين الهيكل والملفات والخطوط وبيانات القرآن للعمل دون اتصال
 ├── src/
-│   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات، الأجزاء
-│   ├── components/      # المشغّل الصوتي، لوحة التفسير (قائمة ١٩ تفسيراً + مقارنة)، الزخارف، القائمة ☰
+│   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، حقوق المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات، الأجزاء
+│   ├── components/      # المشغّل الصوتي، لوحة التفسير (قائمة ١٦ تفسيراً + مقارنة)، الزخارف، القائمة ☰
 │   ├── lib/             # البيانات، tafsirs.ts (سجل التفاسير)، translations.ts، البحث، التمييز، التخزين، الصلاة
 │   ├── i18n/            # ٨ قواميس واجهة كاملة (٣٨٤ مفتاحاً) ونظام اللغات والاحتياطي
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # اختبارات الوحدة (Vitest)
@@ -191,8 +195,8 @@ quran-app/
 
 - نص القرآن الكريم (حفص) وصفحات المصحف والترجمات: [alquran.cloud](https://alquran.cloud) و
   [Tanzil](https://tanzil.net).
-- التفاسير العربية: [alquran.cloud](https://alquran.cloud) و[islamic.app](https://api.islamic.app)
-  (الطبري والقرطبي وابن كثير والسعدي) — تُخزَّن سورةً سورة حيث يلزم.
+- التفاسير العربية: [alquran.cloud](https://alquran.cloud) (الميسر والبغوي) و[islamic.app](https://api.islamic.app)
+  (القرطبي وابن كثير والسعدي) — يُخزَّن القرطبي سورةً سورة.
 - التفاسير المترجمة الكاملة: [QuranEnc](https://quranenc.com) عبر مرآة
   [spa5k/tafsir_api](https://github.com/spa5k/tafsir_api) المثبّتة على الإصدار `v1.4.0` — منشورة وفق
   شروط QuranEnc التي تسمح بالنشر والتضمين مع حفظ النص الأصلي والإسناد إلى `quranenc.com`.
@@ -200,7 +204,7 @@ quran-app/
 - توقيتات الكلمات أثناء التلاوة: منصة [quran.com](https://quran.com) (QDC) — تُخزَّن محلياً للعمل دون اتصال.
 - مواقيت الصلاة والقبلة: مكتبة `adhan` (MIT).
 - الخطوط: [Fontsource](https://fontsource.org) — محفوظة محلياً.
-- القائمة الكاملة بالمؤلفين والتراخيص داخل التطبيق في صفحة **المصادر** (`/sources`).
+- القائمة الكاملة بالمؤلفين والتراخيص وأصحاب الحقوق داخل التطبيق في صفحة **حقوق المصادر** (`/sources`).
 
 ## 🤝 المساهمون
 
@@ -211,6 +215,9 @@ quran-app/
 ## 📜 الرخصة
 
 [MIT](LICENSE) — رُخصّت **لوجه الله** لتعمل فيها الخير بلا استثناء · Licensed **for the sake of Allah** (MIT).
+
+> نصوص القرآن والتفاسير والترجمات والتلاوات تبقى حقوقاً لأصحابها ومصادرها؛ وذكر أسمائهم في صفحة
+> **حقوق المصادر** للعزو والتقدير فقط، ولا يُسقط حقاً ولا يمنح ترخيصاً.
 
 > **﴿ وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ﴾** — إن كان هذا المشروع نفعك، فادعُ لمن كتبه.
 
@@ -223,9 +230,9 @@ quran-app/
 - **Complete Quran** (Hafs 'an Asim) — 114 surahs, 6,236 ayahs with elegant Arabic typography.
 - **Page-by-page mushaf** like printed mushafs (604 pages) with ayah-level selection, plus a **30-juz
   index** (`/juz`) with each juz's start, end and reading progress.
-- **19 Ahl al-Sunnah wal-Jama'ah tafsirs** — nothing else:
-  - **8 classical Arabic tafsirs**: Tabari, Qurtubi, Ibn Kathir, Sa'di, Muyassar, Jalalayn, Baghawi,
-    Waseet — with **full-text search inside them**; Tabari and Qurtubi are fetched surah-by-surah on demand.
+- **16 Ahl al-Sunnah wal-Jama'ah tafsirs** — nothing else:
+  - **5 Arabic tafsirs**: Ibn Kathir, Sa'di, Muyassar, Qurtubi, Baghawi — with **full-text search inside
+    them**; Qurtubi is fetched surah-by-surah on demand.
   - **11 complete translated tafsir editions** (all 114 surahs): *Al-Mukhtasar* in English, French,
     Spanish, Indonesian, Bengali, Turkish and Russian (7), and *As-Sa'di* in Urdu, Indonesian, Turkish
     and Russian (4). All published under the **QuranEnc** terms (original text preserved, source cited
@@ -235,7 +242,7 @@ quran-app/
   Bengali (Muhiuddin Khan), Indonesian (Kemenag RI), French (Hamidullah), Spanish (Cortés), Turkish
   (Diyanet), Russian (Kuliev), Malay (Basmeih) — shown under each ayah or below the mushaf page;
   the Arabic text is always the original.
-- **Full-text search** across the Quran, **inside all 19 tafsirs**, inside each translation, and an
+- **Full-text search** across the Quran, **inside all 16 tafsirs**, inside each translation, and an
   **"All translations"** mode that merges hits with per-hit attribution.
 - **8 UI languages** — Arabic, English, Urdu, Indonesian, Bengali, Turkish, French and Spanish — with
   **complete dictionaries** (384 keys each), picked from a dropdown, automatic RTL/LTR layout. Quran
@@ -247,9 +254,9 @@ quran-app/
 - **Offline recitation audio**: the ⬇ button saves a whole surah on the device — listen anywhere without
   internet.
 - **Player upgrades**: playback speed (0.75×–2×), sleep timer, ayah repeat (1/3/5/∞) and A–B range repeat.
-- **Authentic adhkar**: morning, evening, waking-up, sleep and after-prayer remembrances from the Sunnah,
-  **plus everyday adhkar** (food, restroom, home & mosque, travel, worry & grief, istighfar, salawat,
-  visiting the sick, rain) with tap counters and daily reset.
+- **Adhkar from Hisn al-Muslim with brief references**: morning, evening, waking-up, sleep and
+  after-prayer remembrances, **plus everyday adhkar** (food, restroom, home & mosque, travel, worry &
+  grief, istighfar, salawat, visiting the sick, rain) with tap counters and daily reset.
 - **Daily wird & khatma** (30/60/90 days): pages counted automatically as you read, with a last-7-days chart.
 - **Prayer times & qibla** computed on-device offline (10 calculation methods including Umm al-Qura)
   with a **prayer-time notification** while the app is open (or installed in the background where the
@@ -258,7 +265,10 @@ quran-app/
   word to reveal it.
 - **Personal ayah notes** stored only on your device, with search/filter and Markdown export.
 - **Bookmarks page** (`/bookmarks`): every saved ayah for quick return, with search, direct open and remove.
-- **Sources & licenses page** (`/sources`): every tafsir, translation, reciter and license listed transparently.
+- **Sources & rights page** (`/sources`, plus a tiny footer link): every tafsir, translation, reciter and
+  license listed transparently, with a dedicated **Rights holders & sources** card naming them in a very
+  small font for attribution only — listing names neither waives their rights nor grants a licence to
+  reuse their content.
 - **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir, recitation,
   page jump) is tucked into one ☰ menu — nothing competes with the Quran text.
 - **Ayah image card** (🖼 button) ready to share, ayah copy & share, and a **direct ayah link**
@@ -334,21 +344,24 @@ open a Pull Request (or an Issue to propose an idea first).
   some platforms (notably iOS).
 - The app ships the Hafs 'an Asim riwaya; adding other qira'at (Warsh, Qalun, Durri) needs its own
   complete Quran text, ayah numbering and page layout and remains a future idea.
-- Complete openly licensed translations of the 8 classical tafsirs themselves do not exist; the
-  complete Al-Mukhtasar and As-Sa'di translations listed above are provided instead, with no machine
-  or partial translations.
+- Complete openly licensed translations of the 5 Arabic tafsirs themselves do not exist; the complete
+  Al-Mukhtasar and As-Sa'di translations listed above are provided instead, with no machine or partial
+  translations.
+- Tabari is not included: the available digital text carries copyrighted editor footnotes that cannot be
+  reliably stripped without risking the matn, so it was omitted out of caution; tafsirs outside Ahl
+  al-Sunnah wal-Jama'ah are never included.
 
 ## 🗂 Project structure
 
 ```
 quran-app/
 ├── public/
-│   ├── data/            # Quran text (Hafs), 19 tafsirs (8 Arabic + 11 translated), 9 translations, 604 pages, 10 reciters' timings
+│   ├── data/            # Quran text (Hafs), 16 tafsirs (5 Arabic + 11 translated), 9 translations, 604 pages, 10 reciters' timings
 │   ├── fonts/           # Local Arabic fonts (offline-ready)
 │   └── sw.js            # Service worker: precaches shell, bundles, fonts and core Quran data for offline use
 ├── src/
-│   ├── pages/           # Home, Reader, page mushaf, Search, Sources, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz
-│   ├── components/      # Audio player, tafsir panel (19-tafsir picker + compare), ornaments, ☰ menu
+│   ├── pages/           # Home, Reader, page mushaf, Search, Sources & rights, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz
+│   ├── components/      # Audio player, tafsir panel (16-tafsir picker + compare), ornaments, ☰ menu
 │   ├── lib/             # Data loading, tafsirs.ts registry, translations.ts, search, karaoke, storage, prayer
 │   ├── i18n/            # 8 complete UI dictionaries (384 keys each) and the language/fallback system
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # unit tests (Vitest)
@@ -363,8 +376,8 @@ quran-app/
 
 - Quran text (Hafs), mushaf pages and translations: [alquran.cloud](https://alquran.cloud) and
   [Tanzil](https://tanzil.net).
-- Arabic tafsirs: [alquran.cloud](https://alquran.cloud) and [islamic.app](https://api.islamic.app)
-  (Tabari, Qurtubi, Ibn Kathir, Sa'di) — stored surah-by-surah where needed.
+- Arabic tafsirs: [alquran.cloud](https://alquran.cloud) (Muyassar, Baghawi) and
+  [islamic.app](https://api.islamic.app) (Qurtubi, Ibn Kathir, Sa'di) — Qurtubi is stored surah-by-surah.
 - Complete translated tafsirs: [QuranEnc](https://quranenc.com) via the pinned
   [spa5k/tafsir_api](https://github.com/spa5k/tafsir_api) mirror (`v1.4.0`) — published under the
   QuranEnc terms that allow publishing and embedding while preserving the original text and citing
@@ -373,7 +386,8 @@ quran-app/
 - Word-by-word timings: [quran.com](https://quran.com) (QDC) — stored locally for offline use.
 - Prayer times & qibla: the `adhan` library (MIT).
 - Fonts: [Fontsource](https://fontsource.org) — stored locally.
-- The full list of authors and licenses is inside the app on the **Sources** page (`/sources`).
+- The full list of authors, licenses and rights holders is inside the app on the **Sources & rights**
+  page (`/sources`).
 
 ## 🤝 Contributors
 
@@ -384,3 +398,7 @@ quran-app/
 ## 📜 License
 
 [MIT](LICENSE) — licensed **for the sake of Allah** to do good without restriction.
+
+> Quran text, tafsirs, translations and recitations remain the property of their respective rights
+> holders and sources; naming them on the **Sources & rights** page is attribution only and neither
+> waives their rights nor grants a licence.

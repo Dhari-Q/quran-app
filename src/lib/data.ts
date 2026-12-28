@@ -8,10 +8,9 @@ export const TAFSIR_REPEAT = '↩'
 
 /**
  * التفاسير المخزّنة مقسّمة لكل سورة تحت data/tafsir/<slug>/<n>.json وتُجلب عند الحاجة فقط:
- * الطبري والقرطبي + جميع ترجمات التفاسير (١٦ تفسيراً مقسّماً).
+ * القرطبي + جميع ترجمات التفاسير (١٢ تفسيراً مقسّماً).
  */
 const SPLIT_TAFSIRS = new Set([
-  'tabari',
   'qurtubi',
   'mukhtasar-en',
   'mukhtasar-fr',

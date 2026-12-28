@@ -1,5 +1,5 @@
 /* جلب التفاسير الكبرى من api.islamic.app (المصدر: quran.com) وتحويلها لملفات لكل سورة.
-   التفاسير: ابن كثير · السعدي · الطبري · القرطبي
+   التفاسير: ابن كثير · السعدي · القرطبي
    الاستخدام: node scripts/fetch-dump-tafsirs.mjs [slug ...]
 */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -9,7 +9,6 @@ import { DATA, ROOT, writeTafsir } from './tafsir-store.mjs'
 const SOURCES = [
   { slug: 'ibnkathir', src: 'https://api.islamic.app/v1/quran/tafsirs/ar-tafsir-ibn-kathir' },
   { slug: 'saadi', src: 'https://api.islamic.app/v1/quran/tafsirs/ar-tafseer-al-saddi' },
-  { slug: 'tabari', src: 'https://api.islamic.app/v1/quran/tafsirs/ar-tafsir-al-tabari' },
   { slug: 'qurtubi', src: 'https://api.islamic.app/v1/quran/tafsirs/ar-tafseer-al-qurtubi' },
 ]
 

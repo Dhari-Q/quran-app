@@ -25,7 +25,7 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'app.bookmarksTitle': 'আয়াতে আপনার বুকমার্ক',
   'app.juzIndex': '📑 পারা সূচিপত্র',
   'app.juzIndexTitle': 'ত্রিশ পারার সূচিপত্র',
-  'app.sources': '📚 সূত্র ও লাইসেন্স',
+  'app.sources': '⚖️ অধিকার',
   'app.langSwitchTo': '{lang} ভাষায় বদলান',
   'app.langMenu': 'ভাষা',
   'app.footerText': 'কুরআনের পাঠ্য: আসিম থেকে হাফসের রিওয়াত · তাফসীর: {tafsirs}',
@@ -34,7 +34,8 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'app.surahDocTitle': '{name} — আল-কুরআনুল কারীম',
   'app.pageDocTitle': 'পৃষ্ঠা {n} — আল-কুরআনুল কারীম',
   'app.searchDocTitle': 'অনুসন্ধান — আল-কুরআনুল কারীম',
-  'app.sourcesDocTitle': 'সূত্র ও লাইসেন্স — আল-কুরআনুল কারীম',
+  'app.sourcesDocTitle': 'উৎস ও অধিকার — আল-কুরআনুল কারীম',
+  'app.footerRights': 'উৎস ও অধিকার',
   'app.loading': 'লোড হচ্ছে…',
 
   // home — সূচিপত্র (হোম) ও অনুসন্ধান পৃষ্ঠা
@@ -257,7 +258,8 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   // adhkar — আযকার
   'adhkar.docTitle': 'আযকার — আল-কুরআনুল কারীম',
   'adhkar.title': 'আযকার',
-  'adhkar.sub': 'সহীহ সুন্নাহ থেকে সকাল-সন্ধ্যা, ঘুম-জাগরণ, নামাযের পর ও দৈনন্দিন আযকার — গণনা প্রতিদিন রিসেট হয়।',
+  'adhkar.sub':
+    'সকাল-সন্ধ্যা, ঘুম-জাগরণ, নামাযের পর ও দৈনন্দিন আযকার হিসনুল মুসলিম ও সংক্ষিপ্ত রেফারেন্স থেকে — গণনা প্রতিদিন রিসেট হয়।',
   'adhkar.morning': 'সকালের আযকার',
   'adhkar.evening': 'সন্ধ্যার আযকার',
   'adhkar.wake': 'ঘুম থেকে জাগরণের আযকার',
@@ -358,8 +360,8 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'prayer.loading': 'হিসাব করা হচ্ছে…',
 
   // sources — সূত্র ও লাইসেন্স
-  'sources.title': '📚 সূত্র ও লাইসেন্স',
-  'sources.sub': 'কুরআনের পাঠ্য, তাফসীর, অনুবাদ ও তিলাওয়াতের উৎস এবং প্রত্যেকের অধিকার।',
+  'sources.title': '⚖️ উৎস ও অধিকার',
+  'sources.sub': 'কুরআনের পাঠ্য, তাফসীর, অনুবাদ ও তিলাওয়াতের উৎস এবং প্রত্যেকের অধিকার ও স্বত্বাধিকারী।',
   'sources.privacyTitle': 'আপনার গোপনীয়তা সুরক্ষিত',
   'sources.privacyText':
     'অ্যাপটি সম্পূর্ণ আপনার ব্রাউজারে চলে: কোনো অ্যাকাউন্ট, সার্ভার, ট্র্যাকিং বা বিজ্ঞাপন নেই। আপনার নোট, ওয়ার্দ ও সেটিংস আপনার ডিভাইসেই থাকে, আর আপনার অবস্থান শুধু নামাযের সময় ও কিবলা স্থানীয়ভাবে হিসাব করতেই ব্যবহৃত হয়।',
@@ -368,15 +370,12 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
     'আসিম থেকে হাফসের রিওয়ায়াতে উসমানি মুসহাফ (১১৪ সূরা — ৬,২৩৬ আয়াত)। সূত্র: Tanzil.net প্রকল্প, alquran.cloud API-এর মাধ্যমে।',
   'sources.tafsirTitle': 'তাফসীরসমূহ',
   'sources.tafsirText':
-    'আহলুস সুন্নাহ ওয়াল জামাআতের তাফসীরসমূহ; পাঠ্যগুলো তাদের লেখকদের। প্রধান তাফসীরগুলো (তাবারী ও কুরতুবী) সূরা অনুযায়ী সংরক্ষিত এবং শুধু খোলার সময় লোড হয়।',
-  'sources.tafsirNoteTabari': 'ধ্রুপদী — পাবলিক ডোমেইন',
+    'আহলুস সুন্নাহ ওয়াল জামাআতের তাফসীরসমূহ; পাঠ্যগুলো তাদের লেখকদের। প্রধান তাফসীর (কুরতুবী) সূরা অনুযায়ী সংরক্ষিত এবং শুধু খোলার সময় লোড হয়।',
   'sources.tafsirNoteQurtubi': 'ধ্রুপদী — পাবলিক ডোমেইন',
   'sources.tafsirNoteIbnkathir': 'ধ্রুপদী — পাবলিক ডোমেইন',
   'sources.tafsirNoteSaadi': 'ধ্রুপদী-সমকালীন — সর্বসাধারণের জন্য উন্মুক্ত',
   'sources.tafsirNoteMuyassar': 'বাদশাহ ফাহদ কমপ্লেক্স সংস্করণ',
-  'sources.tafsirNoteJalalayn': 'ধ্রুপদী — পাবলিক ডোমেইন',
   'sources.tafsirNoteBaghawi': 'ধ্রুপদী — পাবলিক ডোমেইন',
-  'sources.tafsirNoteWaseet': 'সমকালীন — শাইখ ওয়াহবা আল-যুহাইলি',
   'sources.tafsirNoteMukhtasar': 'আল-মুখতাসার — QuranEnc শর্তাবলি',
   'sources.tafsirNoteSaadiTranslated': 'আস-সাদী অনূদিত — QuranEnc শর্তাবলি',
   'sources.srcQuranCom': 'quran.com',
@@ -395,7 +394,7 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
     'adhan লাইব্রেরি (MIT লাইসেন্স) ব্যবহার করে নামাযের সময় ও কিবলার দিক আপনার ডিভাইসেই স্থানীয়ভাবে হিসাব করা হয় — আপনার অবস্থান কখনোই কোনো সার্ভারে পাঠানো হয় না।',
   'sources.adhkarTitle': 'আযকার',
   'sources.adhkarText':
-    'শাইখ সাঈদ ইবনে আলী ইবনে ওয়াহফ আল-কাহতানীর হিসনুল মুসলিম থেকে নির্বাচিত আযকার, সংক্ষিপ্ত রেফারেন্সসহ।',
+    'শাইখ সাঈদ ইবনে আলী ইবনে ওয়াহফ আল-কাহতানীর হিসনুল মুসলিম (দার আল-ওয়াতান প্রকাশনা) থেকে নির্বাচিত আযকার, সংক্ষিপ্ত রেফারেন্সসহ।',
   'sources.fontsTitle': 'ফন্ট',
   'sources.fontsText':
     'মুসহাফের জন্য Amiri Quran ও Amiri এবং ইন্টারফেসের জন্য IBM Plex Sans Arabic, Fontsource-এর মাধ্যমে — সবগুলো SIL Open Font License-এর অধীনে।',
@@ -404,7 +403,10 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
     'React, Vite, TypeScript ও React Router দিয়ে নির্মিত; Vitest ও Playwright দিয়ে পরীক্ষিত; কোডটি GitHub-এ MIT লাইসেন্সের অধীনে প্রকাশিত — মুসলিম ডেভেলপারদের অবদান রাখতে স্বাগতম।',
   'sources.licenseTitle': 'লাইসেন্স',
   'sources.licenseText':
-    'অ্যাপের কোড: MIT লাইসেন্স। কুরআনের পাঠ্য, তাফসীর, অনুবাদ ও তিলাওয়াত: অধিকার তাদের মালিক ও উপরে উল্লিখিত সূত্রগুলোর। আল্লাহর সন্তুষ্টির জন্য তৈরি — সদকায়ে জারিয়া, কোনো বিজ্ঞাপন বা অনুদান নেই।',
+    'অ্যাপের কোড: MIT লাইসেন্স। কুরআনের পাঠ্য, তাফসীর, অনুবাদ ও তিলাওয়াত: অধিকার তাদের মালিক ও উপরে উল্লিখিত সূত্রগুলোর; নাম উল্লেখ শুধু কৃতিত্বের জন্য, তা কোনো অধিকার বাতিল করে না এবং লাইসেন্সও দেয় না। আল্লাহর সন্তুষ্টির জন্য তৈরি — সদকায়ে জারিয়া, কোনো বিজ্ঞাপন বা অনুদান নেই।',
+  'sources.rightsTitle': 'স্বত্বাধিকারী ও উৎসসমূহ',
+  'sources.rightsText':
+    'অ্যাপে ব্যবহৃত স্বত্বাধিকারী ও উৎস প্রতিষ্ঠানগুলোর নাম, কৃতিত্ব ও Erkännande হিসেবে। এখানে নাম উল্লেখ তাদের অধিকার বাতিল করে না এবং ব্যবহারকারীকে তাদের কনটেন্ট ব্যবহারের লাইসেন্সও দেয় না।',
   'sources.github': 'GitHub-এ রিপোজিটরি',
 
   // tafsir — তাফসীর প্যানেল

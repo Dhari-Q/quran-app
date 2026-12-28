@@ -24,7 +24,7 @@ test.describe('search', () => {
     await page.getByRole('tab', { name: 'التفسير', exact: true }).click()
     const picker = page.locator('.search-tafsir-select select')
     await expect(picker.locator('optgroup')).toHaveCount(2)
-    await expect(picker.locator('option')).toHaveCount(19)
+    await expect(picker.locator('option')).toHaveCount(16)
     await picker.selectOption('muyassar')
 
     const input = page.locator('.search-wrap input[type="search"]')
@@ -36,8 +36,8 @@ test.describe('search', () => {
     expect(await hits.count()).toBeGreaterThan(5)
 
     // picking a split tafsir loads its 114 files with progress and re-indexes
-    await picker.selectOption('tabari')
-    await expect(hits.first()).toContainText('جامع البيان', { timeout: 90_000 })
+    await picker.selectOption('qurtubi')
+    await expect(hits.first()).toContainText('الجامع لأحكام القرآن', { timeout: 90_000 })
     await expect(page.locator('.search-count')).not.toBeEmpty()
 
     const href = await hits.first().getAttribute('href')
@@ -47,7 +47,7 @@ test.describe('search', () => {
     await expect(page).toHaveURL(/\?a=\d+&tafsir=1$/)
     const panel = page.locator('.tafsir-panel')
     await expect(panel).toHaveClass(/open/)
-    await expect(panel.locator('.tafsir-picker').first()).toHaveValue('tabari')
+    await expect(panel.locator('.tafsir-picker').first()).toHaveValue('qurtubi')
     await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
   })
 

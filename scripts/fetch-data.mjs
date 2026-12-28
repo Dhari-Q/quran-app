@@ -8,9 +8,7 @@ const FONTS_DIR = join(ROOT, 'public', 'fonts')
 
 const TAFSIRS = [
   { id: 'ar.muyassar', slug: 'muyassar' },
-  { id: 'ar.jalalayn', slug: 'jalalayn' },
   { id: 'ar.baghawi', slug: 'baghawi' },
-  { id: 'ar.waseet', slug: 'waseet' },
 ]
 
 const FONTS = [

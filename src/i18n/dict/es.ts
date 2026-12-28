@@ -26,7 +26,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'app.bookmarksTitle': 'Tus marcadores de aleyas',
   'app.juzIndex': '📑 Índice de yuz',
   'app.juzIndexTitle': 'Índice de los treinta yuz',
-  'app.sources': '📚 Fuentes y licencias',
+  'app.sources': '⚖️ Derechos',
   'app.langSwitchTo': 'Cambiar a {lang}',
   'app.langMenu': 'Idioma',
   'app.footerText': 'Texto del Corán en la narración de Hafs de Asim · Tafsires: {tafsirs}',
@@ -35,7 +35,8 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'app.surahDocTitle': '{name} — El Noble Corán',
   'app.pageDocTitle': 'Página {n} — El Noble Corán',
   'app.searchDocTitle': 'Búsqueda — El Noble Corán',
-  'app.sourcesDocTitle': 'Fuentes y licencias — El Noble Corán',
+  'app.sourcesDocTitle': 'Fuentes y derechos — El Noble Corán',
+  'app.footerRights': 'Fuentes y derechos',
   'app.loading': 'Cargando…',
 
   // home — página de índice (inicio) y búsqueda
@@ -319,7 +320,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'adhkar.docTitle': 'Adhkar — El Noble Corán',
   'adhkar.title': 'Adhkar',
   'adhkar.sub':
-    'Adhkar de la mañana, la tarde, al despertar, al dormir, después de la oración y de la vida cotidiana, procedentes de la Sunna auténtica — los contadores se reinician a diario.',
+    'Adhkar de la mañana, la tarde, al despertar, al dormir, después de la oración y de la vida cotidiana, procedentes de Hisn al-Muslim con referencias breves — los contadores se reinician a diario.',
   'adhkar.morning': 'Adhkar de la mañana',
   'adhkar.evening': 'Adhkar de la tarde',
   'adhkar.wake': 'Adhkar al despertar',
@@ -389,9 +390,9 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'juz.loading': 'Cargando el índice de yuz…',
 
   // sources — fuentes y licencias
-  'sources.title': '📚 Fuentes y licencias',
+  'sources.title': '⚖️ Fuentes y derechos',
   'sources.sub':
-    'De dónde proceden el texto del Corán, los tafsires, las traducciones y las recitaciones — y los derechos de cada parte.',
+    'De dónde proceden el texto del Corán, los tafsires, las traducciones y las recitaciones — y los derechos de cada parte y sus titulares.',
   'sources.privacyTitle': 'Tu privacidad está protegida',
   'sources.privacyText':
     'La aplicación funciona por completo en tu navegador: sin cuentas, sin servidores, sin rastreo y sin anuncios. Tus notas, tu wird y tus ajustes permanecen en tu dispositivo, y tu ubicación solo se usa localmente para calcular los horarios de oración y la alquibla.',
@@ -400,15 +401,12 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
     'El musaf otomano según la narración de Hafs de Asim (114 suras — 6236 aleyas). Fuente: proyecto Tanzil.net mediante la API de alquran.cloud.',
   'sources.tafsirTitle': 'Tafsires',
   'sources.tafsirText':
-    'Tafsires de la gente de la Sunna y la comunidad; sus textos pertenecen a sus autores. Los tafsires mayores (Tabari y Qurtubi) se almacenan por sura y se cargan solo al abrirlos.',
-  'sources.tafsirNoteTabari': 'Clásico — dominio público',
+    'Tafsires de la gente de la Sunna y la comunidad; sus textos pertenecen a sus autores. El tafsir mayor (Qurtubi) se almacena por sura y se carga solo al abrirlo.',
   'sources.tafsirNoteQurtubi': 'Clásico — dominio público',
   'sources.tafsirNoteIbnkathir': 'Clásico — dominio público',
   'sources.tafsirNoteSaadi': 'Clásico contemporáneo — disponible públicamente',
   'sources.tafsirNoteMuyassar': 'Edición del Complejo del Rey Fahd',
-  'sources.tafsirNoteJalalayn': 'Clásico — dominio público',
   'sources.tafsirNoteBaghawi': 'Clásico — dominio público',
-  'sources.tafsirNoteWaseet': 'Contemporáneo — del jeque Wahba al-Zuhayli',
   'sources.tafsirNoteMukhtasar': 'Al-Mukhtasar — condiciones de QuranEnc',
   'sources.tafsirNoteSaadiTranslated': "As-Sa'di (traducido) — condiciones de QuranEnc",
   'sources.srcQuranCom': 'quran.com',
@@ -427,7 +425,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
     'Los horarios de oración y la dirección de la alquibla se calculan localmente en tu dispositivo con la biblioteca adhan (licencia MIT) — tu ubicación nunca se envía a ningún servidor.',
   'sources.adhkarTitle': 'Adhkar',
   'sources.adhkarText':
-    'Selección de Hisn al-Muslim del jeque Saíd ibn Ali ibn Wahf al-Qahtani, con referencias breves.',
+    'Selección de Hisn al-Muslim del jeque Saíd ibn Ali ibn Wahf al-Qahtani (Dar al-Watan Publishing), con referencias breves.',
   'sources.fontsTitle': 'Fuentes tipográficas',
   'sources.fontsText':
     'Amiri Quran y Amiri (para el musaf) e IBM Plex Sans Arabic (para la interfaz) mediante Fontsource — todas bajo la licencia SIL Open Font License.',
@@ -436,6 +434,9 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
     'Creada con React, Vite, TypeScript y React Router; probada con Vitest y Playwright; el código se publica bajo la licencia MIT en GitHub — los desarrolladores musulmanes son bienvenidos a contribuir.',
   'sources.licenseTitle': 'Licencia',
   'sources.licenseText':
-    'Código de la aplicación: licencia MIT. Texto del Corán, tafsires, traducciones y recitaciones: los derechos pertenecen a sus titulares y a las fuentes indicadas arriba. Hecha por la causa de Alá — caridad continua, sin anuncios ni donaciones.',
+    'Código de la aplicación: licencia MIT. Texto del Corán, tafsires, traducciones y recitaciones: los derechos pertenecen a sus titulares y a las fuentes indicadas arriba; nombrarlos es solo atribución y no renuncia a sus derechos ni concede una licencia. Hecha por la causa de Alá — caridad continua, sin anuncios ni donaciones.',
+  'sources.rightsTitle': 'Titulares de derechos y fuentes',
+  'sources.rightsText':
+    'Nombres de los titulares de derechos y organizaciones de origen utilizadas en la aplicación, a efectos de atribución y crédito. Mencionarlos aquí no renuncia a sus derechos ni concede a los usuarios una licencia para reutilizar su contenido.',
   'sources.github': 'Repositorio en GitHub',
 }

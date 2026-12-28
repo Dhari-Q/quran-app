@@ -63,9 +63,9 @@ async function shot(page, name) {
   await ctx.close()
 }
 
-// 3) لوحة التفسير (جامع البيان للطبري)
+// 3) لوحة التفسير (الجامع لأحكام القرآن للقرطبي)
 {
-  const { ctx, page } = await open({ tafsir: 'tabari' })
+  const { ctx, page } = await open({ tafsir: 'qurtubi' })
   await page.goto(`${BASE}surah/1?a=1&tafsir=1`)
   await page.locator('.tafsir-panel.open .tafsir-text').waitFor()
   await page.waitForFunction(() => (document.querySelector('.tafsir-text')?.textContent ?? '').length > 100)
@@ -160,12 +160,12 @@ async function shot(page, name) {
   await ctx.close()
 }
 
-// 9) sources & licenses
+// 9) rights & sources
 {
   const { ctx, page } = await open()
   await page.goto(`${BASE}sources`)
   await page.locator('.source-card').first().waitFor()
-  await page.waitForFunction(() => document.querySelectorAll('.source-card').length === 10)
+  await page.waitForFunction(() => document.querySelectorAll('.source-card').length === 11)
   await shot(page, 'sources.png')
   await ctx.close()
 }

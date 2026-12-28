@@ -26,7 +26,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'app.bookmarksTitle': 'Vos signets sur les versets',
   'app.juzIndex': '📑 Index des juz',
   'app.juzIndexTitle': 'Index des trente juz',
-  'app.sources': '📚 Sources et licences',
+  'app.sources': '⚖️ Droits',
   'app.langSwitchTo': 'Passer en {lang}',
   'app.langMenu': 'Langue',
   'app.footerText': "Texte du Coran selon la riwaya Hafs 'an 'Asim · Tafsirs : {tafsirs}",
@@ -35,7 +35,8 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'app.surahDocTitle': '{name} — Le Noble Coran',
   'app.pageDocTitle': 'Page {n} — Le Noble Coran',
   'app.searchDocTitle': 'Recherche — Le Noble Coran',
-  'app.sourcesDocTitle': 'Sources et licences — Le Noble Coran',
+  'app.sourcesDocTitle': 'Sources et droits — Le Noble Coran',
+  'app.footerRights': 'Sources et droits',
   'app.loading': 'Chargement…',
 
   // home — page d'index (accueil) et recherche
@@ -319,7 +320,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'adhkar.docTitle': 'Adhkar — Le Noble Coran',
   'adhkar.title': 'Adhkar',
   'adhkar.sub':
-    "Adhkar du matin et du soir, du réveil et du coucher, d'après la prière et du quotidien, issus de la Sunna authentique — les compteurs se réinitialisent chaque jour.",
+    "Adhkar du matin et du soir, du réveil et du coucher, d'après la prière et du quotidien, issus de Hisn al-Muslim avec de brèves références — les compteurs se réinitialisent chaque jour.",
   'adhkar.morning': 'Adhkar du matin',
   'adhkar.evening': 'Adhkar du soir',
   'adhkar.wake': 'Adhkar du réveil',
@@ -391,9 +392,9 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'juz.loading': "Chargement de l'index des juz…",
 
   // sources — sources et licences
-  'sources.title': '📚 Sources et licences',
+  'sources.title': '⚖️ Sources et droits',
   'sources.sub':
-    "D'où proviennent le texte du Coran, les tafsirs, les traductions et les récitations — et les droits de chaque partie.",
+    "D'où proviennent le texte du Coran, les tafsirs, les traductions et les récitations — et les droits de chaque partie et de leurs titulaires.",
   'sources.privacyTitle': 'Votre vie privée est préservée',
   'sources.privacyText':
     "L'application fonctionne entièrement dans votre navigateur : aucun compte, aucun serveur, aucun suivi, aucune publicité. Vos notes, votre wird et vos paramètres restent sur votre appareil, et votre position est utilisée uniquement en local pour calculer les horaires de prière et la qibla.",
@@ -402,15 +403,12 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
     "Le mushaf ottoman en riwaya Hafs 'an 'Asim (114 sourates — 6 236 versets). Source : projet Tanzil (Tanzil.net) via l'API alquran.cloud.",
   'sources.tafsirTitle': 'Tafsirs',
   'sources.tafsirText':
-    "Tafsirs de Ahl al-Sunnah wal-Jama'ah ; leurs textes appartiennent à leurs auteurs. Les grands tafsirs (Tabari et Qurtubi) sont stockés par sourate et chargés uniquement lorsqu'on les ouvre.",
-  'sources.tafsirNoteTabari': 'Classique — domaine public',
+    "Tafsirs de Ahl al-Sunnah wal-Jama'ah ; leurs textes appartiennent à leurs auteurs. Le grand tafsir (Qurtubi) est stocké par sourate et chargé uniquement lorsqu'on l'ouvre.",
   'sources.tafsirNoteQurtubi': 'Classique — domaine public',
   'sources.tafsirNoteIbnkathir': 'Classique — domaine public',
   'sources.tafsirNoteSaadi': 'Classique et contemporain — accessible au public',
   'sources.tafsirNoteMuyassar': 'Édition du complexe du roi Fahd',
-  'sources.tafsirNoteJalalayn': 'Classique — domaine public',
   'sources.tafsirNoteBaghawi': 'Classique — domaine public',
-  'sources.tafsirNoteWaseet': 'Contemporain — de Cheikh Wahbah al-Zouhayli',
   'sources.tafsirNoteMukhtasar': 'Al-Mukhtasar — conditions QuranEnc',
   'sources.tafsirNoteSaadiTranslated': "As-Sa'di (traduit) — conditions QuranEnc",
   'sources.srcQuranCom': 'quran.com',
@@ -429,7 +427,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
     "Les horaires de prière et la direction de la qibla sont calculés localement sur votre appareil à l'aide de la bibliothèque adhan (licence MIT) — votre position n'est jamais envoyée à aucun serveur.",
   'sources.adhkarTitle': 'Adhkar',
   'sources.adhkarText':
-    "Sélections issues de Hisn al-Muslim de Cheikh Sa'id ibn Ali ibn Wahf al-Qahtani, avec de brèves références.",
+    "Sélections issues de Hisn al-Muslim de Cheikh Sa'id ibn Ali ibn Wahf al-Qahtani (Dar al-Watan Publishing), avec de brèves références.",
   'sources.fontsTitle': 'Polices de caractères',
   'sources.fontsText':
     "Les polices Amiri Quran et Amiri (pour le mushaf) ainsi qu'IBM Plex Sans Arabic (pour l'interface) via Fontsource — toutes sous licence SIL Open Font License.",
@@ -438,6 +436,9 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
     'Construit avec React, Vite, TypeScript et React Router ; testé avec Vitest et Playwright ; le code est publié sous licence MIT sur GitHub — les développeurs musulmans sont invités à contribuer.',
   'sources.licenseTitle': 'Licence',
   'sources.licenseText':
-    "Code de l'application : licence MIT. Textes du Coran, tafsirs, traductions et récitations : leurs droits appartiennent à leurs propriétaires et aux sources indiquées ci-dessus. Réalisé pour l'agrément d'Allah — aumône continue, sans publicité ni dons.",
+    "Code de l'application : licence MIT. Textes du Coran, tafsirs, traductions et récitations : leurs droits appartiennent à leurs propriétaires et aux sources indiquées ci-dessus ; les nommer relève uniquement de l'attribution et ne renonce pas à leurs droits ni n'accorde de licence. Réalisé pour l'agrément d'Allah — aumône continue, sans publicité ni dons.",
+  'sources.rightsTitle': 'Titulaires des droits et sources',
+  'sources.rightsText':
+    "Noms des titulaires de droits et des organismes sources utilisés dans l'application, à titre d'attribution et de crédit. Leur mention ici ne renonce pas à leurs droits et n'accorde pas aux utilisateurs de licence pour réutiliser leur contenu.",
   'sources.github': 'Dépôt GitHub',
 }

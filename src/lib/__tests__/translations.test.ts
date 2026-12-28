@@ -52,10 +52,10 @@ describe('translations registry', () => {
 })
 
 describe('data catalog', () => {
-  it('registers 19 tafsirs (8 Arabic + 11 translated), 10 reciters, and split tafsir flags', () => {
-    expect(TAFSIRS).toHaveLength(19)
-    expect(new Set(TAFSIRS.map((t) => t.slug)).size).toBe(19)
-    expect(TAFSIRS.filter((t) => t.lang === 'ar')).toHaveLength(8)
+  it('registers 16 tafsirs (5 Arabic + 11 translated), 10 reciters, and split tafsir flags', () => {
+    expect(TAFSIRS).toHaveLength(16)
+    expect(new Set(TAFSIRS.map((t) => t.slug)).size).toBe(16)
+    expect(TAFSIRS.filter((t) => t.lang === 'ar')).toHaveLength(5)
     expect(TRANSLATED_TAFSIRS).toHaveLength(11)
     for (const tf of TAFSIRS) {
       expect(['rtl', 'ltr']).toContain(tf.dir)
@@ -63,7 +63,6 @@ describe('data catalog', () => {
       else expect(tf.dir).toBe(tf.lang === 'ur' ? 'rtl' : 'ltr')
     }
     expect(TAFSIRS.filter((t) => isSplitTafsir(t.slug)).map((t) => t.slug)).toEqual([
-      'tabari',
       'qurtubi',
       ...TRANSLATED_TAFSIRS.map((t) => t.slug),
     ])
@@ -140,7 +139,7 @@ describe('data catalog', () => {
   })
 
   it('split tafsir files are arrays and real text is present', () => {
-    for (const slug of ['tabari', 'qurtubi']) {
+    for (const slug of ['qurtubi']) {
       let realAyahs = 0
       for (let s = 1; s <= 114; s++) {
         const arr = readJson(resolve(PUBLIC, 'tafsir', slug, `${s}.json`)) as string[]

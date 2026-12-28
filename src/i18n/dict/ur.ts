@@ -26,7 +26,7 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'app.bookmarksTitle': 'آیات پر آپ کے بک مارکس',
   'app.juzIndex': '📑 پاروں کی فہرست',
   'app.juzIndexTitle': 'تیس پاروں کی فہرست',
-  'app.sources': '📚 ذرائع اور لائسنس',
+  'app.sources': '⚖️ حقوق',
   'app.langSwitchTo': '{lang} میں تبدیل کریں',
   'app.langMenu': 'زبان',
   'app.footerText': 'قرآنی متن: روایت حفص عن عاصم · تفاسیر: {tafsirs}',
@@ -35,7 +35,8 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'app.surahDocTitle': '{name} — قرآن کریم',
   'app.pageDocTitle': 'صفحہ {n} — قرآن کریم',
   'app.searchDocTitle': 'تلاش — قرآن کریم',
-  'app.sourcesDocTitle': 'ذرائع اور لائسنس — قرآن کریم',
+  'app.sourcesDocTitle': 'حقوقِ مصادر — قرآن کریم',
+  'app.footerRights': 'حقوقِ مصادر',
   'app.loading': 'لوڈ ہو رہا ہے…',
 
   // home — فہرست (ہوم) اور تلاش کے صفحات
@@ -316,7 +317,7 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'adhkar.docTitle': 'اذکار — قرآن کریم',
   'adhkar.title': 'اذکار',
   'adhkar.sub':
-    'صبح و شام، سونے اور جاگنے، نماز کے بعد اور روزمرہ زندگی کے اذکار صحیح سنت سے — شمار روزانہ دوبارہ شروع ہو جاتے ہیں۔',
+    'صبح و شام، سونے اور جاگنے، نماز کے بعد اور روزمرہ زندگی کے اذکار حصن المسلم اور مختصر تخریج سے — شمار روزانہ دوبارہ شروع ہو جاتے ہیں۔',
   'adhkar.morning': 'صبح کے اذکار',
   'adhkar.evening': 'شام کے اذکار',
   'adhkar.wake': 'جاگنے کے اذکار',
@@ -386,8 +387,8 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'juz.loading': 'پاروں کی فہرست لوڈ ہو رہی ہے…',
 
   // sources — ذرائع اور لائسنس
-  'sources.title': '📚 ذرائع اور لائسنس',
-  'sources.sub': 'قرآن کا متن، تفاسیر، تراجم اور تلاوتیں کہاں سے آتے ہیں — اور ہر فریق کے حقوق۔',
+  'sources.title': '⚖️ حقوقِ مصادر',
+  'sources.sub': 'قرآن کا متن، تفاسیر، تراجم اور تلاوتیں کہاں سے آتے ہیں — اور ہر فریق کے حقوق اور ان کے حق دار۔',
   'sources.privacyTitle': 'آپ کی رازداری محفوظ ہے',
   'sources.privacyText':
     'ایپ مکمل طور پر آپ کے براؤزر میں چلتی ہے: نہ اکاؤنٹس، نہ سرورز، نہ ٹریکنگ، نہ اشتہارات۔ آپ کے نوٹس، ورد اور ترتیبات آپ کے ڈیوائس پر رہتے ہیں، اور آپ کا مقام صرف نماز کے اوقات اور قبلہ کے مقامی حساب کے لیے استعمال ہوتا ہے۔',
@@ -396,15 +397,12 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
     'عثمانی مصحف بروایت حفص عن عاصم (114 سورتیں — 6236 آیات)۔ ماخذ: تنزیل پروجیکٹ (Tanzil.net) بذریعہ alquran.cloud API۔',
   'sources.tafsirTitle': 'تفاسیر',
   'sources.tafsirText':
-    'اہل سنت والجماعت کی تفاسیر، اور ان کے متون ان کے مصنفین کی ملکیت ہیں۔ بڑی تفاسیر (طبری اور قرطبی) سورہ بہ سورہ محفوظ ہیں اور صرف کھولنے پر لوڈ ہوتی ہیں۔',
-  'sources.tafsirNoteTabari': 'کلاسیکی — پبلک ڈومین',
+    'اہل سنت والجماعت کی تفاسیر، اور ان کے متون ان کے مصنفین کی ملکیت ہیں۔ بڑی تفسیر (قرطبی) سورہ بہ سورہ محفوظ ہے اور صرف کھولنے پر لوڈ ہوتی ہے۔',
   'sources.tafsirNoteQurtubi': 'کلاسیکی — پبلک ڈومین',
   'sources.tafsirNoteIbnkathir': 'کلاسیکی — پبلک ڈومین',
   'sources.tafsirNoteSaadi': 'کلاسیکی و معاصر — عوامی طور پر دستیاب',
   'sources.tafsirNoteMuyassar': 'مجمّع الملک فہد کا ایڈیشن',
-  'sources.tafsirNoteJalalayn': 'کلاسیکی — پبلک ڈومین',
   'sources.tafsirNoteBaghawi': 'کلاسیکی — پبلک ڈومین',
-  'sources.tafsirNoteWaseet': 'معاصر — از شیخ وہبہ زحیلی',
   'sources.tafsirNoteMukhtasar': 'المختصر — QuranEnc شرائط',
   'sources.tafsirNoteSaadiTranslated': 'السعدی (ترجمہ) — QuranEnc شرائط',
   'sources.srcQuranCom': 'quran.com',
@@ -422,7 +420,8 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'sources.prayerText':
     'نماز کے اوقات اور قبلہ کی سمت آپ کے ڈیوائس پر adhan لائبریری (MIT لائسنس) سے مقامی طور پر شمار کیے جاتے ہیں — آپ کا مقام کسی سرور کو نہیں بھیجا جاتا۔',
   'sources.adhkarTitle': 'اذکار',
-  'sources.adhkarText': 'شیخ سعید بن علی بن وہف القحطانی کی حصن المسلم سے منتخب اذکار، مختصر تخریج کے ساتھ۔',
+  'sources.adhkarText':
+    'شیخ سعید بن علی بن وہف القحطانی کی حصن المسلم (دار الوطن للنشر) سے منتخب اذکار، مختصر تخریج کے ساتھ۔',
   'sources.fontsTitle': 'فونٹس',
   'sources.fontsText':
     'Amiri Quran اور Amiri (مصحف کے لیے) اور IBM Plex Sans Arabic (انٹرفیس کے لیے) بذریعہ Fontsource — تمام SIL Open Font License کے تحت۔',
@@ -431,6 +430,9 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
     'ایپ React، Vite، TypeScript اور React Router سے بنی ہے، اور اس کے ٹیسٹ Vitest اور Playwright سے ہیں؛ کوڈ GitHub پر MIT لائسنس کے تحت شائع ہے — مسلمان ڈویلپرز کا تعاون خوش آمدید۔',
   'sources.licenseTitle': 'لائسنس',
   'sources.licenseText':
-    'ایپ کا کوڈ: MIT لائسنس۔ قرآنی متون، تفاسیر، تراجم اور تلاوتیں: ان کے حقوق ان کے مالکان اور اوپر بیان کردہ ذرائع کے ہیں۔ اللہ کے لیے بنایا گیا — صدقۂ جاریہ، بغیر اشتہارات اور بغیر عطیات۔',
+    'ایپ کا کوڈ: MIT لائسنس۔ قرآنی متون، تفاسیر، تراجم اور تلاوتیں: ان کے حقوق ان کے مالکان اور اوپر بیان کردہ ذرائع کے ہیں؛ ناموں کا ذکر صرف حوالے کے لیے ہے، نہ یہ ان کے حقوق ساقط کرتا ہے اور نہ کسی کو لائسنس دیتا ہے۔ اللہ کے لیے بنایا گیا — صدقۂ جاریہ، بغیر اشتہارات اور بغیر عطیات۔',
+  'sources.rightsTitle': 'حق دار اور مصادر',
+  'sources.rightsText':
+    'ایپ میں استعمال شدہ حق داروں اور ماخذ اداروں کے نام، بطور حوالہ اور خراجِ تحسین۔ یہاں نام درج کرنے سے ان کے حقوق ساقط نہیں ہوتے اور نہ صارفین کو ان کے مواد کے دوبارہ استعمال کا لائسنس ملتا ہے۔',
   'sources.github': 'GitHub پر ریپوزٹری',
 }

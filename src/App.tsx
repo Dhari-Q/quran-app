@@ -175,6 +175,10 @@ function Footer() {
       <a href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
         github.com/dhariq/quran-app
       </a>
+      <br />
+      <Link className="footer-rights" to="/sources">
+        {t('app.footerRights')}
+      </Link>
     </footer>
   )
 }

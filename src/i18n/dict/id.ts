@@ -170,11 +170,12 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'app.bookmarksTitle': 'Penanda ayat Anda',
   'app.juzIndex': '📑 Indeks Juz',
   'app.juzIndexTitle': 'Indeks 30 juz',
-  'app.sources': '📚 Sumber & lisensi',
+  'app.sources': '⚖️ Hak',
   'app.surahDocTitle': '{name} — Al-Quran Karim',
   'app.pageDocTitle': 'Halaman {n} — Al-Quran Karim',
   'app.searchDocTitle': 'Pencarian — Al-Quran Karim',
-  'app.sourcesDocTitle': 'Sumber & lisensi — Al-Quran Karim',
+  'app.sourcesDocTitle': 'Hak & sumber — Al-Quran Karim',
+  'app.footerRights': 'Hak & sumber',
   'app.langMenu': 'Bahasa',
 
   // search - pencarian tafsir dan terjemahan
@@ -294,7 +295,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'adhkar.docTitle': 'Zikir — Al-Quran Karim',
   'adhkar.title': 'Zikir',
   'adhkar.sub':
-    'Zikir pagi, petang, bangun tidur, sebelum tidur, setelah salat, dan zikir keseharian dari Sunnah yang sahih — penghitung direset setiap hari.',
+    'Zikir pagi, petang, bangun tidur, sebelum tidur, setelah salat, dan zikir keseharian dari Hisnul Muslim beserta rujukan singkat — penghitung direset setiap hari.',
   'adhkar.morning': 'Zikir pagi',
   'adhkar.evening': 'Zikir petang',
   'adhkar.wake': 'Zikir bangun tidur',
@@ -396,8 +397,9 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'prayer.loading': 'Menghitung…',
 
   // sources - sumber & lisensi
-  'sources.title': '📚 Sumber & lisensi',
-  'sources.sub': 'Darimana teks Al-Quran, tafsir, terjemahan, dan tilawah berasal — serta hak masing-masing pihak.',
+  'sources.title': '⚖️ Hak & sumber',
+  'sources.sub':
+    'Darimana teks Al-Quran, tafsir, terjemahan, dan tilawah berasal — serta hak masing-masing pihak dan pemiliknya.',
   'sources.privacyTitle': 'Privasi Anda terlindungi',
   'sources.privacyText':
     'Aplikasi berjalan sepenuhnya di browser Anda: tanpa akun, tanpa server, tanpa pelacakan, tanpa iklan. Catatan, wird, dan pengaturan Anda tetap di perangkat Anda, dan lokasi Anda hanya digunakan secara lokal untuk menghitung waktu salat dan kiblat.',
@@ -406,15 +408,12 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
     'Mushaf Usmani riwayat Hafs ‘an Asim (114 surah — 6.236 ayat). Sumber: proyek Tanzil.net melalui API alquran.cloud.',
   'sources.tafsirTitle': 'Tafsir-tafsir',
   'sources.tafsirText':
-    'Tafsir Ahlus Sunnah wal Jamaah; teksnya milik para penulisnya. Tafsir utama (Tabari dan Qurtubi) disimpan per surah dan dimuat hanya saat dibuka.',
-  'sources.tafsirNoteTabari': 'Klasik — domain publik',
+    'Tafsir Ahlus Sunnah wal Jamaah; teksnya milik para penulisnya. Tafsir utama (Qurtubi) disimpan per surah dan dimuat hanya saat dibuka.',
   'sources.tafsirNoteQurtubi': 'Klasik — domain publik',
   'sources.tafsirNoteIbnkathir': 'Klasik — domain publik',
   'sources.tafsirNoteSaadi': 'Klasik-kontemporer — tersedia untuk umum',
   'sources.tafsirNoteMuyassar': 'Edisi Kompleks Percetakan Al-Quran Raja Fahd',
-  'sources.tafsirNoteJalalayn': 'Klasik — domain publik',
   'sources.tafsirNoteBaghawi': 'Klasik — domain publik',
-  'sources.tafsirNoteWaseet': 'Kontemporer — karya Syekh Wahbah az-Zuhaili',
   'sources.tafsirNoteMukhtasar': 'Al-Mukhtasar — ketentuan QuranEnc',
   'sources.tafsirNoteSaadiTranslated': "As-Sa'di terjemahan — ketentuan QuranEnc",
   'sources.srcQuranCom': 'quran.com',
@@ -433,7 +432,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
     'Waktu salat dan arah kiblat dihitung secara lokal di perangkat Anda menggunakan pustaka adhan (lisensi MIT) — lokasi Anda tidak pernah dikirim ke server mana pun.',
   'sources.adhkarTitle': 'Zikir',
   'sources.adhkarText':
-    'Pilihan dari Hisnul Muslim karya Syekh Sa‘id bin Ali bin Wahf al-Qahthani, dengan rujukan singkat.',
+    'Pilihan dari Hisnul Muslim karya Syekh Sa‘id bin Ali bin Wahf al-Qahthani (Dar al-Watan Publishing), dengan rujukan singkat.',
   'sources.fontsTitle': 'Font',
   'sources.fontsText':
     'Amiri Quran dan Amiri (untuk mushaf) serta IBM Plex Sans Arabic (untuk antarmuka) melalui Fontsource — semuanya di bawah SIL Open Font License.',
@@ -442,6 +441,9 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
     'Dibangun dengan React, Vite, TypeScript, dan React Router; diuji dengan Vitest dan Playwright; kodenya diterbitkan di bawah lisensi MIT di GitHub — pengembang Muslim dipersilakan berkontribusi.',
   'sources.licenseTitle': 'Lisensi',
   'sources.licenseText':
-    'Kode aplikasi: lisensi MIT. Teks Al-Quran, tafsir, terjemahan, dan tilawah: haknya milik pemiliknya dan sumber-sumber yang tercantum di atas. Dibuat untuk Allah — amal jariyah, tanpa iklan dan tanpa donasi.',
+    'Kode aplikasi: lisensi MIT. Teks Al-Quran, tafsir, terjemahan, dan tilawah: haknya milik pemiliknya dan sumber-sumber yang tercantum di atas; pencantuman nama hanyalah atribusi dan tidak menghapus hak mereka maupun memberi lisensi. Dibuat untuk Allah — amal jariyah, tanpa iklan dan tanpa donasi.',
+  'sources.rightsTitle': 'Pemilik hak & sumber',
+  'sources.rightsText':
+    'Nama pemilik hak dan lembaga sumber yang digunakan dalam aplikasi, untuk atribusi dan penghargaan. Pencantuman nama di sini tidak menghapus hak mereka dan tidak memberikan lisensi kepada pengguna untuk menggunakan kembali konten mereka.',
   'sources.github': 'Repositori di GitHub',
 }

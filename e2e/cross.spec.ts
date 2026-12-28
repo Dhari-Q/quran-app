@@ -68,7 +68,7 @@ test.describe('accessibility (axe, WCAG 2 A/AA)', () => {
       if (name === 'home') await expect(page.locator('.surah-card')).toHaveCount(114)
       if (name === 'reader') await expect(page.locator('.ayah')).toHaveCount(7)
       if (name === 'search') await expect(page.locator('.search-wrap input')).toBeVisible()
-      if (name === 'sources') await expect(page.locator('.source-card')).toHaveCount(10)
+      if (name === 'sources') await expect(page.locator('.source-card')).toHaveCount(11)
       if (name === 'prayer') await expect(page.locator('.feature-head h2')).toBeVisible()
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
       const serious = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')

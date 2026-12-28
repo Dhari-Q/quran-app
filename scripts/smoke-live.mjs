@@ -22,7 +22,7 @@ await page.goto(BASE, { waitUntil: 'domcontentloaded' })
 await page.waitForFunction(() => document.querySelectorAll('.surah-card').length === 114, null, { timeout: 30_000 })
 ok('home', '114 surah cards')
 
-// 2) رابط آية مباشر + تحميل الطبري والقرطبي سورةً سورة
+// 2) رابط آية مباشر + تحميل القرطبي سورةً سورة
 await page.goto(`${BASE}surah/2?a=255&tafsir=1`, { waitUntil: 'domcontentloaded' })
 const panel = page.locator('.tafsir-panel')
 await panel.locator('.tafsir-text').waitFor({ timeout: 30_000 })
@@ -30,14 +30,9 @@ const waitSurahFile = (slug) =>
   page.waitForResponse((r) => r.url().includes(`/data/tafsir/${slug}/2.json`) && r.ok(), { timeout: 60_000 })
 
 const tafsirPicker = panel.locator('.tafsir-picker').first()
-if ((await tafsirPicker.locator('option').count()) !== 19) throw new Error('reader: expected 19 tafsir choices')
+if ((await tafsirPicker.locator('option').count()) !== 16) throw new Error('reader: expected 16 tafsir choices')
 
-let pending = waitSurahFile('tabari')
-await tafsirPicker.selectOption('tabari')
-await pending
-await page.waitForFunction(() => (document.querySelector('.tafsir-text')?.textContent ?? '').length > 100)
-
-pending = waitSurahFile('qurtubi')
+let pending = waitSurahFile('qurtubi')
 await tafsirPicker.selectOption('qurtubi')
 await pending
 await page.waitForFunction(() => (document.querySelector('.tafsir-text')?.textContent ?? '').length > 100)
@@ -51,7 +46,7 @@ const tafsirDir = await panel.locator('.tafsir-text').getAttribute('dir')
 const tafsirLang = await panel.locator('.tafsir-text').getAttribute('lang')
 if (tafsirDir !== 'ltr' || tafsirLang !== 'en')
   throw new Error(`reader: translated tafsir attributes unexpected (${tafsirDir}/${tafsirLang})`)
-ok('reader', 'ayah 2:255 deep link + Tabari/Qurtubi + translated Al-Mukhtasar (en)')
+ok('reader', 'ayah 2:255 deep link + Qurtubi + translated Al-Mukhtasar (en)')
 
 // 3) ترجمة المعاني تحت الآيات
 await context.addInitScript(() => {
@@ -68,7 +63,7 @@ ok('translation', '7 translated ayahs in Al-Fatiha')
 await page.goto(`${BASE}search`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('tab', { name: 'التفسير', exact: true }).click()
 const searchTafsirPicker = page.locator('.search-tafsir-select select')
-if ((await searchTafsirPicker.locator('option').count()) !== 19) throw new Error('search: expected 19 tafsir choices')
+if ((await searchTafsirPicker.locator('option').count()) !== 16) throw new Error('search: expected 16 tafsir choices')
 await searchTafsirPicker.selectOption('muyassar')
 await page.locator('.search-wrap input[type="search"]').fill('التقوى')
 await page.locator('.hit-card').first().waitFor({ timeout: 60_000 })
@@ -123,20 +118,33 @@ if ((await page.locator('.note-card .note-ayah').first().innerText()).trim().len
   throw new Error('bookmarks: missing ayah text')
 ok('bookmarks', '1 bookmark card with ayah text')
 
-// 7) صفحة المصادر والتراخيص
+// 7) صفحة حقوق المصادر
 await page.goto(`${BASE}sources`, { waitUntil: 'domcontentloaded' })
 await page.locator('.source-card').first().waitFor({ timeout: 30_000 })
 const cards = await page.locator('.source-card').count()
-if (cards !== 10) throw new Error(`sources: expected 10 cards, got ${cards}`)
+if (cards !== 11) throw new Error(`sources: expected 11 cards, got ${cards}`)
 const sourceLists = page.locator('.source-list')
 const tafsirItems = await sourceLists.nth(0).locator('li').count()
-if (tafsirItems !== 19) throw new Error(`sources: expected 19 tafsirs, got ${tafsirItems}`)
+if (tafsirItems !== 16) throw new Error(`sources: expected 16 tafsirs, got ${tafsirItems}`)
 const transItems = await sourceLists.nth(1).locator('li').count()
 if (transItems !== 9) throw new Error(`sources: expected 9 translations, got ${transItems}`)
 const recitersText = await page.locator('.source-card').nth(4).innerText()
 if (!recitersText.includes('ماهر المعيقلي') || !recitersText.includes('ياسر الدوسري'))
   throw new Error('sources: new reciters missing')
-ok('sources', `${cards} sections, 19 tafsirs, 9 translations, 10 reciters`)
+const rightsText = await page.locator('.source-card.rights-card').innerText()
+if (
+  !rightsText.includes('Tanzil.net') ||
+  !rightsText.includes('Saheeh International') ||
+  !rightsText.includes('Batoul Apps')
+)
+  throw new Error('sources: rights holders card missing')
+const rightsFont = await page
+  .locator('.rights-names')
+  .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))
+if (!(rightsFont > 8 && rightsFont < 12)) throw new Error(`sources: rights font unexpected (${rightsFont}px)`)
+const footerRights = await page.locator('footer .footer-rights').innerText()
+if (!footerRights.includes('حقوق المصادر')) throw new Error('footer: rights link missing')
+ok('sources', `${cards} sections, 16 tafsirs, 9 translations, 10 reciters, rights holders`)
 
 // 8) الأذكار: التصنيفات الست وفئة «أذكار أخرى»
 await page.goto(`${BASE}adhkar`, { waitUntil: 'domcontentloaded' })

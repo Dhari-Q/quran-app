@@ -16,7 +16,7 @@ export const AR_app = {
   'app.bookmarksTitle': 'علاماتك المرجعية على الآيات',
   'app.juzIndex': '📑 فهرس الأجزاء',
   'app.juzIndexTitle': 'فهرس الأجزاء الثلاثين',
-  'app.sources': '📚 المصادر والتراخيص',
+  'app.sources': '⚖️ حقوق',
   'app.langSwitchTo': 'التبديل إلى {lang}',
   'app.langMenu': 'اللغة',
   'app.footerText': 'النص القرآني برواية حفص عن عاصم · التفاسير: {tafsirs}',
@@ -25,7 +25,8 @@ export const AR_app = {
   'app.surahDocTitle': '{name} — المصحف الشريف',
   'app.pageDocTitle': 'صفحة {n} — المصحف الشريف',
   'app.searchDocTitle': 'البحث — المصحف الشريف',
-  'app.sourcesDocTitle': 'المصادر والتراخيص — المصحف الشريف',
+  'app.sourcesDocTitle': 'حقوق المصادر — المصحف الشريف',
+  'app.footerRights': 'حقوق المصادر',
   'app.loading': 'جارٍ التحميل…',
 } as const
 
@@ -46,7 +47,7 @@ export const EN_app: Record<keyof typeof AR_app, string> = {
   'app.bookmarksTitle': 'Your ayah bookmarks',
   'app.juzIndex': '📑 Juz index',
   'app.juzIndexTitle': 'Index of the 30 juz',
-  'app.sources': '📚 Sources & licenses',
+  'app.sources': '⚖️ Rights',
   'app.langSwitchTo': 'Switch to {lang}',
   'app.langMenu': 'Language',
   'app.footerText': "Quran text: Hafs 'an Asim · Tafsirs: {tafsirs}",
@@ -55,6 +56,7 @@ export const EN_app: Record<keyof typeof AR_app, string> = {
   'app.surahDocTitle': '{name} — The Noble Quran',
   'app.pageDocTitle': 'Page {n} — The Noble Quran',
   'app.searchDocTitle': 'Search — The Noble Quran',
-  'app.sourcesDocTitle': 'Sources & licenses — The Noble Quran',
+  'app.sourcesDocTitle': 'Sources & rights — The Noble Quran',
+  'app.footerRights': 'Sources & rights',
   'app.loading': 'Loading…',
 }

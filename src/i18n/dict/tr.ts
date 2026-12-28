@@ -27,7 +27,7 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'app.bookmarksTitle': 'Ayet yer imleriniz',
   'app.juzIndex': '📑 Cüz Dizini',
   'app.juzIndexTitle': '30 cüzün dizini',
-  'app.sources': '📚 Kaynaklar ve Lisanslar',
+  'app.sources': '⚖️ Haklar',
   'app.langSwitchTo': '{lang} diline geç',
   'app.langMenu': 'Dil',
   'app.footerText': "Kur'an metni: Hafs an Asım rivayeti · Tefsirler: {tafsirs}",
@@ -36,7 +36,8 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'app.surahDocTitle': "{name} — Kur'an-ı Kerim",
   'app.pageDocTitle': "Sayfa {n} — Kur'an-ı Kerim",
   'app.searchDocTitle': "Arama — Kur'an-ı Kerim",
-  'app.sourcesDocTitle': "Kaynaklar ve Lisanslar — Kur'an-ı Kerim",
+  'app.sourcesDocTitle': "Kaynaklar ve Haklar — Kur'an-ı Kerim",
+  'app.footerRights': 'Kaynaklar ve Haklar',
   'app.loading': 'Yükleniyor…',
 
   // home — dizin (ana sayfa) ve arama sayfası
@@ -317,7 +318,7 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'adhkar.docTitle': "Zikirler — Kur'an-ı Kerim",
   'adhkar.title': 'Zikirler',
   'adhkar.sub':
-    'Sahih sünnetten sabah, akşam, uyanma, uyku, namaz sonrası ve günlük zikirler — sayaçlar her gün sıfırlanır.',
+    "Hisnü'l-Müslim'den kısa tahriçlerle sabah, akşam, uyanma, uyku, namaz sonrası ve günlük zikirler — sayaçlar her gün sıfırlanır.",
   'adhkar.morning': 'Sabah zikirleri',
   'adhkar.evening': 'Akşam zikirleri',
   'adhkar.wake': 'Uyanma zikirleri',
@@ -387,8 +388,9 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'juz.loading': 'Cüz dizini yükleniyor…',
 
   // sources — kaynaklar ve lisanslar
-  'sources.title': '📚 Kaynaklar ve Lisanslar',
-  'sources.sub': "Kur'an metni, tefsirler, çeviriler ve tilavetlerin nereden geldiği — ve her tarafın hakları.",
+  'sources.title': '⚖️ Kaynaklar ve Haklar',
+  'sources.sub':
+    "Kur'an metni, tefsirler, çeviriler ve tilavetlerin nereden geldiği — ve her tarafın hakları ile hak sahipleri.",
   'sources.privacyTitle': 'Gizliliğiniz korunur',
   'sources.privacyText':
     'Uygulama tamamen tarayıcınızda çalışır: hesap yok, sunucu yok, izleme yok, reklam yok. Notlarınız, virdiniz ve ayarlarınız cihazınızda kalır; konumunuz yalnızca namaz vakitleri ve kıbleyi yerel olarak hesaplamak için kullanılır.',
@@ -397,15 +399,12 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
     "Osmanî mushaf, Hafs an Asım rivayeti (114 sure — 6.236 ayet). Kaynak: Tanzil.net projesi, alquran.cloud API'si aracılığıyla.",
   'sources.tafsirTitle': 'Tefsirler',
   'sources.tafsirText':
-    "Ehl-i Sünnet ve'l-Cemaat tefsirleri; metinleri sahiplerine aittir. Büyük tefsirler (Taberî ve Kurtubî) sure sure saklanır ve yalnızca açıldığında yüklenir.",
-  'sources.tafsirNoteTabari': 'Klasik — kamu malı',
+    "Ehl-i Sünnet ve'l-Cemaat tefsirleri; metinleri sahiplerine aittir. Büyük tefsir (Kurtubî) sure sure saklanır ve yalnızca açıldığında yüklenir.",
   'sources.tafsirNoteQurtubi': 'Klasik — kamu malı',
   'sources.tafsirNoteIbnkathir': 'Klasik — kamu malı',
   'sources.tafsirNoteSaadi': 'Klasik-modern — kamuya açık',
   'sources.tafsirNoteMuyassar': 'Kral Fahd Mushaf Basım Kompleksi baskısı',
-  'sources.tafsirNoteJalalayn': 'Klasik — kamu malı',
   'sources.tafsirNoteBaghawi': 'Klasik — kamu malı',
-  'sources.tafsirNoteWaseet': 'Çağdaş — Şeyh Vehbe ez-Zuhaylî',
   'sources.tafsirNoteMukhtasar': 'El-Muhtasar — QuranEnc şartları',
   'sources.tafsirNoteSaadiTranslated': "Es-Sa'dî (çeviri) — QuranEnc şartları",
   'sources.srcQuranCom': 'quran.com',
@@ -423,7 +422,8 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'sources.prayerText':
     'Namaz vakitleri ve kıble yönü, cihazınızda adhan kütüphanesi (MIT lisansı) kullanılarak yerel olarak hesaplanır — konumunuz hiçbir sunucuya gönderilmez.',
   'sources.adhkarTitle': 'Zikirler',
-  'sources.adhkarText': "Şeyh Said b. Ali b. Vehf el-Kahtânî'nin Hisnü'l-Müslim'inden seçmeler, kısa tahriçlerle.",
+  'sources.adhkarText':
+    "Şeyh Said b. Ali b. Vehf el-Kahtânî'nin Hisnü'l-Müslim'inden (Darü'l-Vatan Yayıncılık) seçmeler, kısa tahriçlerle.",
   'sources.fontsTitle': 'Yazı tipleri',
   'sources.fontsText':
     'Amiri Quran ve Amiri (mushaf için) ile IBM Plex Sans Arabic (arayüz için) Fontsource aracılığıyla — tümü SIL Open Font License lisansı altında.',
@@ -432,6 +432,9 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
     'React, Vite, TypeScript ve React Router ile geliştirildi; Vitest ve Playwright ile test edildi; kodu GitHub üzerinde MIT lisansıyla yayınlandı — Müslüman geliştiricilerin katkılarına açıktır.',
   'sources.licenseTitle': 'Lisans',
   'sources.licenseText':
-    "Uygulama kodu: MIT lisansı. Kur'an metni, tefsirler, çeviriler ve tilavetler: hakları sahiplerine ve yukarıda listelenen kaynaklara aittir. Allah rızası için yapıldı — sadaka-i cariye, reklamsız ve bağışsız.",
+    "Uygulama kodu: MIT lisansı. Kur'an metni, tefsirler, çeviriler ve tilavetler: hakları sahiplerine ve yukarıda listelenen kaynaklara aittir; isimlerin anılması yalnızca atıf içindir, haklarından feragat anlamına gelmez ve lisans vermez. Allah rızası için yapıldı — sadaka-i cariye, reklamsız ve bağışsız.",
+  'sources.rightsTitle': 'Hak sahipleri ve kaynaklar',
+  'sources.rightsText':
+    'Uygulamada kullanılan hak sahiplerinin ve kaynak kuruluşların adları, atıf ve teşekkür amacıyla verilmiştir. Burada adların listelenmesi haklarından feragat anlamına gelmez ve kullanıcılara içeriklerini yeniden kullanma lisansı vermez.',
   'sources.github': "GitHub'daki depo",
 }
