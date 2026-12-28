@@ -399,7 +399,7 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
     "Osmanî mushaf, Hafs an Asım rivayeti (114 sure — 6.236 ayet). Kaynak: Tanzil.net projesi, alquran.cloud API'si aracılığıyla.",
   'sources.tafsirTitle': 'Tefsirler',
   'sources.tafsirText':
-    "Ehl-i Sünnet ve'l-Cemaat tefsirleri; metinleri sahiplerine aittir. Büyük tefsir (Kurtubî) sure sure saklanır ve yalnızca açıldığında yüklenir.",
+    "Ehl-i Sünnet ve'l-Cemaat tefsirleri; metinleri sahiplerine aittir. Büyük tefsir (Kurtubî) ile çeviri tefsirler sure sure saklanır ve yalnızca açıldığında yüklenir. Burada yayımlanan tam tefsir çevirileri, yedi dilde el-Muhtasar ve Es-Sa'dî'nin tam çevirileridir (Urduca, Endonezce, Türkçe, Rusça); bunlar, orijinal metni koruyarak ve kaynağı belirterek yayımlama ve gömme izni veren QuranEnc şartları altındadır. Klasik tefsirlerin kendilerinin açık lisanslı tam çevirileri bulunmadığından makine çevirisi veya eksik çeviri kullanılmamıştır.",
   'sources.tafsirNoteQurtubi': 'Klasik — kamu malı',
   'sources.tafsirNoteIbnkathir': 'Klasik — kamu malı',
   'sources.tafsirNoteSaadi': 'Klasik-modern — kamuya açık',

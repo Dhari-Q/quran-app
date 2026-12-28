@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
-import { RECITERS } from '../components/AudioPlayer'
+import { RECITERS } from '../lib/reciters'
 import { TRANSLATIONS } from '../lib/translations'
 import { useI18n } from '../i18n/core'
 import type { DictKey } from '../i18n/dict'
@@ -35,23 +35,26 @@ const TAFSIR_META: Record<string, TafsirMeta> = {
   ),
 }
 
-/** أسماء أصحاب الحقوق والجهات — تُعرض بخط صغير في بطاقة «أصحاب الحقوق» في آخر الصفحة */
+const uniqueNames = (names: string[]) => [...new Set(names)]
+
+const TAFSIR_RIGHTS = uniqueNames(TAFSIRS.map((tf) => tf.author))
+const TRANSLATION_RIGHTS = uniqueNames(TRANSLATIONS.map((tr) => tr.author))
+const RECITER_RIGHTS = uniqueNames(RECITERS.map((r) => r.name))
+
+/** أسماء أصحاب الحقوق والجهات — تُشتق من سجلات التفاسير والترجمات والقرّاء، وتُعرض بخط صغير في بطاقة «أصحاب الحقوق» */
 const RIGHTS_ROWS: Array<{ labelKey: DictKey; names: string }> = [
   { labelKey: 'sources.quranTitle', names: 'Tanzil.net (مشروع تنزيل) · alquran.cloud (Islamic Network)' },
   {
     labelKey: 'sources.tafsirTitle',
-    names:
-      'إسماعيل بن عمر بن كثير · عبد الرحمن بن ناصر السعدي · مجمع الملك فهد لطباعة المصحف الشريف · أبو عبد الله القرطبي · البغوي · مركز تفسير للدراسات القرآنية · QuranEnc · quran.com · alquran.cloud',
+    names: `${TAFSIR_RIGHTS.join(' · ')} · QuranEnc · quran.com · alquran.cloud`,
   },
   {
     labelKey: 'sources.transTitle',
-    names:
-      'Saheeh International · فتح محمد جالندھری · মুহিউদ্দীন খান (Muhiuddin Khan) · Kementerian Agama RI (Kemenag) · Muhammad Hamidullah · Julio Cortés · Diyanet İşleri Başkanlığı · Elmir Kuliev · Abdullah Basmeih · alquran.cloud',
+    names: `${TRANSLATION_RIGHTS.join(' · ')} · alquran.cloud`,
   },
   {
     labelKey: 'sources.reciteTitle',
-    names:
-      'مشاري العفاسي · عبد الباسط عبد الصمد · محمود خليل الحصري · محمد صديق المنشاوي · عبد الرحمن السديس · أبو بكر الشاطري · ماهر المعيقلي · ياسر الدوسري · سعود الشريم · سعد الغامدي · quranicaudio.com · islamic.network · quran.com (QDC)',
+    names: `${RECITER_RIGHTS.join(' · ')} · quranicaudio.com · islamic.network · quran.com (QDC)`,
   },
   { labelKey: 'sources.prayerTitle', names: 'Batoul Apps — adhan-js (MIT)' },
   { labelKey: 'sources.adhkarTitle', names: 'سعيد بن علي بن وهف القحطاني — «حصن المسلم» · دار الوطن للنشر' },

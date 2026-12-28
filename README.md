@@ -77,7 +77,7 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   أبو بكر الشاطري · ماهر المعيقلي · ياسر الدوسري · سعود الشريم · سعد الغامدي.
 - **تنزيل صوت السورة للعمل دون اتصال** (زر ⬇) — استمع في أي مكان بلا إنترنت.
 - **ترقيات المشغّل**: سرعات (٠٫٧٥×–٢×)، مؤقّت نوم، تكرار الآية (١/٣/٥/∞)، وتكرار نطاق أ–ب.
-- **أذكار من حصن المسلم وأدلته**: الصباح والمساء، الاستيقاظ، النوم، ما بعد الصلاة، **وأذكار أخرى** (الطعام، الخلاء،
+- **أذكار من حصن المسلم بتخريج مختصر مدقّق**: الصباح والمساء، الاستيقاظ، النوم، ما بعد الصلاة، **وأذكار أخرى** (الطعام، الخلاء،
   البيت والمسجد، السفر، الهم والغم، الاستغفار، الصلاة على النبي ﷺ، عيادة المريض، المطر) بعدّادات نقر
   وتصفير يومي.
 - **ورد يومي وختمة** (٣٠/٦٠/٩٠ يوماً): تُحسب الصفحات تلقائياً أثناء القراءة مع مخطط آخر ٧ أيام.
@@ -254,7 +254,7 @@ quran-app/
 - **Offline recitation audio**: the ⬇ button saves a whole surah on the device — listen anywhere without
   internet.
 - **Player upgrades**: playback speed (0.75×–2×), sleep timer, ayah repeat (1/3/5/∞) and A–B range repeat.
-- **Adhkar from Hisn al-Muslim with brief references**: morning, evening, waking-up, sleep and
+- **Adhkar from Hisn al-Muslim with audited brief references**: morning, evening, waking-up, sleep and
   after-prayer remembrances, **plus everyday adhkar** (food, restroom, home & mosque, travel, worry &
   grief, istighfar, salawat, visiting the sick, rain) with tap counters and daily reset.
 - **Daily wird & khatma** (30/60/90 days): pages counted automatically as you read, with a last-7-days chart.

@@ -401,7 +401,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
     'El musaf otomano según la narración de Hafs de Asim (114 suras — 6236 aleyas). Fuente: proyecto Tanzil.net mediante la API de alquran.cloud.',
   'sources.tafsirTitle': 'Tafsires',
   'sources.tafsirText':
-    'Tafsires de la gente de la Sunna y la comunidad; sus textos pertenecen a sus autores. El tafsir mayor (Qurtubi) se almacena por sura y se carga solo al abrirlo.',
+    'Tafsires de la gente de la Sunna y la comunidad; sus textos pertenecen a sus autores. El tafsir mayor (Qurtubi) y los tafsires traducidos se almacenan por sura y se cargan solo al abrirlos. Las traducciones completas de tafsires publicadas aquí son Al-Mukhtasar en siete idiomas y As-Sa’di en sus traducciones completas (urdu, indonesio, turco, ruso), bajo las condiciones de QuranEnc que permiten publicar e incrustar conservando el texto original y citando la fuente; no existen traducciones completas de licencia abierta de los propios tafsires clásicos, por lo que no se usaron traducciones automáticas ni parciales.',
   'sources.tafsirNoteQurtubi': 'Clásico — dominio público',
   'sources.tafsirNoteIbnkathir': 'Clásico — dominio público',
   'sources.tafsirNoteSaadi': 'Clásico contemporáneo — disponible públicamente',

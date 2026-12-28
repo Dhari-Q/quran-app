@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { TRANSLATIONS } from '../src/lib/translations'
+import { TAFSIRS } from '../src/lib/tafsirs'
+import { RECITERS } from '../src/lib/reciters'
 
 test.describe('sources page', () => {
   test('lists all tafsirs, translations, reciters, licenses and rights holders', async ({ page }) => {
@@ -32,14 +35,23 @@ test.describe('sources page', () => {
     await expect(page.locator('.sources-page a[href="https://github.com/dhariq/quran-app"]')).toHaveCount(1)
     await expect(page.locator('.sources-page')).toContainText('MIT')
 
-    // dedicated rights card with rights holders in a very small font (attribution only, not a licence)
+    // dedicated rights card with every rights holder in a very small font (attribution only, not a licence)
     const rights = page.locator('.source-card.rights-card')
     await expect(rights).toContainText('أصحاب الحقوق والمصادر')
     await expect(rights).toContainText('Tanzil.net')
-    await expect(rights).toContainText('Saheeh International')
     await expect(rights).toContainText('القحطاني')
     await expect(rights).toContainText('Batoul Apps')
     await expect(rights).toContainText('ترخيصاً')
+    // names are data-driven from the tafsir, translation and reciter registries (no hand-written drift)
+    for (const author of new Set(TAFSIRS.map((tf) => tf.author))) {
+      await expect(rights).toContainText(author)
+    }
+    for (const author of new Set(TRANSLATIONS.map((tr) => tr.author))) {
+      await expect(rights).toContainText(author)
+    }
+    for (const reciter of RECITERS) {
+      await expect(rights).toContainText(reciter.name)
+    }
     await expect(page.locator('.rights-names > div')).toHaveCount(8)
     const fontSize = await page
       .locator('.rights-names')

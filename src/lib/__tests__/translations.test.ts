@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { getTranslation, TRANSLATIONS } from '../translations'
 import { expandTafsirRepeats, isSplitTafsir, TAFSIR_MISSING, TAFSIR_REPEAT } from '../data'
 import { TAFSIRS, TRANSLATED_TAFSIRS } from '../tafsirs'
-import { RECITERS } from '../../components/AudioPlayer'
+import { RECITERS } from '../reciters'
 import { TRANSLATIONS as FETCH_TRANSLATIONS } from '../../../scripts/fetch-translations.mjs'
 import { REPEAT_MARK, TRANSLATED_TAFSIRS as FETCH_TAFSIRS } from '../../../scripts/fetch-translated-tafsirs.mjs'
 

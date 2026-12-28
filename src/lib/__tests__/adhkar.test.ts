@@ -21,4 +21,29 @@ describe('adhkar', () => {
     expect(ADHKAR.every((d) => ADHKAR_CATEGORIES.includes(d.category))).toBe(true)
     expect(adhkarOf('other').length).toBeGreaterThanOrEqual(15)
   })
+
+  it('keeps the audited Hisn al-Muslim takhrij, counts and wording', () => {
+    const byId = Object.fromEntries(ADHKAR.map((d) => [d.id, d]))
+    for (const id of ['m10', 'e10']) {
+      expect(byId[id].source).toBe('مسلم ٢٦٩٢')
+      expect(byId[id].count).toBe(100)
+    }
+    for (const id of ['m09', 'e09']) {
+      expect(byId[id].source).toContain('مسلم ١٨٨٤')
+      expect(byId[id].source).toContain('أبو داود ١٥٢٩')
+      expect(byId[id].source).toContain('الترمذي ٣٣٨٩')
+      expect(byId[id].note).toContain('وجبت له الجنة')
+    }
+    for (const id of ['m11', 'e11']) {
+      expect(byId[id].source).toContain('أبو داود ٥٠٧٧')
+      expect(byId[id].source).toContain('ابن ماجه ٣٨٦٧')
+      expect(byId[id].count).toBe(10)
+    }
+    expect(byId.m12.count).toBe(3)
+    expect(byId.m12.source).toBe('أبو داود ٥٠٩٠ · حسّنه الألباني')
+    expect(byId.m12.text).toContain('عَذَابِ الْقَبْرِ')
+    expect(byId.e12.source).toContain('الترمذي ٣٦٠٤')
+    expect(byId.e12.source).toContain('مسلم ٢٧٠٩')
+    expect(ADHKAR).toHaveLength(65)
+  })
 })

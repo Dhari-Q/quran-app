@@ -403,7 +403,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
     "Le mushaf ottoman en riwaya Hafs 'an 'Asim (114 sourates — 6 236 versets). Source : projet Tanzil (Tanzil.net) via l'API alquran.cloud.",
   'sources.tafsirTitle': 'Tafsirs',
   'sources.tafsirText':
-    "Tafsirs de Ahl al-Sunnah wal-Jama'ah ; leurs textes appartiennent à leurs auteurs. Le grand tafsir (Qurtubi) est stocké par sourate et chargé uniquement lorsqu'on l'ouvre.",
+    "Tafsirs de Ahl al-Sunnah wal-Jama'ah ; leurs textes appartiennent à leurs auteurs. Le grand tafsir (Qurtubi) et les tafsirs traduits sont stockés par sourate et chargés uniquement lorsqu'on les ouvre. Les traductions complètes de tafsirs publiées ici sont Al-Mukhtasar en sept langues et As-Sa'di dans ses traductions complètes (ourdou, indonésien, turc, russe), selon les conditions de QuranEnc qui autorisent la publication et l'intégration en conservant le texte original et en citant la source ; il n'existe pas de traductions complètes sous licence ouverte des tafsirs classiques eux-mêmes, c'est pourquoi aucune traduction automatique ni partielle n'a été utilisée.",
   'sources.tafsirNoteQurtubi': 'Classique — domaine public',
   'sources.tafsirNoteIbnkathir': 'Classique — domaine public',
   'sources.tafsirNoteSaadi': 'Classique et contemporain — accessible au public',

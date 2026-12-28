@@ -160,12 +160,14 @@ async function shot(page, name) {
   await ctx.close()
 }
 
-// 9) rights & sources
+// 9) rights & sources — scroll to show the rights card
 {
   const { ctx, page } = await open()
   await page.goto(`${BASE}sources`)
   await page.locator('.source-card').first().waitFor()
   await page.waitForFunction(() => document.querySelectorAll('.source-card').length === 11)
+  await page.locator('.rights-card').scrollIntoViewIfNeeded()
+  await page.evaluate(() => document.querySelector('.rights-card')?.scrollIntoView({ block: 'center' }))
   await shot(page, 'sources.png')
   await ctx.close()
 }

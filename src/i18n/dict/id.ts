@@ -408,7 +408,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
     'Mushaf Usmani riwayat Hafs ‘an Asim (114 surah — 6.236 ayat). Sumber: proyek Tanzil.net melalui API alquran.cloud.',
   'sources.tafsirTitle': 'Tafsir-tafsir',
   'sources.tafsirText':
-    'Tafsir Ahlus Sunnah wal Jamaah; teksnya milik para penulisnya. Tafsir utama (Qurtubi) disimpan per surah dan dimuat hanya saat dibuka.',
+    'Tafsir Ahlus Sunnah wal Jamaah; teksnya milik para penulisnya. Tafsir utama (Qurtubi) dan tafsir terjemahan disimpan per surah dan dimuat hanya saat dibuka. Terjemahan tafsir lengkap yang diterbitkan di sini adalah Al-Mukhtasar dalam tujuh bahasa dan As-Sa’di dalam terjemahan lengkapnya (Urdu, Indonesia, Turki, Rusia), dengan ketentuan QuranEnc yang mengizinkan penerbitan dan penyematan dengan menjaga teks asli serta menyebutkan sumbernya; tidak ada terjemahan lengkap berlisensi terbuka untuk tafsir klasik itu sendiri, sehingga tidak digunakan terjemahan mesin maupun sebagian.',
   'sources.tafsirNoteQurtubi': 'Klasik — domain publik',
   'sources.tafsirNoteIbnkathir': 'Klasik — domain publik',
   'sources.tafsirNoteSaadi': 'Klasik-kontemporer — tersedia untuk umum',
