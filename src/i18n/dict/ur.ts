@@ -37,6 +37,7 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'app.searchDocTitle': 'تلاش — قرآن کریم',
   'app.sourcesDocTitle': 'حقوقِ مصادر — قرآن کریم',
   'app.footerRights': 'حقوقِ مصادر',
+  'app.footerMade': 'اللہ کے لیے ♥ بنایا گیا — صدقۂ جاریہ',
   'app.loading': 'لوڈ ہو رہا ہے…',
 
   // home — فہرست (ہوم) اور تلاش کے صفحات
@@ -66,6 +67,8 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'home.devTitle': 'مسلمان ڈویلپرز کے لیے کھلا',
   'home.contributeBtn': 'تعاون کریں ←',
   'home.suggestBtn': 'فیچر تجویز کریں 🌟',
+  'home.devBody':
+    'یہ ایپ اللہ کے لیے صدقۂ جاریہ کے طور پر بنائی گئی ہے — مکمل طور پر اوپن سورس۔ مسلمان ڈویلپرز کو اس کی بہتری اور توسیع میں تعاون کے لیے گرمجوشی سے دعوت ہے۔',
   'search.title': 'قرآن میں تلاش',
   'search.subtitle': '{count} میں متنی تلاش — اعراب نظر انداز اور ہمزے یکساں کیے جاتے ہیں',
   'search.placeholder': 'کوئی لفظ یا آیت کا حصہ لکھیں…',
@@ -228,6 +231,7 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'card.ayahCount': '{n} آیات',
   'card.meccan': 'مکی',
   'card.medinan': 'مدنی',
+  'card.surahNumber': 'سورۃ {n}',
 
   // prayer — نماز کے اوقات اور قبلہ
   'prayer.docTitle': 'نماز کے اوقات اور قبلہ — قرآن کریم',
@@ -374,6 +378,7 @@ export const UR: Partial<Record<keyof typeof AR, string>> = {
   'bookmarks.remove': 'ہٹائیں',
   'bookmarks.removeTitle': 'بک مارک ہٹائیں',
   'bookmarks.removed': 'بک مارک ہٹا دیا گیا',
+  'bookmarks.limitReached': 'بک مارکس کی حد پوری ہو گئی (٣٠) — سب سے پرانا بک مارک خودکار طور پر ہٹا دیا گیا',
 
   // juz — پاروں کی فہرست
   'juz.docTitle': 'پاروں کی فہرست — قرآن کریم',

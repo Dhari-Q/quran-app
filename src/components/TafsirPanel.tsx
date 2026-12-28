@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, onNavigate }: Props) {
-  const { t } = useI18n()
+  const { t, dir } = useI18n()
   const [text, setText] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -72,15 +72,18 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
   }, [compare, open, surah, ayahN, effSlug2, t])
 
   useEffect(() => {
+    // في RTL السهم الأيسر يتقدم للآية التالية، وفي LTR السهم الأيمن هو المتقدم
+    const fwd = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const back = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
     const onKey = (e: KeyboardEvent) => {
       if (!open) return
       if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowLeft') onNavigate(1)
-      if (e.key === 'ArrowRight') onNavigate(-1)
+      if (e.key === fwd) onNavigate(1)
+      if (e.key === back) onNavigate(-1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose, onNavigate])
+  }, [open, onClose, onNavigate, dir])
 
   const ayahText = surah && ayahN ? (surah.ayahs[ayahN - 1]?.text ?? '') : ''
 

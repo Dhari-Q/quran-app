@@ -14,6 +14,7 @@ export const AR_bookmarks = {
   'bookmarks.remove': 'حذف',
   'bookmarks.removeTitle': 'حذف العلامة المرجعية',
   'bookmarks.removed': 'حُذفت العلامة المرجعية',
+  'bookmarks.limitReached': 'بلغت الحد الأقصى (٣٠ علامة) — حُذفت أقدم علامة تلقائياً',
 } as const
 
 export const EN_bookmarks: Record<keyof typeof AR_bookmarks, string> = {
@@ -31,4 +32,5 @@ export const EN_bookmarks: Record<keyof typeof AR_bookmarks, string> = {
   'bookmarks.remove': 'Remove',
   'bookmarks.removeTitle': 'Remove bookmark',
   'bookmarks.removed': 'Bookmark removed',
+  'bookmarks.limitReached': 'Bookmark limit reached (30) — the oldest bookmark was removed automatically',
 }

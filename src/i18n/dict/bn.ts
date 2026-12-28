@@ -36,6 +36,7 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'app.searchDocTitle': 'অনুসন্ধান — আল-কুরআনুল কারীম',
   'app.sourcesDocTitle': 'উৎস ও অধিকার — আল-কুরআনুল কারীম',
   'app.footerRights': 'উৎস ও অধিকার',
+  'app.footerMade': 'ভালোবাসা ♥ দিয়ে আল্লাহর সন্তুষ্টির জন্য তৈরি — সদকায়ে জারিয়া',
   'app.loading': 'লোড হচ্ছে…',
 
   // home — সূচিপত্র (হোম) ও অনুসন্ধান পৃষ্ঠা
@@ -65,6 +66,8 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'home.devTitle': 'মুসলিম ডেভেলপারদের জন্য উন্মুক্ত',
   'home.contributeBtn': 'অবদান রাখুন ←',
   'home.suggestBtn': 'ফিচারের পরামর্শ দিন 🌟',
+  'home.devBody':
+    'এই অ্যাপটি আল্লাহর সন্তুষ্টির জন্য সদকায়ে জারিয়া হিসেবে তৈরি — সম্পূর্ণ ওপেন সোর্স। মুসলিম ডেভেলপারদের এটির উন্নয়ন ও সমৃদ্ধিতে অবদান রাখতে আন্তরিক আমন্ত্রণ।',
   'search.title': 'কুরআনে খুঁজুন',
   'search.subtitle': '{count}-এ পূর্ণ-পাঠ্য অনুসন্ধান — হরকত উপেক্ষা করা হয়, হামযা একরূপ করা হয়',
   'search.placeholder': 'একটি শব্দ বা আয়াতের অংশ লিখুন…',
@@ -243,6 +246,7 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'bookmarks.remove': 'সরান',
   'bookmarks.removeTitle': 'বুকমার্ক সরান',
   'bookmarks.removed': 'বুকমার্ক সরানো হয়েছে',
+  'bookmarks.limitReached': 'বুকমার্কের সীমা পূর্ণ (৩০) — সবচেয়ে পুরোনো বুকমার্কটি স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়েছে',
 
   // juz — পারা সূচিপত্র
   'juz.docTitle': 'পারা সূচিপত্র — আল-কুরআনুল কারীম',
@@ -433,4 +437,5 @@ export const BN: Partial<Record<keyof typeof AR, string>> = {
   'card.ayahCount': '{n}টি আয়াত',
   'card.meccan': 'মাক্কী',
   'card.medinan': 'মাদানী',
+  'card.surahNumber': 'সূরা {n}',
 }

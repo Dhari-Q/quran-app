@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ar } from '../lib/format'
 import { getPrayerPrefs, setPrayerPrefs, todayKey } from '../lib/store'
+import { claimPrayerNotice, isPrayerNoticeClaimed, prayerNoticeKey, showPrayerNotification } from '../lib/prayerNotice'
 import {
   ALL_PRAYERS,
   METHODS,
@@ -123,38 +124,19 @@ export default function Prayer() {
   const notifyAt = next ? next.time.getTime() : 0
   useEffect(() => {
     if (!notifyOn || !nextKey || !notifyAt) return
-    const key = `${dateKey}:${nextKey}`
-    try {
-      if (localStorage.getItem('quran.prayerNotified.v1') === key) return
-    } catch {
-      /* تجاهل */
-    }
+    const key = prayerNoticeKey(dateKey, nextKey)
+    if (isPrayerNoticeClaimed(key)) return
     const delay = notifyAt - Date.now()
     if (delay > 2_147_000_000) return
     const timer = window.setTimeout(
       () => {
-        try {
-          localStorage.setItem('quran.prayerNotified.v1', key)
-        } catch {
-          /* تجاهل */
-        }
+        // قد يكون المراقب العام أرسل التنبيه قبل حلول المؤقت
+        if (!claimPrayerNotice(key)) return
         const title = t('app.brand')
         const body = t('prayer.notifyBody', { name: t(PRAYER_KEYS[nextKey]) })
-        const icon = `${import.meta.env.BASE_URL}icon-192.png`
-        const fallback = () => toast(`${title} — ${body}`)
-        if ('Notification' in window && Notification.permission === 'granted') {
-          void (async () => {
-            try {
-              const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined
-              if (reg) await reg.showNotification(title, { body, icon, tag: key })
-              else new Notification(title, { body, icon, tag: key })
-            } catch {
-              fallback()
-            }
-          })()
-        } else {
-          fallback()
-        }
+        void showPrayerNotification(title, body, key).then((shown) => {
+          if (!shown) toast(`${title} — ${body}`)
+        })
       },
       Math.max(0, delay) + 500,
     )

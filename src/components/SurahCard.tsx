@@ -15,7 +15,7 @@ export function SurahCard({ s }: { s: SurahMeta }) {
   return (
     <Link to={`/surah/${s.number}`} className="surah-card">
       <span className="surah-num">
-        <AyahMedallion n={s.number} />
+        <AyahMedallion n={s.number} label={t('card.surahNumber', { n: ar(s.number) })} />
       </span>
       <span className="surah-body">
         <span className="surah-name">{s.name}</span>

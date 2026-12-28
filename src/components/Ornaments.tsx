@@ -11,8 +11,8 @@ export function Corner({ className }: { className?: string }) {
   )
 }
 
-/** ميدالية رقم الآية — نجمة ثمانية بداخلها الرقم */
-export function AyahMedallion({ n, uid }: { n: number; uid?: string }) {
+/** ميدالية رقم الآية/السورة — نجمة ثمانية بداخلها الرقم، مع وصف مترجم لقارئ الشاشة */
+export function AyahMedallion({ n, uid, label }: { n: number; uid?: string; label: string }) {
   const id = `am-${uid ?? n}`
   const points = (r: number, off = 0) =>
     Array.from({ length: 8 }, (_, i) => {
@@ -21,7 +21,7 @@ export function AyahMedallion({ n, uid }: { n: number; uid?: string }) {
     }).join(' ')
 
   return (
-    <svg className="ayah-mark" viewBox="0 0 100 100" aria-label={`آية ${n}`} role="img">
+    <svg className="ayah-mark" viewBox="0 0 100 100" aria-label={label} role="img">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#f7e9c2" />

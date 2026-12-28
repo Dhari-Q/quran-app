@@ -27,6 +27,7 @@ export const AR_app = {
   'app.searchDocTitle': 'البحث — المصحف الشريف',
   'app.sourcesDocTitle': 'حقوق المصادر — المصحف الشريف',
   'app.footerRights': 'حقوق المصادر',
+  'app.footerMade': 'صُنع ♥ لوجه الله — صدقة جارية · Made for the sake of Allah',
   'app.loading': 'جارٍ التحميل…',
 } as const
 
@@ -58,5 +59,6 @@ export const EN_app: Record<keyof typeof AR_app, string> = {
   'app.searchDocTitle': 'Search — The Noble Quran',
   'app.sourcesDocTitle': 'Sources & rights — The Noble Quran',
   'app.footerRights': 'Sources & rights',
+  'app.footerMade': 'Made ♥ for the sake of Allah — ongoing charity',
   'app.loading': 'Loading…',
 }

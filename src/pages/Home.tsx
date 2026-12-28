@@ -190,16 +190,11 @@ export default function Home() {
           <Corner className="corner tr" />
           <Corner className="corner bl" />
           <Corner className="corner br" />
-          <div className="dev-invite-ayah">«مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»</div>
+          <div className="dev-invite-ayah" lang="ar" dir="rtl">
+            «مَن دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»
+          </div>
           <h2>{t('home.devTitle')}</h2>
-          <p>
-            صُنع هذا التطبيق <b>لوجه الله</b> كصدقة جارية — مفتوح المصدر بالكامل، ونرحّب بمساهمتك في تطويره وإثرائه لخدمة
-            كتاب الله.
-          </p>
-          <p className="en">
-            Built <b>for the sake of Allah</b> as ongoing charity — fully open source. Muslim developers are warmly
-            invited to contribute, improve and extend it.
-          </p>
+          <p>{t('home.devBody')}</p>
           <div className="dev-invite-actions">
             <a className="btn gold" href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
               {t('home.contributeBtn')}

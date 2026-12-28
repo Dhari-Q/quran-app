@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  BOOKMARK_LIMIT,
   deleteNote,
   getAdhkarProgress,
   getBookmarks,
@@ -57,6 +58,18 @@ describe('bookmarks', () => {
     expect(left.map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
     expect(getBookmarks().map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
     expect(removeBookmark(9, 9).map((b) => `${b.surah}:${b.ayah}`)).toEqual(['1:1'])
+  })
+
+  it('caps the list at BOOKMARK_LIMIT and returns exactly what was stored', () => {
+    for (let i = 1; i <= BOOKMARK_LIMIT + 1; i++) toggleBookmark(2, i)
+    const stored = getBookmarks()
+    expect(stored).toHaveLength(BOOKMARK_LIMIT)
+    expect(stored[0]).toMatchObject({ surah: 2, ayah: BOOKMARK_LIMIT + 1 })
+    expect(stored.map((b) => `${b.surah}:${b.ayah}`)).not.toContain('2:1')
+    // الإرجاع يجب أن يطابق المخزَّن (العنصر الأقدم أُسقط)
+    expect(toggleBookmark(2, 1)).toEqual(getBookmarks())
+    expect(getBookmarks()).toHaveLength(BOOKMARK_LIMIT)
+    expect(getBookmarks().map((b) => `${b.surah}:${b.ayah}`)).not.toContain('2:2')
   })
 })
 

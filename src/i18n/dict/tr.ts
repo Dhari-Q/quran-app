@@ -38,6 +38,7 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'app.searchDocTitle': "Arama — Kur'an-ı Kerim",
   'app.sourcesDocTitle': "Kaynaklar ve Haklar — Kur'an-ı Kerim",
   'app.footerRights': 'Kaynaklar ve Haklar',
+  'app.footerMade': 'Allah rızası için ♥ yapıldı — sadaka-i cariye',
   'app.loading': 'Yükleniyor…',
 
   // home — dizin (ana sayfa) ve arama sayfası
@@ -67,6 +68,8 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'home.devTitle': 'Müslüman geliştiricilere açık',
   'home.contributeBtn': 'Katkıda bulun ←',
   'home.suggestBtn': 'Özellik öner 🌟',
+  'home.devBody':
+    'Bu uygulama Allah rızası için sadaka-i cariye olarak yapıldı — tamamen açık kaynak. Müslüman geliştiriciler katkıda bulunmaya, geliştirmeye ve genişletmeye içtenlikle davetlidir.',
   'search.title': "Kur'an'da ara",
   'search.subtitle': '{count} içinde tam metin arama — harekeler yok sayılır, hemzeler birleştirilir',
   'search.placeholder': 'Bir kelime veya ayetten bir bölüm yazın…',
@@ -230,6 +233,7 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'card.ayahCount': '{n} ayet',
   'card.meccan': 'Mekkî',
   'card.medinan': 'Medenî',
+  'card.surahNumber': 'Sure {n}',
 
   // prayer — namaz vakitleri ve kıble
   'prayer.docTitle': "Namaz Vakitleri ve Kıble — Kur'an-ı Kerim",
@@ -375,6 +379,7 @@ export const TR: Partial<Record<keyof typeof AR, string>> = {
   'bookmarks.remove': 'Kaldır',
   'bookmarks.removeTitle': 'Yer imini kaldır',
   'bookmarks.removed': 'Yer imi kaldırıldı',
+  'bookmarks.limitReached': 'Yer imi sınırına ulaşıldı (30) — en eski yer imi otomatik olarak kaldırıldı',
 
   // juz — 30 cüz dizini
   'juz.docTitle': "Cüz Dizini — Kur'an-ı Kerim",

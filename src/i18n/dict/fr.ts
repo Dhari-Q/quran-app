@@ -37,6 +37,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'app.searchDocTitle': 'Recherche — Le Noble Coran',
   'app.sourcesDocTitle': 'Sources et droits — Le Noble Coran',
   'app.footerRights': 'Sources et droits',
+  'app.footerMade': "Réalisé ♥ pour l'agrément d'Allah — aumône continue",
   'app.loading': 'Chargement…',
 
   // home — page d'index (accueil) et recherche
@@ -66,6 +67,8 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'home.devTitle': 'Ouvert aux développeurs musulmans',
   'home.contributeBtn': 'Contribuer ←',
   'home.suggestBtn': 'Proposer une fonctionnalité 🌟',
+  'home.devBody':
+    "Cette application a été réalisée pour l'agrément d'Allah comme aumône continue — entièrement open source. Les développeurs musulmans sont chaleureusement invités à contribuer, l'améliorer et l'enrichir.",
   'search.title': 'Rechercher dans le Coran',
   'search.subtitle': 'Recherche textuelle sur {count} — diacritiques ignorés et hamzas unifiés',
   'search.placeholder': 'Saisissez un mot ou un extrait de verset…',
@@ -229,6 +232,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'card.ayahCount': '{n} versets',
   'card.meccan': 'Mecquoise',
   'card.medinan': 'Médinoise',
+  'card.surahNumber': 'Sourate {n}',
 
   // prayer — horaires de prière et qibla
   'prayer.docTitle': 'Horaires de prière et qibla — Le Noble Coran',
@@ -379,6 +383,7 @@ export const FR: Partial<Record<keyof typeof AR, string>> = {
   'bookmarks.remove': 'Supprimer',
   'bookmarks.removeTitle': 'Supprimer le signet',
   'bookmarks.removed': 'Signet supprimé',
+  'bookmarks.limitReached': 'Limite de signets atteinte (30) — le signet le plus ancien a été supprimé automatiquement',
 
   // juz — index des juz
   'juz.docTitle': 'Index des juz — Le Noble Coran',

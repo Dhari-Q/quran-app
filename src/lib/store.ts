@@ -96,13 +96,17 @@ export function getBookmarks(): Bookmark[] {
   }
 }
 
+/** الحد الأقصى للعلامات المرجعية — عند تجاوزه تُحذف الأقدم تلقائياً */
+export const BOOKMARK_LIMIT = 30
+
 export function toggleBookmark(surah: number, ayah: number): Bookmark[] {
   const list = getBookmarks()
   const i = list.findIndex((b) => b.surah === surah && b.ayah === ayah)
   if (i >= 0) list.splice(i, 1)
   else list.unshift({ surah, ayah, ts: Date.now() })
-  write(BM_KEY, list.slice(0, 30))
-  return list
+  const next = list.slice(0, BOOKMARK_LIMIT)
+  write(BM_KEY, next)
+  return next
 }
 
 export function removeBookmark(surah: number, ayah: number): Bookmark[] {

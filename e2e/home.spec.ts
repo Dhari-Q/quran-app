@@ -5,6 +5,10 @@ test.describe('home page', () => {
     await page.goto('./')
     const cards = page.locator('.surah-card')
     await expect(cards).toHaveCount(114)
+    // وصف ميدالية السورة لقارئ الشاشة مترجم، وسطر «لوجه الله» ظاهر في التذييل
+    await expect(cards.first().locator('.ayah-mark')).toHaveAttribute('aria-label', 'سورة ١')
+    await expect(page.locator('footer')).toContainText('لوجه الله')
+    await expect(page.locator('footer')).toContainText('for the sake of Allah')
 
     const search = page.locator('.search-wrap input[type="search"]').first()
     await search.fill('الكهف')
@@ -58,6 +62,9 @@ test.describe('home page', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.locator('.hero h1')).toHaveText('The Noble Quran')
+    await expect(page.locator('.surah-card .ayah-mark').first()).toHaveAttribute('aria-label', 'Surah 1')
+    await expect(page.locator('footer')).toContainText('for the sake of Allah')
+    await expect(page.locator('.dev-invite')).toContainText('for the sake of Allah')
 
     await choose('বাংলা')
     await expect(page.locator('html')).toHaveAttribute('lang', 'bn')

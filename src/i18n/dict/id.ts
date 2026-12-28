@@ -21,6 +21,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'app.footerText': 'Teks Al-Quran riwayat Hafs dari Asim · Tafsir: {tafsirs}',
   'app.footerOss': 'Sumber terbuka, pengembang Muslim dipersilakan berkontribusi ·',
   'app.docTitle': 'Al-Quran Karim',
+  'app.footerMade': 'Dibuat ♥ untuk Allah — amal jariyah',
   'app.loading': 'Memuat…',
 
   // home - halaman indeks dan pencarian
@@ -50,6 +51,8 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'home.devTitle': 'Terbuka untuk pengembang Muslim',
   'home.contributeBtn': 'Berkontribusi ←',
   'home.suggestBtn': 'Usulkan fitur 🌟',
+  'home.devBody':
+    'Aplikasi ini dibuat untuk Allah sebagai amal jariyah — sepenuhnya sumber terbuka. Pengembang Muslim dipersilakan dengan hangat untuk berkontribusi, memperbaiki, dan mengembangkannya.',
   'search.title': 'Cari di Al-Quran',
   'search.subtitle': 'Pencarian teks penuh di {count} — harakat diabaikan dan hamzah diseragamkan',
   'search.placeholder': 'Ketik kata atau potongan ayat…',
@@ -160,6 +163,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'card.ayahCount': '{n} ayat',
   'card.meccan': 'Makkiyah',
   'card.medinan': 'Madaniyah',
+  'card.surahNumber': 'Surah {n}',
 
   // app - tambahan menu & judul halaman
   'app.prayer': '🕌 Waktu Salat & Kiblat',
@@ -279,6 +283,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'bookmarks.remove': 'Hapus',
   'bookmarks.removeTitle': 'Hapus penanda',
   'bookmarks.removed': 'Penanda dihapus',
+  'bookmarks.limitReached': 'Batas penanda tercapai (30) — penanda paling lama dihapus otomatis',
 
   // juz - indeks 30 juz
   'juz.docTitle': 'Indeks Juz — Al-Quran Karim',

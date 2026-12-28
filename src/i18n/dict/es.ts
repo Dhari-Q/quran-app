@@ -37,6 +37,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'app.searchDocTitle': 'Búsqueda — El Noble Corán',
   'app.sourcesDocTitle': 'Fuentes y derechos — El Noble Corán',
   'app.footerRights': 'Fuentes y derechos',
+  'app.footerMade': 'Hecho ♥ por amor a Allah — caridad continua',
   'app.loading': 'Cargando…',
 
   // home — página de índice (inicio) y búsqueda
@@ -66,6 +67,8 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'home.devTitle': 'Abierto a desarrolladores musulmanes',
   'home.contributeBtn': 'Contribuir ←',
   'home.suggestBtn': 'Sugerir una función 🌟',
+  'home.devBody':
+    'Esta aplicación fue hecha por amor a Allah como caridad continua — totalmente de código abierto. Los desarrolladores musulmanes están cordialmente invitados a contribuir, mejorarla y ampliarla.',
   'search.title': 'Buscar en el Corán',
   'search.subtitle': 'Búsqueda de texto completo en {count} — ignora los diacríticos y unifica las hamzas',
   'search.placeholder': 'Escribe una palabra o parte de una aleya…',
@@ -230,6 +233,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'card.ayahCount': '{n} aleyas',
   'card.meccan': 'Mecana',
   'card.medinan': 'Medinense',
+  'card.surahNumber': 'Sura {n}',
 
   // prayer — horarios de oración y alquibla
   'prayer.docTitle': 'Horarios de oración y alquibla — El Noble Corán',
@@ -377,6 +381,7 @@ export const ES: Partial<Record<keyof typeof AR, string>> = {
   'bookmarks.remove': 'Eliminar',
   'bookmarks.removeTitle': 'Eliminar marcador',
   'bookmarks.removed': 'Marcador eliminado',
+  'bookmarks.limitReached': 'Límite de marcadores alcanzado (30): el marcador más antiguo se eliminó automáticamente',
 
   // juz — índice de los treinta yuz
   'juz.docTitle': 'Índice de yuz — El Noble Corán',

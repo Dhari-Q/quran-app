@@ -16,6 +16,7 @@ import { OptionsMenu } from './components/OptionsMenu'
 import { ToastHost, tt } from './components/Toast'
 import { ARABIC_TAFSIRS } from './lib/tafsirs'
 import { getLastPage, getPrayerPrefs, todayKey } from './lib/store'
+import { claimPrayerNotice, prayerNoticeKey, showPrayerNotification } from './lib/prayerNotice'
 import { I18nProvider, useI18n } from './i18n/core'
 import './styles.css'
 
@@ -47,7 +48,6 @@ function PageLoading() {
 function PrayerNotifier() {
   useEffect(() => {
     let cancelled = false
-    const LAST_KEY = 'quran.prayer.notified.v1'
     const tick = async () => {
       const p = getPrayerPrefs()
       if (!p.notify || p.lat == null || p.lng == null) return
@@ -59,28 +59,13 @@ function PrayerNotifier() {
         for (const key of FIVE_PRAYERS) {
           const delta = now.getTime() - pt[key].getTime()
           if (delta >= 0 && delta < 75_000) {
-            const stamp = `${todayKey(now)}:${key}`
-            let prev = ''
-            try {
-              prev = localStorage.getItem(LAST_KEY) || ''
-            } catch {
-              /* تجاهل */
-            }
-            if (prev === stamp || cancelled) continue
-            try {
-              localStorage.setItem(LAST_KEY, stamp)
-            } catch {
-              /* تجاهل */
-            }
-            try {
-              new Notification(tt('app.brand'), {
-                body: tt('prayer.notifyBody', { name: tt(`prayer.${key}`) }),
-                icon: `${import.meta.env.BASE_URL}icon-192.png`,
-                tag: stamp,
-              })
-            } catch {
-              /* تجاهل */
-            }
+            if (cancelled) continue
+            const stamp = prayerNoticeKey(todayKey(now), key)
+            // حجز مشترك مع صفحة الصلاة: لا يتكرر الإشعار ولا يُرسل مرتين
+            if (!claimPrayerNotice(stamp)) continue
+            const title = tt('app.brand')
+            const body = tt('prayer.notifyBody', { name: tt(`prayer.${key}`) })
+            await showPrayerNotification(title, body, stamp)
           }
         }
       } catch {
@@ -165,11 +150,21 @@ function Header() {
 function Footer() {
   const { t, dir } = useI18n()
   const join = dir === 'rtl' ? '، ' : ', '
+  const made = t('app.footerMade')
+  const heart = made.indexOf('♥')
   return (
     <footer>
       {t('app.footerText', { tafsirs: ARABIC_TAFSIRS.map((x) => x.full).join(join) })}
       <br />
-      صُنع <span className="heart"> ♥ </span> <b>لوجه الله</b> — صدقة جارية · Made for the sake of Allah
+      {heart >= 0 ? (
+        <>
+          {made.slice(0, heart)}
+          <span className="heart">♥</span>
+          {made.slice(heart + 1)}
+        </>
+      ) : (
+        made
+      )}
       <br />
       {t('app.footerOss')}{' '}
       <a href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">

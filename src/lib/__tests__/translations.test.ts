@@ -6,7 +6,11 @@ import { expandTafsirRepeats, isSplitTafsir, TAFSIR_MISSING, TAFSIR_REPEAT } fro
 import { TAFSIRS, TRANSLATED_TAFSIRS } from '../tafsirs'
 import { RECITERS } from '../reciters'
 import { TRANSLATIONS as FETCH_TRANSLATIONS } from '../../../scripts/fetch-translations.mjs'
-import { REPEAT_MARK, TRANSLATED_TAFSIRS as FETCH_TAFSIRS } from '../../../scripts/fetch-translated-tafsirs.mjs'
+import {
+  MISSING_CELL_REPAIRS,
+  REPEAT_MARK,
+  TRANSLATED_TAFSIRS as FETCH_TAFSIRS,
+} from '../../../scripts/fetch-translated-tafsirs.mjs'
 
 const PUBLIC = resolve(process.cwd(), 'public/data')
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
@@ -71,18 +75,62 @@ describe('data catalog', () => {
     expect(new Set(RECITERS.map((r) => r.slug)).size).toBe(10)
   })
 
-  it('ships 114 word-timing files for every reciter with the right ayah count', () => {
+  it('ships 114 word-timing files for every reciter with valid ayah segments', () => {
     const quran = readJson(resolve(PUBLIC, 'quran.json')) as { surahs: Array<{ numberOfAyahs: number }> }
+    // الآيات الأربع التي تعيد فيها واجهة QDC مصفوفة كلمات فارغة (خلل معروف في المصدر)
+    const emptyWordAllowlist = new Set(['shaatree:26:110', 'shaatree:37:66', 'shaatree:37:100', 'shuraim:12:76'])
+    const emptyFound = new Set<string>()
+    const problems: string[] = []
     for (const rec of RECITERS) {
       for (let s = 1; s <= 114; s++) {
         const file = resolve(PUBLIC, 'seg', rec.slug, `${s}.json`)
-        expect(existsSync(file), file).toBe(true)
+        if (!existsSync(file)) {
+          problems.push(`missing ${rec.slug}/${s}`)
+          continue
+        }
         const data = readJson(file) as { u: string; v: unknown[] }
-        expect(data.u.startsWith('https://'), `${rec.slug}/${s}`).toBe(true)
-        expect(data.v, `${rec.slug}/${s}`).toHaveLength(quran.surahs[s - 1].numberOfAyahs)
+        if (!data.u.startsWith('https://')) problems.push(`bad url ${rec.slug}/${s}`)
+        const want = quran.surahs[s - 1].numberOfAyahs
+        if (data.v.length !== want) {
+          problems.push(`${rec.slug}/${s}: ${data.v.length} ayahs, expected ${want}`)
+          continue
+        }
+        for (let i = 0; i < data.v.length; i++) {
+          const label = `${rec.slug}:${s}:${i + 1}`
+          const raw = data.v[i]
+          if (!Array.isArray(raw) || raw.length !== 3) {
+            problems.push(`${label}: bad entry shape`)
+            continue
+          }
+          const [start, end, words] = raw as [unknown, unknown, unknown]
+          if (!Number.isFinite(start) || !Number.isFinite(end) || (end as number) < (start as number)) {
+            problems.push(`${label}: bad timing`)
+          }
+          if (!Array.isArray(words)) {
+            problems.push(`${label}: words not an array`)
+            continue
+          }
+          if (words.length === 0) {
+            emptyFound.add(label)
+            continue
+          }
+          for (const w of words) {
+            if (
+              !Array.isArray(w) ||
+              w.length < 1 ||
+              !Number.isFinite(w[0]) ||
+              (w.length > 1 && !Number.isFinite(w[1]))
+            ) {
+              problems.push(`${label}: bad word segment ${JSON.stringify(w)}`)
+              break
+            }
+          }
+        }
       }
     }
-  })
+    expect(problems).toEqual([])
+    expect([...emptyFound].sort()).toEqual([...emptyWordAllowlist].sort())
+  }, 30_000)
 
   it('matches the translated-tafsir download script registry', () => {
     expect(FETCH_TAFSIRS.map((t: { slug: string }) => t.slug)).toEqual(TRANSLATED_TAFSIRS.map((t) => t.slug))
@@ -116,9 +164,22 @@ describe('data catalog', () => {
         empty += arr.filter((x) => x.trim().length === 0).length
       }
       expect(real + empty, tf.slug).toBe(6236)
-      expect(real, tf.slug).toBeGreaterThan(6200)
-      expect(empty, tf.slug).toBeLessThanOrEqual(5)
+      expect(real, tf.slug).toBe(6236)
+      expect(empty, tf.slug).toBe(0)
       expect(folded, tf.slug).toBeGreaterThan(0)
+    }
+  })
+
+  it('keeps the documented missing-cell repairs present in the shipped data', () => {
+    const cells = Object.entries(MISSING_CELL_REPAIRS).flatMap(([slug, surahs]) =>
+      Object.entries(surahs).flatMap(([s, ayahs]) =>
+        Object.entries(ayahs).map(([a, text]) => ({ slug, s: Number(s), a: Number(a), text })),
+      ),
+    )
+    expect(cells).toHaveLength(6)
+    for (const cell of cells) {
+      const arr = readJson(resolve(PUBLIC, 'tafsir', cell.slug, `${cell.s}.json`)) as string[]
+      expect(arr[cell.a - 1], `${cell.slug} ${cell.s}:${cell.a}`).toBe(cell.text)
     }
   })
 

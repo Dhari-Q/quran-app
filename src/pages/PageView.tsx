@@ -333,7 +333,7 @@ export default function PageView() {
             </span>
           )}
           {hasNote && <span className="note-dot" title={t('reader.noteHas')} aria-label={t('reader.noteHas')} />}
-          <AyahMedallion n={a} uid={`${s}-${a}`} />
+          <AyahMedallion n={a} uid={`${s}-${a}`} label={t('reader.ayahN', { n: ar(a) })} />
         </span>,
       )
     })

@@ -26,6 +26,8 @@ export const AR_home = {
   'home.devTitle': 'مفتوح للمطوّرين المسلمين',
   'home.contributeBtn': 'شارك في التطوير ←',
   'home.suggestBtn': 'اقترح ميزة 🌟',
+  'home.devBody':
+    'صُنع هذا التطبيق لوجه الله كصدقة جارية — مفتوح المصدر بالكامل، ونرحّب بمساهمتك في تطويره وإثرائه لخدمة كتاب الله.',
   'search.title': 'البحث في القرآن',
   'search.subtitle': 'بحث نصي في {count} — يتجاهل التشكيل ويوحّد الهمزات',
   'search.placeholder': 'اكتب كلمة أو جزءاً من آية…',
@@ -81,6 +83,8 @@ export const EN_home: Record<keyof typeof AR_home, string> = {
   'home.devTitle': 'Open to Muslim developers',
   'home.contributeBtn': 'Contribute ←',
   'home.suggestBtn': 'Suggest a feature 🌟',
+  'home.devBody':
+    'Built for the sake of Allah as ongoing charity — fully open source. Muslim developers are warmly invited to contribute, improve and extend it.',
   'search.title': 'Search the Quran',
   'search.subtitle': 'Full-text search across {count} — diacritics ignored, hamzas unified',
   'search.placeholder': 'Type a word or part of an ayah…',

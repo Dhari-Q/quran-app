@@ -69,7 +69,7 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
 - **بحث شامل**: في نص القرآن، وفي **١٦ تفسيراً**، وفي كل ترجمة على حدة، ووضع **«جميع الترجمات»** الذي
   يجمع النتائج مع إسناد كل نتيجة إلى ترجمتها.
 - **٨ لغات لواجهة التطبيق**: العربية · الإنجليزية · الأردية · الإندونيسية · البنغالية · التركية ·
-  الفرنسية · الإسبانية — قواميس **كاملة** (٣٨٤ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه RTL/LTR
+  الفرنسية · الإسبانية — قواميس **كاملة** (٣٨٨ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه RTL/LTR
   تلقائي. يبقى نص القرآن وأسماء السور والتفاسير وأسماء القراء بالعربية دائماً في كل اللغات، وأي مفتاح
   غير مترجم يعود تلقائياً إلى الإنجليزية ثم العربية.
 - **تلاوة بعشرة قراء** مع **تمييز الكلمات أثناء التلاوة** وانتقال تلقائي للآية التالية:
@@ -133,7 +133,7 @@ npm run smoke:live     # فحص مباشر بعد النشر (أو SMOKE_BASE=ht
 **التقنيات:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright ·
 `@axe-core/playwright` · ESLint · Prettier — بلا أي خادم خلفي (static, backend-free).
 
-**الاختبارات:** ٦٨ اختبار وحدة (Vitest) + ٥٣ اختبار Playwright (٢٩ على Chromium للحاسب تشمل ٢١ اختبار
+**الاختبارات:** ٧٤ اختبار وحدة (Vitest) + ٥٣ اختبار Playwright (٢٩ على Chromium للحاسب تشمل ٢١ اختبار
 للمزايا و٨ لاختبارات التخطيط والإتاحة والعمل دون اتصال، و٨ على جوال 390px، و٨ على Firefox، و٨ على WebKit؛
 تنجح ٥١ ويتخطى ٢ فحص التخزين المؤقت الخاص بمحركات Chromium على Firefox/WebKit) + ١٠ فحوص
 `smoke:live` على النسخة المنشورة.
@@ -155,7 +155,7 @@ npm run smoke:live     # فحص مباشر بعد النشر (أو SMOKE_BASE=ht
 
 - **🌍 لغة واجهة جديدة:** ملف واحد `src/i18n/dict/<code>.ts` + سطر في `src/i18n/locales.ts` (أي مفتاح
   ناقص يعود للإنجليزية ثم العربية فلا يتعطّل البناء).
-- **🔊 قارئ جديد:** أضِفه في `src/components/AudioPlayer.tsx` ثم اجلب توقيتاته بـ `npm run fetch-segments`.
+- **🔊 قارئ جديد:** أضِفه في `src/lib/reciters.ts` ثم اجلب توقيتاته بـ `npm run fetch-segments`.
 - **📚 تفسير من أهل السنة:** أضِفه في `src/lib/tafsirs.ts` مع سكربت الجلب والمصدر الموثوق.
 - **🛠 الجودة والواجهة:** اختبارات، إتاحة، أداء، تحسين القراءة على الشاشات الصغيرة.
 
@@ -182,7 +182,7 @@ quran-app/
 │   ├── pages/           # الرئيسية، القراءة، المصحف صفحة بصفحة، البحث، حقوق المصادر، الصلاة، الأذكار، الورد، الملاحظات، العلامات، الأجزاء
 │   ├── components/      # المشغّل الصوتي، لوحة التفسير (قائمة ١٦ تفسيراً + مقارنة)، الزخارف، القائمة ☰
 │   ├── lib/             # البيانات، tafsirs.ts (سجل التفاسير)، translations.ts، البحث، التمييز، التخزين، الصلاة
-│   ├── i18n/            # ٨ قواميس واجهة كاملة (٣٨٤ مفتاحاً) ونظام اللغات والاحتياطي
+│   ├── i18n/            # ٨ قواميس واجهة كاملة (٣٨٨ مفتاحاً) ونظام اللغات والاحتياطي
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # اختبارات الوحدة (Vitest)
 │   └── styles.css       # الهوية البصرية (ليل فاخر + ذهبي)
 ├── e2e/                 # Playwright: home · reader · search · sources · cross (تخطيط/إتاحة/دون اتصال)
@@ -245,7 +245,7 @@ quran-app/
 - **Full-text search** across the Quran, **inside all 16 tafsirs**, inside each translation, and an
   **"All translations"** mode that merges hits with per-hit attribution.
 - **8 UI languages** — Arabic, English, Urdu, Indonesian, Bengali, Turkish, French and Spanish — with
-  **complete dictionaries** (384 keys each), picked from a dropdown, automatic RTL/LTR layout. Quran
+  **complete dictionaries** (388 keys each), picked from a dropdown, automatic RTL/LTR layout. Quran
   text, surah names, tafsir and reciter names always stay Arabic; any missing key falls back to
   English, then Arabic.
 - **Recitation by 10 reciters** with **live word-by-word highlighting** and automatic ayah progression:
@@ -312,7 +312,7 @@ build, then Playwright e2e tests on all three browser engines.
 **Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright ·
 `@axe-core/playwright` · ESLint · Prettier — static, backend-free.
 
-**Tests:** 68 Vitest unit tests + 53 Playwright tests (29 on desktop Chromium: 21 feature tests + 8
+**Tests:** 74 Vitest unit tests + 53 Playwright tests (29 on desktop Chromium: 21 feature tests + 8
 layout/a11y/offline checks; 8 on 390px mobile; 8 on Firefox; 8 on WebKit — 51 pass and 2 skip only the
 Chromium-specific offline-cache assertion on Firefox/WebKit) + 10 `smoke:live` checks against the
 deployed site.
@@ -332,7 +332,7 @@ open a Pull Request (or an Issue to propose an idea first).
 
 - **🌍 New UI language:** one file `src/i18n/dict/<code>.ts` + one line in `src/i18n/locales.ts` (any
   missing key falls back to English, then Arabic, so the build never breaks).
-- **🔊 New reciter:** register in `src/components/AudioPlayer.tsx`, then fetch timings with
+- **🔊 New reciter:** register in `src/lib/reciters.ts`, then fetch timings with
   `npm run fetch-segments`.
 - **📚 Sunni tafsir:** add it in `src/lib/tafsirs.ts` with its fetch script and trusted source.
 - **🛠 Quality & UI:** tests, accessibility, performance, small-screen reading polish.
@@ -363,7 +363,7 @@ quran-app/
 │   ├── pages/           # Home, Reader, page mushaf, Search, Sources & rights, Prayer, Adhkar, Wird, Notes, Bookmarks, Juz
 │   ├── components/      # Audio player, tafsir panel (16-tafsir picker + compare), ornaments, ☰ menu
 │   ├── lib/             # Data loading, tafsirs.ts registry, translations.ts, search, karaoke, storage, prayer
-│   ├── i18n/            # 8 complete UI dictionaries (384 keys each) and the language/fallback system
+│   ├── i18n/            # 8 complete UI dictionaries (388 keys each) and the language/fallback system
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # unit tests (Vitest)
 │   └── styles.css       # Visual identity (luxury night + gold)
 ├── e2e/                 # Playwright: home · reader · search · sources · cross (layout/a11y/offline)

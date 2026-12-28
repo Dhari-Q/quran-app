@@ -11,7 +11,7 @@ import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
 import { NoteDialog } from '../components/NoteDialog'
 import { karaokeText, nextHideMode, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
-import { getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark, getNotes } from '../lib/store'
+import { BOOKMARK_LIMIT, getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark, getNotes } from '../lib/store'
 import { TRANSLATIONS, getTranslation } from '../lib/translations'
 import { useI18n } from '../i18n/core'
 import type { DictKey } from '../i18n/dict'
@@ -304,7 +304,9 @@ export default function Reader() {
                   className={`btn ghost menu-item ${selected && isBookmarked ? 'gold' : ''}`}
                   onClick={() => {
                     if (selected == null) return
+                    const replacesOldest = !isBookmarked && bookmarks.length >= BOOKMARK_LIMIT
                     setBookmarks(toggleBookmark(num, selected))
+                    if (replacesOldest) toast(t('bookmarks.limitReached'))
                     close()
                   }}
                   disabled={selected == null}
@@ -463,7 +465,7 @@ export default function Reader() {
                   </span>
                 )}
                 {hasNote && <span className="note-dot" title={t('reader.noteHas')} aria-label={t('reader.noteHas')} />}
-                <AyahMedallion n={a.n} />
+                <AyahMedallion n={a.n} label={t('reader.ayahN', { n: ar(a.n) })} />
               </span>
             )
           })}

@@ -1269,16 +1269,6 @@ footer .footer-rights {
   font-size: 0.93rem;
   line-height: 1.8;
 }
-.dev-invite p b {
-  color: #e8cd85;
-  font-weight: 600;
-}
-.dev-invite p.en {
-  font-size: 0.78rem;
-  opacity: 0.75;
-  direction: ltr;
-  unicode-bidi: isolate;
-}
 .dev-invite-actions {
   display: flex;
   gap: 10px;

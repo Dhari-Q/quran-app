@@ -75,6 +75,7 @@ export const AR_player = {
   'card.ayahCount': '{n} آية',
   'card.meccan': 'مكية',
   'card.medinan': 'مدنية',
+  'card.surahNumber': 'سورة {n}',
 } as const
 
 export const EN_player: Record<keyof typeof AR_player, string> = {
@@ -153,4 +154,5 @@ export const EN_player: Record<keyof typeof AR_player, string> = {
   'card.ayahCount': '{n} ayahs',
   'card.meccan': 'Meccan',
   'card.medinan': 'Medinan',
+  'card.surahNumber': 'Surah {n}',
 }
