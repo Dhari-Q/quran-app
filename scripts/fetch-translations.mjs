@@ -4,22 +4,10 @@
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { TRANSLATIONS } from './data-registry.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = join(ROOT, 'public', 'data')
-
-/** ترجمات لمعاني القرآن — يجب أن تطابق src/lib/translations.ts */
-export const TRANSLATIONS = [
-  { slug: 'en-sahih', edition: 'en.sahih' },
-  { slug: 'ur-jalandhry', edition: 'ur.jalandhry' },
-  { slug: 'bn-muhiuddin', edition: 'bn.bengali' },
-  { slug: 'id-indonesian', edition: 'id.indonesian' },
-  { slug: 'fr-hamidullah', edition: 'fr.hamidullah' },
-  { slug: 'es-cortes', edition: 'es.cortes' },
-  { slug: 'tr-diyanet', edition: 'tr.diyanet' },
-  { slug: 'ru-kuliev', edition: 'ru.kuliev' },
-  { slug: 'ms-basmeih', edition: 'ms.basmeih' },
-]
 
 async function fetchOne(t, counts) {
   const url = `https://api.alquran.cloud/v1/quran/${t.edition}`

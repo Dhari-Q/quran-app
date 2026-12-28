@@ -55,6 +55,32 @@ test.describe('surah reader', () => {
     await expect(panel.locator('.tafsir-text')).not.toBeEmpty({ timeout: 30_000 })
   })
 
+  test('tafsir panel arrow keys follow UI direction (RTL and LTR)', async ({ page }) => {
+    await page.goto('surah/1?a=2&tafsir=1')
+    const panel = page.locator('.tafsir-panel')
+    await expect(panel).toHaveClass(/open/)
+    const ref = panel.locator('.tafsir-ayah-ref')
+    await expect(ref).toContainText('الآية ٢')
+
+    // RTL: left arrow advances to the next ayah, right arrow goes back
+    await page.keyboard.press('ArrowLeft')
+    await expect(ref).toContainText('الآية ٣')
+    await expect(page.locator('.ayah[data-ayah="3"]')).toHaveClass(/active/)
+    await page.keyboard.press('ArrowRight')
+    await expect(ref).toContainText('الآية ٢')
+
+    // LTR: right arrow advances, left arrow goes back
+    await page.evaluate(() => localStorage.setItem('quran.lang.v1', 'en'))
+    await page.goto('surah/1?a=2&tafsir=1')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(panel).toHaveClass(/open/)
+    await expect(ref).toContainText('ayah 2')
+    await page.keyboard.press('ArrowRight')
+    await expect(ref).toContainText('ayah 3')
+    await page.keyboard.press('ArrowLeft')
+    await expect(ref).toContainText('ayah 2')
+  })
+
   test('shows, persists and disables a translation of the meanings', async ({ page }) => {
     await page.goto('surah/1')
     await expect(page.locator('.ayah')).toHaveCount(7)

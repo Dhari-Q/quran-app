@@ -12,55 +12,7 @@
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DATA, TAFSIR_DIR, stripHtml } from './tafsir-store.mjs'
-
-/** يجب أن تطابق src/lib/tafsirs.ts */
-export const TRANSLATED_TAFSIRS = [
-  { slug: 'mukhtasar-en', edition: 'en-tafsir-al-mukhtasar' },
-  { slug: 'mukhtasar-fr', edition: 'french-mokhtasar' },
-  { slug: 'mukhtasar-es', edition: 'spanish-mokhtasar' },
-  { slug: 'mukhtasar-id', edition: 'indonesian-mokhtasar' },
-  { slug: 'mukhtasar-bn', edition: 'bengali-mokhtasar' },
-  { slug: 'mukhtasar-tr', edition: 'turkish-mokhtasar' },
-  { slug: 'mukhtasar-ru', edition: 'russian-mokhtasar' },
-  { slug: 'saadi-ur', edition: 'ur-tafsir-as-saadi-urdu' },
-  { slug: 'saadi-id', edition: 'id-tafsir-as-saadi' },
-  { slug: 'saadi-tr', edition: 'turkish-tafsir-as-saadi-turkish' },
-  { slug: 'saadi-ru', edition: 'ru-tafseer-al-saddi' },
-]
-
-/** علامة «مثل السابق» للنصوص المتكررة داخل السورة (تُفكّ عند التحميل) */
-export const REPEAT_MARK = '↩'
-
-/**
- * خلايا ناقصة في مرآة spa5k/QUL (٦ آيات محذوفة من المرآة رغم ورودها في الأصل):
- * تُستكمل عند الجلب كي لا تعود فارغة عند إعادة توليد الملفات.
- * - mukhtasar-en: من واجهة المختصر الرسمية (mokhtasr.com — كتاب english_mokhtasar)
- * - saadi-id: من نسخة meibassam/Quran-Data-JSON المطابقة لبقية السورة
- */
-export const MISSING_CELL_REPAIRS = {
-  'mukhtasar-en': {
-    2: {
-      3: "They are those who have faith in that which cannot be perceived through the senses and is hidden from us. However, Allah and His Messengers informed us about these matters, such as the Last Day. They perform the prayer in the manner that Allah legislated: its prerequisites, its pillars, its obligatory, and its highly recommended components. And they spend from that which Allah provided them as obligatory alms (Zakat) or voluntary charity (Ṣadaqah), hoping for Allah's reward. They are the ones who believe in the revelation that Allah sent down upon you, O Muhammad, just as he sent it upon the rest of the prophets (may peace be upon them) before you without prejudice. And they are those who firmly believe in the Hereafter and what it contains from reward and punishment.",
-    },
-    4: {
-      98: 'Exempted from this warning are the weak men, women, and children with an excuse. They had no power to defend themselves from oppression and subjugation. They could not discover a path to free themselves from their subjugation. Perhaps Allah will pardon such people through His mercy and benevolence. Allah is Ever-Pardoning of His slaves and Oft-Forgiving of whoever repents among them.',
-    },
-    14: {
-      49: 'On the day that the Earth will become a different Earth and the heavens will transform, you will see, O Messenger, the disbelievers and polytheists bound to each other in fetters. Their arms and legs will be chained to their necks. Their garments will be made from pitch (a highly flammable substance), and the fire will cover their grim faces.',
-    },
-    37: {
-      165: "And we, the angels, stand in rows in Allah's worship and obedience and declare Him free from the attributes and descriptions which do not befit Him.",
-    },
-    42: {
-      49: 'To Allah belongs the dominion of the heavens and the Earth. He creates whatever He wills and bestows whomever He wills with daughters and whomever He wills with sons, or grants whomever He wills with both sons and daughters and makes whoever He wills barren and childless. He knows what occurs and what will occur in the future. This is on account of the completeness of His knowledge and perfection of His wisdom. Nothing is hidden from Him; nothing is outside His ability.',
-    },
-  },
-  'saadi-id': {
-    72: {
-      11: '”Dan di antara kami ada orang-orang yang shalih dan di antara kami ada (pula) yang tidak demikian halnya,” yaitu jin-jin fasik, keji dan kafir. “kami menempuh jalan yang berbeda-beda dan keinginan yang beraneka ragam. Masing-masing bangga atas kelompoknya sendiri.',
-    },
-  },
-}
+import { MISSING_CELL_REPAIRS, REPEAT_MARK, TRANSLATED_TAFSIRS } from './data-registry.mjs'
 
 const TAG = process.env.TAFSIR_TAG ?? 'v1.4.0'
 const BASE = `https://raw.githubusercontent.com/spa5k/tafsir_api/${TAG}/tafsir`

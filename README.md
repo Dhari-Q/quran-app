@@ -117,6 +117,7 @@ npm run preview  # معاينة نسخة الإنتاج
 npm run lint           # ESLint
 npm run format:check   # Prettier
 npm run typecheck      # TypeScript
+npm run audit:data     # تدقيق آلي لبيانات public/data (بلا اتصال بالشبكة)
 npm test               # اختبارات الوحدة (Vitest)
 npx playwright install chromium firefox webkit
 npm run test:e2e       # اختبارات Playwright (حاسب + جوال 390px + فايرفوكس + WebKit)
@@ -124,8 +125,8 @@ npm run screenshots    # تحديث لقطات README من نسخة الإنتا
 npm run smoke:live     # فحص مباشر بعد النشر (أو SMOKE_BASE=http://127.0.0.1:4173/quran-app/)
 ```
 
-**يبني CI (GitHub Actions) تلقائياً على كل دفعة وطلب دمج:** الفحص الثابت، التنسيق، الأنواع، اختبارات
-الوحدة، البناء، ثم اختبارات Playwright على المتصفحات الثلاثة.
+**يبني CI (GitHub Actions) تلقائياً على كل دفعة وطلب دمج:** الفحص الثابت، التنسيق، الأنواع، تدقيق
+البيانات، اختبارات الوحدة، البناء، ثم اختبارات Playwright على المتصفحات الثلاثة.
 
 **جلب البيانات (اختياري للمساهمين):** `npm run fetch-data` · `npm run fetch-translations` ·
 `npm run fetch-dump-tafsirs` · `npm run fetch-translated-tafsirs` · `npm run fetch-segments`.
@@ -133,10 +134,11 @@ npm run smoke:live     # فحص مباشر بعد النشر (أو SMOKE_BASE=ht
 **التقنيات:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright ·
 `@axe-core/playwright` · ESLint · Prettier — بلا أي خادم خلفي (static, backend-free).
 
-**الاختبارات:** ٧٤ اختبار وحدة (Vitest) + ٥٣ اختبار Playwright (٢٩ على Chromium للحاسب تشمل ٢١ اختبار
-للمزايا و٨ لاختبارات التخطيط والإتاحة والعمل دون اتصال، و٨ على جوال 390px، و٨ على Firefox، و٨ على WebKit؛
-تنجح ٥١ ويتخطى ٢ فحص التخزين المؤقت الخاص بمحركات Chromium على Firefox/WebKit) + ١٠ فحوص
-`smoke:live` على النسخة المنشورة.
+**الاختبارات:** ٧٤ اختبار وحدة (Vitest) + ٧٩ اختبار Playwright (٣٧ على Chromium للحاسب تشمل ٢٣ اختبار
+للمزايا و١٤ لاختبارات التخطيط والإتاحة والعمل دون اتصال، و١٤ على جوال 390px، و١٤ على Firefox، و١٤ على WebKit؛
+تنجح ٧٧ ويتخطى ٢ فحص التخزين المؤقت الخاص بمحركات Chromium على Firefox/WebKit) + ١٠ فحوص
+`smoke:live` على النسخة المنشورة، إضافة إلى `npm run audit:data` الذي يتحقق بلا اتصال من اكتمال النص
+والصفحات والترجمات والتفاسير وتوقيتات الكلمات.
 
 ## 🤝 المساهمة — دعوة خاصة للمطوّرين المسلمين
 
@@ -296,6 +298,7 @@ npm run preview  # preview the production build
 npm run lint           # ESLint
 npm run format:check   # Prettier
 npm run typecheck      # TypeScript
+npm run audit:data     # offline audit of public/data (Quran, pages, translations, tafsirs, timings)
 npm test               # unit tests (Vitest)
 npx playwright install chromium firefox webkit
 npm run test:e2e       # Playwright e2e (desktop + 390px mobile + Firefox + WebKit)
@@ -303,8 +306,8 @@ npm run screenshots    # refresh README screenshots from the production build
 npm run smoke:live     # live smoke after deployment (or SMOKE_BASE=http://127.0.0.1:4173/quran-app/)
 ```
 
-**CI (GitHub Actions) runs on every push and pull request:** lint, formatting, typecheck, unit tests,
-build, then Playwright e2e tests on all three browser engines.
+**CI (GitHub Actions) runs on every push and pull request:** lint, formatting, typecheck, data audit,
+unit tests, build, then Playwright e2e tests on all three browser engines.
 
 **Data scripts (optional for contributors):** `npm run fetch-data` · `npm run fetch-translations` ·
 `npm run fetch-dump-tafsirs` · `npm run fetch-translated-tafsirs` · `npm run fetch-segments`.
@@ -312,10 +315,11 @@ build, then Playwright e2e tests on all three browser engines.
 **Stack:** React 19 · TypeScript · Vite · PWA (Service Worker) · Vitest · Playwright ·
 `@axe-core/playwright` · ESLint · Prettier — static, backend-free.
 
-**Tests:** 74 Vitest unit tests + 53 Playwright tests (29 on desktop Chromium: 21 feature tests + 8
-layout/a11y/offline checks; 8 on 390px mobile; 8 on Firefox; 8 on WebKit — 51 pass and 2 skip only the
+**Tests:** 74 Vitest unit tests + 79 Playwright tests (37 on desktop Chromium: 23 feature tests + 14
+layout/a11y/offline checks; 14 on 390px mobile; 14 on Firefox; 14 on WebKit — 77 pass and 2 skip only the
 Chromium-specific offline-cache assertion on Firefox/WebKit) + 10 `smoke:live` checks against the
-deployed site.
+deployed site, plus `npm run audit:data`, which verifies offline that Quran text, pages, translations,
+tafsirs and word timings are complete.
 
 ## 🤝 Contributing — a special invitation to Muslim developers
 

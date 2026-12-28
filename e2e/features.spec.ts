@@ -79,6 +79,29 @@ test.describe('bookmarks page', () => {
     const after = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'))
     expect(after).toEqual([])
   })
+
+  test('caps bookmarks at 30 and notifies when the oldest is dropped', async ({ page }) => {
+    await page.goto('./')
+    await page.evaluate(() => {
+      // الأحدث أولاً والأقدم آخراً (كما يخزّنها التطبيق)
+      const list = Array.from({ length: 30 }, (_, i) => ({ surah: 2, ayah: 30 - i, ts: 1000 + i }))
+      localStorage.setItem('quran.bookmarks.v1', JSON.stringify(list))
+    })
+    await page.goto('surah/2?a=255')
+    await expect(page.locator('.ayah.active')).toHaveCount(1)
+
+    await page.locator('.reader-head .menu-btn').click()
+    await page.locator('.reader-head .menu-pop').getByRole('button', { name: /علامة/ }).click()
+    await expect(page.locator('.toast')).toContainText('بلغت الحد الأقصى')
+
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'))
+    expect(stored).toHaveLength(30)
+    expect(stored[0]).toMatchObject({ surah: 2, ayah: 255 })
+    const ayahs = stored.map((b: { surah: number; ayah: number }) => b.ayah)
+    expect(ayahs).not.toContain(1)
+    expect(ayahs).toContain(30)
+    expect(ayahs).toContain(29)
+  })
 })
 
 test.describe('juz index', () => {

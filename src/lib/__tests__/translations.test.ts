@@ -5,12 +5,13 @@ import { getTranslation, TRANSLATIONS } from '../translations'
 import { expandTafsirRepeats, isSplitTafsir, TAFSIR_MISSING, TAFSIR_REPEAT } from '../data'
 import { TAFSIRS, TRANSLATED_TAFSIRS } from '../tafsirs'
 import { RECITERS } from '../reciters'
-import { TRANSLATIONS as FETCH_TRANSLATIONS } from '../../../scripts/fetch-translations.mjs'
 import {
+  EMPTY_WORD_ALLOWLIST,
   MISSING_CELL_REPAIRS,
   REPEAT_MARK,
   TRANSLATED_TAFSIRS as FETCH_TAFSIRS,
-} from '../../../scripts/fetch-translated-tafsirs.mjs'
+  TRANSLATIONS as FETCH_TRANSLATIONS,
+} from '../../../scripts/data-registry.mjs'
 
 const PUBLIC = resolve(process.cwd(), 'public/data')
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
@@ -78,7 +79,7 @@ describe('data catalog', () => {
   it('ships 114 word-timing files for every reciter with valid ayah segments', () => {
     const quran = readJson(resolve(PUBLIC, 'quran.json')) as { surahs: Array<{ numberOfAyahs: number }> }
     // الآيات الأربع التي تعيد فيها واجهة QDC مصفوفة كلمات فارغة (خلل معروف في المصدر)
-    const emptyWordAllowlist = new Set(['shaatree:26:110', 'shaatree:37:66', 'shaatree:37:100', 'shuraim:12:76'])
+    const emptyWordAllowlist = new Set(EMPTY_WORD_ALLOWLIST)
     const emptyFound = new Set<string>()
     const problems: string[] = []
     for (const rec of RECITERS) {

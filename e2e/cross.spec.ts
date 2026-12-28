@@ -55,21 +55,106 @@ test.describe('responsive layout', () => {
 })
 
 test.describe('accessibility (axe, WCAG 2 A/AA)', () => {
-  const pages: Array<[string, string]> = [
-    ['./', 'home'],
-    ['surah/1', 'reader'],
-    ['search', 'search'],
-    ['sources', 'sources'],
-    ['prayer', 'prayer'],
+  type AxePage = {
+    name: string
+    path: string
+    /** تجهيز بيانات محلية قبل فتح الصفحة (لصفحات القوائم الفارغة) */
+    seed?: () => void
+    ready: (page: Page) => Promise<void>
+  }
+  const pages: AxePage[] = [
+    {
+      name: 'home',
+      path: './',
+      ready: async (page) => {
+        await expect(page.locator('.surah-card')).toHaveCount(114)
+      },
+    },
+    {
+      name: 'reader',
+      path: 'surah/1',
+      ready: async (page) => {
+        await expect(page.locator('.ayah')).toHaveCount(7)
+      },
+    },
+    {
+      name: 'mushaf',
+      path: 'page/1',
+      ready: async (page) => {
+        await expect(page.locator('.page-sheet')).toBeVisible()
+      },
+    },
+    {
+      name: 'search',
+      path: 'search',
+      ready: async (page) => {
+        await expect(page.locator('.search-wrap input')).toBeVisible()
+      },
+    },
+    {
+      name: 'juz',
+      path: 'juz',
+      ready: async (page) => {
+        await expect(page.locator('.juz-card')).toHaveCount(30)
+      },
+    },
+    {
+      name: 'adhkar',
+      path: 'adhkar',
+      ready: async (page) => {
+        await expect(page.locator('.dhikr-card').first()).toBeVisible()
+      },
+    },
+    {
+      name: 'wird',
+      path: 'wird',
+      ready: async (page) => {
+        await expect(page.locator('.today-card .big-num')).toBeVisible()
+      },
+    },
+    {
+      name: 'sources',
+      path: 'sources',
+      ready: async (page) => {
+        await expect(page.locator('.source-card')).toHaveCount(11)
+      },
+    },
+    {
+      name: 'prayer',
+      path: 'prayer',
+      ready: async (page) => {
+        await expect(page.locator('.feature-head h2')).toBeVisible()
+      },
+    },
+    {
+      name: 'bookmarks',
+      path: 'bookmarks',
+      seed: () => {
+        localStorage.setItem('quran.bookmarks.v1', JSON.stringify([{ surah: 2, ayah: 255, ts: 1 }]))
+      },
+      ready: async (page) => {
+        await expect(page.locator('.note-card')).toHaveCount(1)
+      },
+    },
+    {
+      name: 'notes',
+      path: 'notes',
+      seed: () => {
+        localStorage.setItem(
+          'quran.notes.v1',
+          JSON.stringify([{ surah: 1, ayah: 1, text: 'ملاحظة تجريبية للاختبار', ts: 1 }]),
+        )
+      },
+      ready: async (page) => {
+        await expect(page.locator('.note-card')).toHaveCount(1)
+      },
+    },
   ]
-  for (const [path, name] of pages) {
+  for (const { name, path, seed, ready } of pages) {
     test(`${name} page has no critical or serious violations`, async ({ page }) => {
+      if (seed) await page.addInitScript(seed)
       await page.goto(path)
-      if (name === 'home') await expect(page.locator('.surah-card')).toHaveCount(114)
-      if (name === 'reader') await expect(page.locator('.ayah')).toHaveCount(7)
-      if (name === 'search') await expect(page.locator('.search-wrap input')).toBeVisible()
-      if (name === 'sources') await expect(page.locator('.source-card')).toHaveCount(11)
-      if (name === 'prayer') await expect(page.locator('.feature-head h2')).toBeVisible()
+      await ready(page)
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
       const serious = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
       expect(

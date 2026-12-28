@@ -11,23 +11,10 @@
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { RECITERS } from './data-registry.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_ROOT = path.join(ROOT, 'public', 'data', 'seg')
-
-/** القارئون: slug = اسم المجلد في المخرجات، id = معرّف QDC، folder = مجلد الصوت (وصفي) */
-const RECITERS = [
-  { slug: 'alafasy', id: 7, folder: 'mishari_al_afasy' },
-  { slug: 'abdulbasit', id: 2, folder: 'abdul_baset' },
-  { slug: 'husary', id: 6, folder: 'khalil_al_husary' },
-  { slug: 'minshawi', id: 9, folder: 'siddiq_minshawi' },
-  { slug: 'sudais', id: 3, folder: 'abdurrahmaan_as_sudais' },
-  { slug: 'shaatree', id: 4, folder: 'abu_bakr_shatri' },
-  { slug: 'maher', id: 159, folder: 'quran/maher_almu3aiqly/year1440' },
-  { slug: 'yasser', id: 174, folder: 'qdc/yasser_ad-dussary/mp3' },
-  { slug: 'shuraim', id: 10, folder: 'qdc/saud_ash-shuraym/murattal' },
-  { slug: 'ghamdi', id: 13, folder: 'quran/sa3d_al-ghaamidi/complete' },
-]
 
 const only = process.argv.slice(2)
 const ACTIVE = only.length ? RECITERS.filter((r) => only.includes(r.slug)) : RECITERS
