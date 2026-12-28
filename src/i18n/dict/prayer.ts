@@ -43,6 +43,8 @@ export const AR_prayer = {
   'prayer.notifyBody': 'حان وقت صلاة {name}',
   'prayer.notifyTestBody': 'ستصلك تنبيهات أوقات الصلاة عند دخول الوقت بإذن الله.',
   'prayer.note': 'تُحسب الأوقات محلياً وفق طريقة الحساب المختارة؛ قد تختلف بدقائق عن التقويم المحلي.',
+  'prayer.notifyNote':
+    'تنبيه دخول الوقت يعمل والتطبيق مفتوح (أو مثبّتاً في الخلفية حيث يسمح المتصفح)؛ لا يُرسل أي تنبيه من خادم.',
   'prayer.loading': 'جارٍ الحساب…',
 } as const
 
@@ -91,5 +93,7 @@ export const EN_prayer: Record<keyof typeof AR_prayer, string> = {
   'prayer.notifyTestBody': 'You will be notified at each prayer time, in sha Allah.',
   'prayer.note':
     'Times are calculated locally using the selected method; they may differ by a few minutes from your local calendar.',
+  'prayer.notifyNote':
+    'Prayer-time notifications fire while the app is open (or installed and allowed by the browser); nothing is sent from a server.',
   'prayer.loading': 'Calculating…',
 }

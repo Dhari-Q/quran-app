@@ -18,7 +18,22 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'mobile-390',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      },
+      testMatch: /cross\.spec\.ts/,
+    },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /cross\.spec\.ts/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /cross\.spec\.ts/ },
+  ],
   webServer: {
     command: `node ./node_modules/vite/bin/vite.js preview --port ${PORT} --strictPort`,
     url: BASE_URL,

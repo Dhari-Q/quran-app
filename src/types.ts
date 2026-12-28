@@ -35,9 +35,15 @@ export type TranslationData = TafsirData
 
 export interface TafsirDef {
   slug: string
+  /** اسم مختصر للاختيار */
   name: string
+  /** الاسم الكامل (مع لغة الترجمة إن كانت مترجمة) */
   full: string
   author: string
+  /** رمز لغة نص التفسير (ar للعربية) */
+  lang: string
+  /** اتجاه نص التفسير */
+  dir: 'ltr' | 'rtl'
 }
 
 export interface Bookmark {

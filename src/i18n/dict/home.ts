@@ -48,6 +48,7 @@ export const AR_home = {
   'search.modeTranslation': 'الترجمة',
   'search.subtitleTranslation': 'بحث نصي في ترجمات معاني القرآن — اختر الترجمة ثم اكتب كلمة',
   'search.translationPick': 'اختيار الترجمة',
+  'search.translationAll': 'جميع الترجمات',
   'search.translationPlaceholder': 'اكتب كلمة في الترجمة…',
   'search.translationLoading': 'جارٍ تحميل الترجمة للبحث… {name}',
   'search.translationLoadError': 'تعذّر تحميل {name}: {error}',
@@ -103,6 +104,7 @@ export const EN_home: Record<keyof typeof AR_home, string> = {
   'search.subtitleTranslation':
     "Full-text search in translations of the Quran's meanings — pick a translation, then type a word",
   'search.translationPick': 'Choose a translation',
+  'search.translationAll': 'All translations',
   'search.translationPlaceholder': 'Type a word in the translation…',
   'search.translationLoading': 'Loading translation for search… {name}',
   'search.translationLoadError': 'Failed to load {name}: {error}',

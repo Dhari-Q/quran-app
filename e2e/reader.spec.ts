@@ -10,19 +10,44 @@ test.describe('surah reader', () => {
     await expect(panel).toHaveClass(/open/)
     await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
 
-    await panel.getByRole('tab', { name: 'الطبري' }).click()
-    await expect(panel.getByRole('tab', { name: 'الطبري' })).toHaveAttribute('aria-selected', 'true')
-    await expect(panel.locator('.tafsir-text')).toContainText('القول في تأويل', { timeout: 30_000 })
+    const picker = panel.locator('.tafsir-picker').first()
+    await expect(picker.locator('optgroup')).toHaveCount(2)
+    await expect(picker.locator('option')).toHaveCount(19)
 
-    await panel.getByRole('tab', { name: 'القرطبي' }).click()
-    await expect(panel.getByRole('tab', { name: 'القرطبي' })).toHaveAttribute('aria-selected', 'true')
+    await picker.selectOption('tabari')
+    await expect(picker).toHaveValue('tabari')
+    await expect(panel.locator('.tafsir-text')).toContainText('القول في تأويل', { timeout: 30_000 })
+    await expect(panel.locator('.tafsir-text')).toHaveAttribute('dir', 'rtl')
+
+    await picker.selectOption('qurtubi')
+    await expect(picker).toHaveValue('qurtubi')
     await expect(panel.locator('.tafsir-text')).toContainText('اثنتا عشرة مسألة', { timeout: 30_000 })
+
+    // translated tafsir: LTR English text, complete and attributed
+    await picker.selectOption('mukhtasar-en')
+    await expect(panel.locator('.tafsir-text')).toHaveAttribute('dir', 'ltr', { timeout: 30_000 })
+    await expect(panel.locator('.tafsir-text')).toHaveAttribute('lang', 'en')
+    await expect(panel.locator('.tafsir-text')).toContainText('I begin by calling on Allah')
+
+    // compare: translated tafsir alongside Urdu As-Saadi (RTL)
+    const cmp = panel.locator('.cmp-toggle')
+    await cmp.click()
+    const second = panel.locator('.cmp-second .tafsir-picker')
+    await expect(second).toBeVisible()
+    await second.selectOption('saadi-ur')
+    await expect(panel.locator('.cmp-grid .cmp-col')).toHaveCount(2)
+    await expect(panel.locator('.cmp-col').nth(1).locator('.tafsir-text')).toContainText('اللہ کے نام سے', {
+      timeout: 30_000,
+    })
+    await expect(panel.locator('.cmp-col').nth(1).locator('.tafsir-text')).toHaveAttribute('dir', 'rtl')
+
+    await cmp.click()
     await panel.locator('.tafsir-close').click()
     await expect(panel).not.toHaveClass(/open/)
 
     // prefs remembers the chosen tafsir
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.prefs.v1') ?? '{}'))
-    expect(stored.tafsir).toBe('qurtubi')
+    expect(stored.tafsir).toBe('mukhtasar-en')
   })
 
   test('deep link with ?a=2&tafsir=1 selects the ayah and opens tafsir', async ({ page }) => {

@@ -27,7 +27,9 @@
     "screenshots": "node scripts/capture-screenshots.mjs",
     "fetch-data": "node scripts/fetch-data.mjs",
     "fetch-translations": "node scripts/fetch-translations.mjs",
-    "fetch-dump-tafsirs": "node scripts/fetch-dump-tafsirs.mjs"
+    "fetch-dump-tafsirs": "node scripts/fetch-dump-tafsirs.mjs",
+    "fetch-translated-tafsirs": "node scripts/fetch-translated-tafsirs.mjs",
+    "fetch-segments": "node scripts/fetch-segments.mjs"
   },
   "dependencies": {
     "adhan": "^4.4.6",
@@ -36,6 +38,7 @@
     "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",

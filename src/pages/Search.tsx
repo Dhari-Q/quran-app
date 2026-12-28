@@ -11,14 +11,24 @@ import {
   type SearchHit,
 } from '../lib/search'
 import { getPrefs, setPrefs } from '../lib/store'
-import { TAFSIRS } from '../components/TafsirPanel'
+import { ARABIC_TAFSIRS, TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { TRANSLATIONS, getTranslation } from '../lib/translations'
 import type { QuranData, SurahMeta } from '../types'
 import { ar } from '../lib/format'
 import { useI18n } from '../i18n/core'
 
 const SUGGESTIONS = ['الرَّحْمَن', 'التَّوْبَة', 'يَوْمِ الْقِيَامَة', 'الصَّبْر', 'الجَنَّة', 'الصَّلَاة']
-const TAFSIR_SUGGESTIONS = ['الرحمن', 'التقوى', 'الصبر', 'الإخلاص', 'الجنة', 'التوبة']
+const TAFSIR_SUGGESTIONS: Record<string, string[]> = {
+  ar: ['الرحمن', 'التقوى', 'الصبر', 'الإخلاص', 'الجنة', 'التوبة'],
+  en: ['mercy', 'patience', 'paradise', 'prayer', 'thanks'],
+  fr: ['miséricorde', 'patience', 'paradis', 'prière'],
+  es: ['misericordia', 'paciencia', 'paraíso', 'oración'],
+  id: ['rahmat', 'sabar', 'surga', 'salat', 'doa'],
+  bn: ['রহমত', 'ধৈর্য', 'জান্নাত', 'ক্ষমা', 'সালাত'],
+  tr: ['rahmet', 'sabır', 'cennet', 'namaz', 'dua'],
+  ru: ['милость', 'терпение', 'рай', 'намаз'],
+  ur: ['رحمت', 'صبر', 'جنت', 'نماز', 'دعا'],
+}
 const TRANSLATION_SUGGESTIONS: Record<string, string[]> = {
   en: ['mercy', 'patience', 'paradise', 'prayer', 'thanks'],
   fr: ['miséricorde', 'patience', 'paradis', 'prière'],
@@ -28,13 +38,38 @@ const TRANSLATION_SUGGESTIONS: Record<string, string[]> = {
   tr: ['rahmet', 'sabır', 'cennet', 'namaz'],
   ru: ['милость', 'терпение', 'рай', 'молитва'],
   ur: ['رحمت', 'صبر', 'جنت', 'نماز'],
+  bn: ['রহমত', 'ধৈর্য', 'জান্নাত', 'ক্ষমা'],
 }
 const SKIP_TEXTS = new Set([TAFSIR_MISSING])
 
 type Mode = 'quran' | 'tafsir' | 'translation'
+type ResultHit = SearchHit & { transSlug?: string }
+type LoadedTrans = { slug: string; index: IndexedAyah[] }
+
+function TafsirOptions() {
+  const { t } = useI18n()
+  return (
+    <>
+      <optgroup label={t('tafsir.groupArabic')}>
+        {ARABIC_TAFSIRS.map((x) => (
+          <option key={x.slug} value={x.slug}>
+            {x.name}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label={t('tafsir.groupTranslated')}>
+        {TRANSLATED_TAFSIRS.map((x) => (
+          <option key={x.slug} value={x.slug}>
+            {x.name}
+          </option>
+        ))}
+      </optgroup>
+    </>
+  )
+}
 
 export default function Search() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [mode, setMode] = useState<Mode>('quran')
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
@@ -54,8 +89,10 @@ export default function Search() {
     const p = getPrefs().translation
     return getTranslation(p) ? p : TRANSLATIONS[0].slug
   })
+  const [transAll, setTransAll] = useState(false)
   const [transIndex, setTransIndex] = useState<IndexedAyah[] | null>(null)
   const [indexedTransSlug, setIndexedTransSlug] = useState('')
+  const [allIndexes, setAllIndexes] = useState<LoadedTrans[] | null>(null)
   const [transLoading, setTransLoading] = useState(false)
   const [transError, setTransError] = useState('')
   const transIndexCache = useRef(new Map<string, IndexedAyah[]>())
@@ -114,9 +151,44 @@ export default function Search() {
     }
   }, [wantTafsir, tafsirSlug, indexedSlug])
 
-  // تحميل الترجمة المختارة وفهرستها للبحث (تُخزَّن الفهرسة لكل ترجمة كي لا تتكرر)
+  // تحميل الترجمة المختارة (أو جميع الترجمات) وفهرستها للبحث
   useEffect(() => {
-    if (!wantTrans || indexedTransSlug === transSlug) return
+    if (!wantTrans) return
+    if (transAll) {
+      if (allIndexes) {
+        setTransLoading(false)
+        setTransError('')
+        return
+      }
+      let alive = true
+      setTransError('')
+      setTransLoading(true)
+      ;(async () => {
+        const loaded: LoadedTrans[] = []
+        for (const tr of TRANSLATIONS) {
+          let idx = transIndexCache.current.get(tr.slug)
+          if (!idx) {
+            const data = await loadTranslation(tr.slug)
+            idx = indexTranslation(data)
+            transIndexCache.current.set(tr.slug, idx)
+          }
+          loaded.push({ slug: tr.slug, index: idx })
+        }
+        return loaded
+      })()
+        .then((loaded) => {
+          if (alive) setAllIndexes(loaded)
+        })
+        .catch((e) => alive && setTransError(e.message))
+        .finally(() => alive && setTransLoading(false))
+      return () => {
+        alive = false
+      }
+    }
+    if (indexedTransSlug === transSlug) {
+      setTransLoading(false)
+      return
+    }
     setTransError('')
     const cached = transIndexCache.current.get(transSlug)
     if (cached) {
@@ -141,17 +213,32 @@ export default function Search() {
     return () => {
       alive = false
     }
-  }, [wantTrans, transSlug, indexedTransSlug])
+  }, [wantTrans, transAll, transSlug, indexedTransSlug, allIndexes])
 
-  const hits: SearchHit[] = useMemo(() => {
+  const hits: ResultHit[] = useMemo(() => {
     if (!longEnough) return []
     if (mode === 'tafsir') {
       if (!tafsirIndex || indexedSlug !== tafsirSlug) return []
       return searchIndex(tafsirIndex, debounced)
     }
     if (mode === 'translation') {
+      if (transAll) {
+        if (!allIndexes) return []
+        const order = new Map(TRANSLATIONS.map((tr, i) => [tr.slug, i]))
+        const merged: ResultHit[] = []
+        for (const { slug, index: idx } of allIndexes) {
+          for (const h of searchIndex(idx, debounced, 60)) merged.push({ ...h, transSlug: slug })
+        }
+        merged.sort(
+          (a, b) =>
+            a.surah - b.surah ||
+            a.ayah - b.ayah ||
+            (order.get(a.transSlug ?? '') ?? 0) - (order.get(b.transSlug ?? '') ?? 0),
+        )
+        return merged.slice(0, 200)
+      }
       if (!transIndex || indexedTransSlug !== transSlug) return []
-      return searchIndex(transIndex, debounced)
+      return searchIndex(transIndex, debounced).map((h) => ({ ...h, transSlug }))
     }
     if (!index) return []
     return searchQuran(index, debounced)
@@ -161,6 +248,8 @@ export default function Search() {
     tafsirIndex,
     indexedSlug,
     tafsirSlug,
+    transAll,
+    allIndexes,
     transIndex,
     indexedTransSlug,
     transSlug,
@@ -173,7 +262,8 @@ export default function Search() {
   const tafsirDef = TAFSIRS.find((x) => x.slug === tafsirSlug) ?? TAFSIRS[0]
   const tafsirReady = Boolean(tafsirIndex && indexedSlug === tafsirSlug)
   const transDef = getTranslation(transSlug) ?? TRANSLATIONS[0]
-  const transReady = Boolean(transIndex && indexedTransSlug === transSlug)
+  const transReady = transAll ? Boolean(allIndexes) : Boolean(transIndex && indexedTransSlug === transSlug)
+  const uiTrans = TRANSLATIONS.find((x) => x.code === lang) ?? getTranslation('en-sahih') ?? TRANSLATIONS[0]
 
   const showCount =
     longEnough &&
@@ -199,13 +289,16 @@ export default function Search() {
     mode === 'quran'
       ? SUGGESTIONS
       : mode === 'tafsir'
-        ? TAFSIR_SUGGESTIONS
-        : (TRANSLATION_SUGGESTIONS[transDef.code] ?? TRANSLATION_SUGGESTIONS.en)
+        ? (TAFSIR_SUGGESTIONS[tafsirDef.lang] ?? TAFSIR_SUGGESTIONS.ar)
+        : (TRANSLATION_SUGGESTIONS[(transAll ? uiTrans : transDef).code] ?? TRANSLATION_SUGGESTIONS.en)
 
   const pickTafsir = (slug: string) => {
     setTafsirSlug(slug)
     setPrefs({ tafsir: slug })
   }
+
+  const loadErrorName = transAll ? t('search.translationAll') : transDef.label
+  const loadingName = transAll ? t('search.translationAll') : `${transDef.label} — ${transDef.author}`
 
   return (
     <div className="container">
@@ -242,31 +335,39 @@ export default function Search() {
       </div>
 
       {mode === 'tafsir' && (
-        <div className="tafsir-select search-tafsirs" role="tablist" aria-label={t('search.tafsirPick')}>
-          {TAFSIRS.map((x) => (
-            <button
-              key={x.slug}
-              role="tab"
-              aria-selected={x.slug === tafsirSlug}
-              className={x.slug === tafsirSlug ? 'on' : ''}
-              onClick={() => pickTafsir(x.slug)}
-            >
-              {x.name}
-            </button>
-          ))}
+        <div className="search-tafsirs search-tafsir-select">
+          <select
+            className="tafsir-picker"
+            aria-label={t('search.tafsirPick')}
+            value={tafsirSlug}
+            onChange={(e) => pickTafsir(e.target.value)}
+          >
+            <TafsirOptions />
+          </select>
         </div>
       )}
 
       {mode === 'translation' && (
         <div className="tafsir-select search-tafsirs" role="tablist" aria-label={t('search.translationPick')}>
+          <button
+            role="tab"
+            aria-selected={transAll}
+            className={transAll ? 'on' : ''}
+            onClick={() => setTransAll(true)}
+          >
+            {t('search.translationAll')}
+          </button>
           {TRANSLATIONS.map((tr) => (
             <button
               key={tr.slug}
               role="tab"
-              aria-selected={tr.slug === transSlug}
-              className={tr.slug === transSlug ? 'on' : ''}
+              aria-selected={!transAll && tr.slug === transSlug}
+              className={!transAll && tr.slug === transSlug ? 'on' : ''}
               title={`${tr.label} — ${tr.author}`}
-              onClick={() => setTransSlug(tr.slug)}
+              onClick={() => {
+                setTransAll(false)
+                setTransSlug(tr.slug)
+              }}
             >
               {tr.label}
             </button>
@@ -325,11 +426,11 @@ export default function Search() {
       {wantTrans && transLoading && (
         <div className="loading">
           <div className="spinner" />
-          {t('search.translationLoading', { name: `${transDef.label} — ${transDef.author}` })}
+          {t('search.translationLoading', { name: loadingName })}
         </div>
       )}
       {mode === 'translation' && transError && (
-        <div className="empty">{t('search.translationLoadError', { name: transDef.label, error: transError })}</div>
+        <div className="empty">{t('search.translationLoadError', { name: loadErrorName, error: transError })}</div>
       )}
 
       {showCount && (
@@ -344,23 +445,29 @@ export default function Search() {
 
       <div className="hit-list">
         {hits.map((h) => {
-          const suffix = mode === 'tafsir' ? '&tafsir=1' : mode === 'translation' ? `&translation=${transSlug}` : ''
+          const hitTrans = h.transSlug ? (getTranslation(h.transSlug) ?? transDef) : transDef
+          const suffix = mode === 'tafsir' ? '&tafsir=1' : mode === 'translation' ? `&translation=${hitTrans.slug}` : ''
+          const foreignTafsir = mode === 'tafsir' && tafsirDef.lang !== 'ar'
           return (
-            <Link key={`${h.surah}:${h.ayah}`} to={`/surah/${h.surah}?a=${h.ayah}${suffix}`} className="hit-card">
+            <Link
+              key={`${h.surah}:${h.ayah}:${h.transSlug ?? ''}`}
+              to={`/surah/${h.surah}?a=${h.ayah}${suffix}`}
+              className="hit-card"
+            >
               <span className="hit-ref">
                 {surahName(h.surah)} — {t('home.ayahOf', { n: ar(h.ayah) })}
                 {mode === 'tafsir' && <span className="hit-src"> · {tafsirDef.full}</span>}
                 {mode === 'translation' && (
                   <span className="hit-src">
                     {' '}
-                    · {transDef.label} — {transDef.author}
+                    · {hitTrans.label} — {hitTrans.author}
                   </span>
                 )}
               </span>
               <span
-                className={`hit-text${mode === 'translation' ? ' trans' : ''}`}
-                dir={mode === 'translation' ? transDef.dir : 'auto'}
-                lang={mode === 'translation' ? transDef.code : undefined}
+                className={`hit-text${mode === 'translation' || foreignTafsir ? ' trans' : ''}`}
+                dir={mode === 'translation' ? hitTrans.dir : mode === 'tafsir' ? tafsirDef.dir : 'auto'}
+                lang={mode === 'translation' ? hitTrans.code : mode === 'tafsir' ? tafsirDef.lang : undefined}
               >
                 {h.parts.map((p, i) => (p.hit ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>))}
               </span>

@@ -62,6 +62,30 @@ export const RECITERS: Reciter[] = [
     slug: 'shaatree',
     folder: 'abu_bakr_shatri',
   },
+  {
+    id: 'ar.mahermuaiqly',
+    name: 'ماهر المعيقلي',
+    slug: 'maher',
+    folder: 'maher_almu3aiqly',
+  },
+  {
+    id: 'ar.yasseraldossari',
+    name: 'ياسر الدوسري',
+    slug: 'yasser',
+    folder: 'yasser_ad-dussary',
+  },
+  {
+    id: 'ar.saoodshuraym',
+    name: 'سعود الشريم',
+    slug: 'shuraim',
+    folder: 'saud_ash-shuraym',
+  },
+  {
+    id: 'ar.saadalghamdi',
+    name: 'سعد الغامدي',
+    slug: 'ghamdi',
+    folder: 'sa3d_al-ghaamidi',
+  },
 ]
 
 /** مقطع مُكرَّر (أ–ب) داخل سورة واحدة */

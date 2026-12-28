@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { TAFSIRS } from '../components/TafsirPanel'
+import { TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { RECITERS } from '../components/AudioPlayer'
 import { TRANSLATIONS } from '../lib/translations'
 import { useI18n } from '../i18n/core'
@@ -14,6 +14,7 @@ interface TafsirMeta {
 
 const QURAN_COM: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcQuranCom', url: 'https://quran.com' }
 const ALQURAN_CLOUD: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcAlquranCloud', url: 'https://alquran.cloud' }
+const QURAN_ENC: Omit<TafsirMeta, 'noteKey'> = { srcKey: 'sources.srcQuranEnc', url: 'https://quranenc.com' }
 
 const TAFSIR_META: Record<string, TafsirMeta> = {
   tabari: { ...QURAN_COM, noteKey: 'sources.tafsirNoteTabari' },
@@ -24,6 +25,17 @@ const TAFSIR_META: Record<string, TafsirMeta> = {
   jalalayn: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteJalalayn' },
   baghawi: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteBaghawi' },
   waseet: { ...ALQURAN_CLOUD, noteKey: 'sources.tafsirNoteWaseet' },
+  ...Object.fromEntries(
+    TRANSLATED_TAFSIRS.map((tf) => [
+      tf.slug,
+      {
+        ...QURAN_ENC,
+        noteKey: tf.slug.startsWith('mukhtasar')
+          ? ('sources.tafsirNoteMukhtasar' as const)
+          : ('sources.tafsirNoteSaadiTranslated' as const),
+      },
+    ]),
+  ),
 }
 
 export default function Sources() {
@@ -77,7 +89,10 @@ export default function Sources() {
             return (
               <li key={tf.slug}>
                 <div>
-                  <b>{tf.full}</b> — {tf.author}
+                  <b lang={tf.lang} dir={tf.dir}>
+                    {tf.full}
+                  </b>{' '}
+                  — {tf.author}
                 </div>
                 <div className="source-meta">
                   {meta && <span className="badge">{t(meta.noteKey)}</span>}

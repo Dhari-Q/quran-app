@@ -12,6 +12,7 @@ const DATA = join(ROOT, 'public', 'data')
 export const TRANSLATIONS = [
   { slug: 'en-sahih', edition: 'en.sahih' },
   { slug: 'ur-jalandhry', edition: 'ur.jalandhry' },
+  { slug: 'bn-muhiuddin', edition: 'bn.bengali' },
   { slug: 'id-indonesian', edition: 'id.indonesian' },
   { slug: 'fr-hamidullah', edition: 'fr.hamidullah' },
   { slug: 'es-cortes', edition: 'es.cortes' },

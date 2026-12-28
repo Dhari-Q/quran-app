@@ -20,6 +20,14 @@ export const TRANSLATIONS: TranslationDef[] = [
   { slug: 'en-sahih', edition: 'en.sahih', code: 'en', label: 'English', author: 'Saheeh International', dir: 'ltr' },
   { slug: 'ur-jalandhry', edition: 'ur.jalandhry', code: 'ur', label: 'اردو', author: 'جالندھری', dir: 'rtl' },
   {
+    slug: 'bn-muhiuddin',
+    edition: 'bn.bengali',
+    code: 'bn',
+    label: 'বাংলা',
+    author: 'Muhiuddin Khan',
+    dir: 'ltr',
+  },
+  {
     slug: 'id-indonesian',
     edition: 'id.indonesian',
     code: 'id',

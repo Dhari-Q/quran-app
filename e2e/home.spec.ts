@@ -46,7 +46,7 @@ test.describe('home page', () => {
     }
 
     await langBtn.click()
-    await expect(page.locator('.lang-pop').getByRole('menuitemradio')).toHaveCount(4)
+    await expect(page.locator('.lang-pop').getByRole('menuitemradio')).toHaveCount(8)
     await page.keyboard.press('Escape')
     await expect(page.locator('.lang-pop')).toHaveCount(0)
 
@@ -59,6 +59,26 @@ test.describe('home page', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'bn')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('.hero h1')).toHaveText('আল-কুরআনুল কারীম')
+
+    await choose('اردو')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ur')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('.hero h1')).toHaveText('قرآن کریم')
+
+    await choose('Türkçe')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('.hero h1')).toHaveText("Kur'an-ı Kerim")
+
+    await choose('Français')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('.hero h1')).toHaveText('Le Noble Coran')
+
+    await choose('Español')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('.hero h1')).toHaveText('El Noble Corán')
 
     await page.goto('surah/1')
     await expect(page.locator('.surah-banner h2')).toContainText('سُورَةُ')

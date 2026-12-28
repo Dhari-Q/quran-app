@@ -73,6 +73,19 @@ async function shot(page, name) {
   await ctx.close()
 }
 
+// 3b) translated tafsir (Al-Mukhtasar in English, LTR)
+{
+  const { ctx, page } = await open({ tafsir: 'mukhtasar-en' })
+  await page.goto(`${BASE}surah/1?a=1&tafsir=1`)
+  await page.locator('.tafsir-panel.open .tafsir-text').waitFor()
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.tafsir-text')
+    return el?.getAttribute('dir') === 'ltr' && (el.textContent ?? '').length > 100
+  })
+  await shot(page, 'tafsir-en.png')
+  await ctx.close()
+}
+
 // 4) البحث في كتب التفسير
 {
   const { ctx, page } = await open({ tafsir: 'muyassar' })
@@ -144,6 +157,16 @@ async function shot(page, name) {
   await page.locator('.note-ayah').first().waitFor()
   await page.waitForFunction(() => document.querySelectorAll('.note-ayah').length === 2)
   await shot(page, 'bookmarks.png')
+  await ctx.close()
+}
+
+// 9) sources & licenses
+{
+  const { ctx, page } = await open()
+  await page.goto(`${BASE}sources`)
+  await page.locator('.source-card').first().waitFor()
+  await page.waitForFunction(() => document.querySelectorAll('.source-card').length === 10)
+  await shot(page, 'sources.png')
   await ctx.close()
 }
 

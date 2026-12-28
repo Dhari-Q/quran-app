@@ -3,11 +3,42 @@ import type { PagesData, QuranData, SegmentsData, SurahMeta, TafsirData, Transla
 /** نص بديل للآيات التي لم يُفرَد لها تفسير مستقل في كتب التفاسير المقسّمة */
 export const TAFSIR_MISSING = 'لم يُفرَّد لهذه الآية تفسير مستقل في هذا الكتاب؛ ورد ضمن ما قبلها.'
 
-/** التفاسير الكبرى المخزّنة مقسّمة لكل سورة تحت data/tafsir/<slug>/<n>.json وتُجلب عند الحاجة فقط */
-const SPLIT_TAFSIRS = new Set(['tabari', 'qurtubi'])
+/** علامة «مثل السابق» داخل ملفات ترجمات التفاسير (تُفكّ عند التحميل) */
+export const TAFSIR_REPEAT = '↩'
+
+/**
+ * التفاسير المخزّنة مقسّمة لكل سورة تحت data/tafsir/<slug>/<n>.json وتُجلب عند الحاجة فقط:
+ * الطبري والقرطبي + جميع ترجمات التفاسير (١٦ تفسيراً مقسّماً).
+ */
+const SPLIT_TAFSIRS = new Set([
+  'tabari',
+  'qurtubi',
+  'mukhtasar-en',
+  'mukhtasar-fr',
+  'mukhtasar-es',
+  'mukhtasar-id',
+  'mukhtasar-bn',
+  'mukhtasar-tr',
+  'mukhtasar-ru',
+  'saadi-ur',
+  'saadi-id',
+  'saadi-tr',
+  'saadi-ru',
+])
 
 export function isSplitTafsir(slug: string): boolean {
   return SPLIT_TAFSIRS.has(slug)
+}
+
+/** فكّ علامات التكرار في مصفوفة تفسير سورة (تعيد النص كاملاً لكل آية) */
+export function expandTafsirRepeats(raw: string[]): string[] {
+  if (!raw.includes(TAFSIR_REPEAT)) return raw
+  const out: string[] = new Array(raw.length)
+  for (let i = 0; i < raw.length; i++) {
+    const v = raw[i]
+    out[i] = v === TAFSIR_REPEAT ? (i > 0 ? out[i - 1] : '') : v
+  }
+  return out
 }
 
 const cache = new Map<string, Promise<unknown>>()
@@ -37,15 +68,15 @@ export const loadSegments = (slug: string, surah: number) => load<SegmentsData>(
 /** ترجمة معاني القرآن (تُحمَّل عند اختيارها فقط) */
 export const loadTranslation = (slug: string) => load<TranslationData>(dataUrl(`translation-${slug}.json`))
 
-/** تفسير آية واحدة من سورة — للتفاسير الكبرى المقسّمة يُجلب ملف السورة فقط */
+/** تفسير آية واحدة من سورة — للمقسّمة يُجلب ملف السورة فقط */
 export function loadTafsirSurah(slug: string, surah: number): Promise<string[]> {
-  if (isSplitTafsir(slug)) return load<string[]>(dataUrl(`tafsir/${slug}/${surah}.json`))
+  if (isSplitTafsir(slug)) return load<string[]>(dataUrl(`tafsir/${slug}/${surah}.json`)).then(expandTafsirRepeats)
   return loadTafsir(slug).then((d) => d[String(surah)] ?? [])
 }
 
 /**
- * تحميل تفسير كامل (للبحث الداخلي) — للتفاسير القديمة ملف واحد،
- * وللمقسّمة تُجلب ملفات السور الـ١١٤ تدريجياً (٨ بالتوازي) مع إبلاغ التقدّم.
+ * تحميل تفسير كامل (للبحث الداخلي) — للملف الواحد يُجلب مباشرة،
+ * وللمقسّمة تُجلب ملفات السور الـ١١٤ تدريجياً (بتوازٍ أعلى) مع إبلاغ التقدّم.
  */
 export function loadTafsirAll(slug: string, onProgress?: (done: number) => void): Promise<TafsirData> {
   if (!isSplitTafsir(slug)) return loadTafsir(slug)
@@ -59,12 +90,13 @@ export function loadTafsirAll(slug: string, onProgress?: (done: number) => void)
     const worker = async () => {
       while (next <= 114) {
         const n = next++
-        out[String(n)] = await load<string[]>(dataUrl(`tafsir/${slug}/${n}.json`))
+        const arr = await load<string[]>(dataUrl(`tafsir/${slug}/${n}.json`))
+        out[String(n)] = expandTafsirRepeats(arr)
         done++
         onProgress?.(done)
       }
     }
-    await Promise.all(Array.from({ length: 8 }, worker))
+    await Promise.all(Array.from({ length: 16 }, worker))
     return out
   })()
   cache.set(key, p)

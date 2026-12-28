@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_ROOT = path.join(ROOT, 'public', 'data', 'seg')
 
-/** القارئون الستة: slug = اسم المجلد في المخرجات، id = معرّف QDC */
+/** القارئون: slug = اسم المجلد في المخرجات، id = معرّف QDC، folder = مجلد الصوت (وصفي) */
 const RECITERS = [
   { slug: 'alafasy', id: 7, folder: 'mishari_al_afasy' },
   { slug: 'abdulbasit', id: 2, folder: 'abdul_baset' },
@@ -23,9 +23,14 @@ const RECITERS = [
   { slug: 'minshawi', id: 9, folder: 'siddiq_minshawi' },
   { slug: 'sudais', id: 3, folder: 'abdurrahmaan_as_sudais' },
   { slug: 'shaatree', id: 4, folder: 'abu_bakr_shatri' },
+  { slug: 'maher', id: 159, folder: 'quran/maher_almu3aiqly/year1440' },
+  { slug: 'yasser', id: 174, folder: 'qdc/yasser_ad-dussary/mp3' },
+  { slug: 'shuraim', id: 10, folder: 'qdc/saud_ash-shuraym/murattal' },
+  { slug: 'ghamdi', id: 13, folder: 'quran/sa3d_al-ghaamidi/complete' },
 ]
 
-const EXPECT_AUDIO = (folder, ch) => `https://download.quranicaudio.com/qdc/${folder}/murattal/${ch}.mp3`
+const only = process.argv.slice(2)
+const ACTIVE = only.length ? RECITERS.filter((r) => only.includes(r.slug)) : RECITERS
 
 const HEADERS = {
   referer: 'https://quran.com/',
@@ -37,7 +42,7 @@ const HEADERS = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-async function fetchJson(url, tries = 3) {
+async function fetchJson(url, tries = 6) {
   let lastErr
   for (let i = 0; i < tries; i++) {
     try {
@@ -46,7 +51,9 @@ async function fetchJson(url, tries = 3) {
       return await res.json()
     } catch (e) {
       lastErr = e
-      await sleep(400 * (i + 1))
+      const limited = e.message === 'HTTP 429'
+      // تجنّب تكرار الطلبات السريعة عند تحديد المعدل
+      await sleep((limited ? 6000 : 500) * (i + 1))
     }
   }
   throw lastErr
@@ -59,15 +66,36 @@ if (expectedAyahs.length !== 114) throw new Error(`unexpected surah count ${expe
 const problems = []
 let totalBytes = 0
 let done = 0
-const total = RECITERS.length * 114
+let skipped = 0
+const total = ACTIVE.length * 114
+
+/** هل الملف المحفوظ سليم؟ (استئناف التنزيل بدل إعادة ما نُزّل) */
+async function existingValid(reciter, ch) {
+  try {
+    const raw = await readFile(path.join(OUT_ROOT, reciter.slug, `${ch}.json`), 'utf8')
+    const j = JSON.parse(raw)
+    return (
+      typeof j.u === 'string' &&
+      j.u.startsWith('https://') &&
+      Array.isArray(j.v) &&
+      j.v.length === expectedAyahs[ch - 1]
+    )
+  } catch {
+    return false
+  }
+}
 
 async function fetchChapter(reciter, ch) {
+  if (await existingValid(reciter, ch)) {
+    skipped++
+    return 0
+  }
   const api = `https://quran.com/api/proxy/content/api/qdc/audio/reciters/${reciter.id}/audio_files?chapter=${ch}&segments=true`
   const j = await fetchJson(api)
   const af = j.audio_files && j.audio_files[0]
   if (!af) throw new Error('missing audio_files')
-  if (af.audio_url !== EXPECT_AUDIO(reciter.folder, ch)) {
-    problems.push(`${reciter.slug} ch${ch}: audio_url mismatch -> ${af.audio_url}`)
+  if (typeof af.audio_url !== 'string' || !af.audio_url.startsWith('https://')) {
+    throw new Error(`bad audio_url -> ${af.audio_url}`)
   }
   const vt = [...(af.verse_timings || [])].sort(
     (a, b) => Number(a.verse_key.split(':')[1]) - Number(b.verse_key.split(':')[1]),
@@ -105,18 +133,22 @@ async function worker(reciter, queue) {
     if (done % 48 === 0 || done === total) {
       process.stdout.write(`progress ${done}/${total} (${(totalBytes / 1048576).toFixed(1)} MB)\n`)
     }
+    await sleep(150)
   }
 }
 
 const t0 = Date.now()
-for (const reciter of RECITERS) {
+for (const reciter of ACTIVE) {
   const queue = Array.from({ length: 114 }, (_, i) => 114 - i) // يبدأ من 1
-  await Promise.all(Array.from({ length: 6 }, () => worker(reciter, queue)))
+  await Promise.all(Array.from({ length: 4 }, () => worker(reciter, queue)))
   process.stdout.write(`done: ${reciter.slug}\n`)
+  await sleep(1000)
 }
 
 const secs = ((Date.now() - t0) / 1000).toFixed(1)
-process.stdout.write(`\nALL DONE in ${secs}s, ${(totalBytes / 1048576).toFixed(1)} MB, ${done} files\n`)
+process.stdout.write(
+  `\nALL DONE in ${secs}s, ${(totalBytes / 1048576).toFixed(1)} MB, ${done - skipped} fetched, ${skipped} already present\n`,
+)
 if (problems.length) {
   process.stdout.write(`PROBLEMS (${problems.length}):\n`)
   for (const p of problems) process.stdout.write(`  - ${p}\n`)

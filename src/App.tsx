@@ -14,7 +14,7 @@ import { BrandMark } from './components/Ornaments'
 import { LanguageMenu } from './components/LanguageMenu'
 import { OptionsMenu } from './components/OptionsMenu'
 import { ToastHost, tt } from './components/Toast'
-import { TAFSIRS } from './components/TafsirPanel'
+import { ARABIC_TAFSIRS } from './lib/tafsirs'
 import { getLastPage, getPrayerPrefs, todayKey } from './lib/store'
 import { I18nProvider, useI18n } from './i18n/core'
 import './styles.css'
@@ -167,7 +167,7 @@ function Footer() {
   const join = dir === 'rtl' ? '، ' : ', '
   return (
     <footer>
-      {t('app.footerText', { tafsirs: TAFSIRS.map((x) => x.full).join(join) })}
+      {t('app.footerText', { tafsirs: ARABIC_TAFSIRS.map((x) => x.full).join(join) })}
       <br />
       صُنع <span className="heart"> ♥ </span> <b>لوجه الله</b> — صدقة جارية · Made for the sake of Allah
       <br />

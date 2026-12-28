@@ -140,6 +140,8 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'tafsir.title': 'Tafsir',
   'tafsir.close': 'Tutup',
   'tafsir.select': 'Pilih tafsir',
+  'tafsir.groupArabic': 'Tafsir berbahasa Arab',
+  'tafsir.groupTranslated': 'Tafsir terjemahan',
   'tafsir.cmpTitle': 'Bandingkan dua tafsir berdampingan',
   'tafsir.cmpToggle': '⚖️ Bandingkan',
   'tafsir.selectSecond': 'Pilih tafsir kedua',
@@ -188,6 +190,7 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'search.subtitleTranslation':
     'Pencarian teks penuh dalam terjemahan makna Al-Quran — pilih terjemahan, lalu ketik kata',
   'search.translationPick': 'Pilih terjemahan',
+  'search.translationAll': 'Semua terjemahan',
   'search.translationPlaceholder': 'Ketik kata dalam terjemahan…',
   'search.translationLoading': 'Memuat terjemahan untuk pencarian… {name}',
   'search.translationLoadError': 'Gagal memuat {name}: {error}',
@@ -388,6 +391,8 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'prayer.notifyTestBody': 'Anda akan diingatkan pada setiap waktu salat, insya Allah.',
   'prayer.note':
     'Waktu dihitung secara lokal dengan metode yang dipilih; mungkin berbeda beberapa menit dari kalender setempat.',
+  'prayer.notifyNote':
+    'Pengingat waktu salat berjalan saat aplikasi terbuka (atau terpasang dan diizinkan browser di latar belakang); tidak ada yang dikirim dari server.',
   'prayer.loading': 'Menghitung…',
 
   // sources - sumber & lisensi
@@ -410,8 +415,11 @@ export const ID: Partial<Record<keyof typeof AR, string>> = {
   'sources.tafsirNoteJalalayn': 'Klasik — domain publik',
   'sources.tafsirNoteBaghawi': 'Klasik — domain publik',
   'sources.tafsirNoteWaseet': 'Kontemporer — karya Syekh Wahbah az-Zuhaili',
+  'sources.tafsirNoteMukhtasar': 'Al-Mukhtasar — ketentuan QuranEnc',
+  'sources.tafsirNoteSaadiTranslated': "As-Sa'di terjemahan — ketentuan QuranEnc",
   'sources.srcQuranCom': 'quran.com',
   'sources.srcAlquranCloud': 'alquran.cloud',
+  'sources.srcQuranEnc': 'QuranEnc',
   'sources.transTitle': 'Terjemahan makna',
   'sources.transText':
     'Satu terjemahan terpercaya untuk setiap bahasa, dimuat hanya saat dipilih. Terjemahan menjelaskan makna dan bukan pengganti teks Arab.',

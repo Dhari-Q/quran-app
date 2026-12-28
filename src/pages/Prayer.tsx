@@ -118,6 +118,49 @@ export default function Prayer() {
     return nextPrayer(lat, lng, new Date(nowSec * 1000), prefs.method)
   }, [lat, lng, prefs.method, nowSec])
 
+  // جدولة تنبيه دخول الوقت (يعمل والتطبيق مفتوح — لا يوجد خادم إشعارات)
+  const nextKey: PrayerKey | undefined = next?.key
+  const notifyAt = next ? next.time.getTime() : 0
+  useEffect(() => {
+    if (!notifyOn || !nextKey || !notifyAt) return
+    const key = `${dateKey}:${nextKey}`
+    try {
+      if (localStorage.getItem('quran.prayerNotified.v1') === key) return
+    } catch {
+      /* تجاهل */
+    }
+    const delay = notifyAt - Date.now()
+    if (delay > 2_147_000_000) return
+    const timer = window.setTimeout(
+      () => {
+        try {
+          localStorage.setItem('quran.prayerNotified.v1', key)
+        } catch {
+          /* تجاهل */
+        }
+        const title = t('app.brand')
+        const body = t('prayer.notifyBody', { name: t(PRAYER_KEYS[nextKey]) })
+        const icon = `${import.meta.env.BASE_URL}icon-192.png`
+        const fallback = () => toast(`${title} — ${body}`)
+        if ('Notification' in window && Notification.permission === 'granted') {
+          void (async () => {
+            try {
+              const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined
+              if (reg) await reg.showNotification(title, { body, icon, tag: key })
+              else new Notification(title, { body, icon, tag: key })
+            } catch {
+              fallback()
+            }
+          })()
+        } else {
+          fallback()
+        }
+      },
+      Math.max(0, delay) + 500,
+    )
+    return () => window.clearTimeout(timer)
+  }, [notifyOn, dateKey, nextKey, notifyAt, t])
+
   const fmtTime = useMemo(
     () =>
       new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA' : lang === 'en' ? 'en-US' : lang, {
@@ -356,6 +399,7 @@ export default function Prayer() {
                 {t('prayer.notify')}
               </button>
             </div>
+            <p className="fineprint">{t('prayer.notifyNote')}</p>
           </div>
 
           <p className="fineprint">{t('prayer.note')}</p>

@@ -10,7 +10,7 @@ export const AR_sources = {
     'المصحف العثماني برواية حفص عن عاصم (١١٤ سورة — ٦٢٣٦ آية). المصدر: مشروع تنزيل (Tanzil.net) عبر واجهة alquran.cloud.',
   'sources.tafsirTitle': 'التفاسير',
   'sources.tafsirText':
-    'تفاسير أهل السنة والجماعة، ونصوصها لأصحابها. التفاسير الكبرى (الطبري والقرطبي) مخزّنة سورةً سورة وتُحمَّل عند فتحها فقط.',
+    'تفاسير أهل السنة والجماعة، ونصوصها لأصحابها. التفاسير الكبرى (الطبري والقرطبي) وترجمات التفاسير مخزّنة سورةً سورة وتُحمَّل عند فتحها فقط. ترجمات التفاسير الكاملة المنشورة هنا هي «التفسير المختصر» بسبع لغات و«تيسير الكريم الرحمن» للسعدي بترجماته الكاملة (الأردية والإندونيسية والتركية والروسية)، بشروط QuranEnc التي تتيح النشر والتضمين مع حفظ النص ونسبته للمصدر؛ إذ لا توجد ترجمات كاملة منشورة بشروط مفتوحة للتفاسير التراثية نفسها، ولم نستخدم ترجمة آلية ولا ناقصة.',
   'sources.tafsirNoteTabari': 'تراثي — ملك عام',
   'sources.tafsirNoteQurtubi': 'تراثي — ملك عام',
   'sources.tafsirNoteIbnkathir': 'تراثي — ملك عام',
@@ -19,8 +19,11 @@ export const AR_sources = {
   'sources.tafsirNoteJalalayn': 'تراثي — ملك عام',
   'sources.tafsirNoteBaghawi': 'تراثي — ملك عام',
   'sources.tafsirNoteWaseet': 'معاصر — للشيخ وهبة الزحيلي',
+  'sources.tafsirNoteMukhtasar': 'المختصر — شروط QuranEnc',
+  'sources.tafsirNoteSaadiTranslated': 'السعدي مترجم — شروط QuranEnc',
   'sources.srcQuranCom': 'quran.com',
   'sources.srcAlquranCloud': 'alquran.cloud',
+  'sources.srcQuranEnc': 'QuranEnc',
   'sources.transTitle': 'ترجمات معاني القرآن',
   'sources.transText':
     'ترجمة واحدة موثوقة لكل لغة، تُحمَّل عند اختيارها فقط. الترجمة بيان للمعنى وليست بديلاً عن النص العربي.',
@@ -57,7 +60,7 @@ export const EN_sources: Record<keyof typeof AR_sources, string> = {
     'The Uthmani mushaf in the narration of Hafs ‘an Asim (114 surahs — 6,236 ayahs). Source: Tanzil.net project via the alquran.cloud API.',
   'sources.tafsirTitle': 'Tafsirs',
   'sources.tafsirText':
-    'Tafsirs of Ahl al-Sunnah wal-Jama‘ah; their texts belong to their authors. The major tafsirs (Tabari and Qurtubi) are stored per surah and loaded only when opened.',
+    'Tafsirs of Ahl al-Sunnah wal-Jama‘ah; their texts belong to their authors. The major tafsirs (Tabari and Qurtubi) and the translated tafsirs are stored per surah and loaded only when opened. The complete tafsir translations published here are Al-Mukhtasar in seven languages and As-Saadi in its complete translations (Urdu, Indonesian, Turkish, Russian), under the QuranEnc terms that allow publishing and embedding with the original text preserved and the source cited; complete openly licensed translations of the classical tafsirs themselves do not exist, so no machine or partial translations were used.',
   'sources.tafsirNoteTabari': 'Classical — public domain',
   'sources.tafsirNoteQurtubi': 'Classical — public domain',
   'sources.tafsirNoteIbnkathir': 'Classical — public domain',
@@ -66,8 +69,11 @@ export const EN_sources: Record<keyof typeof AR_sources, string> = {
   'sources.tafsirNoteJalalayn': 'Classical — public domain',
   'sources.tafsirNoteBaghawi': 'Classical — public domain',
   'sources.tafsirNoteWaseet': 'Modern — by Sheikh Wahbah al-Zuhayli',
+  'sources.tafsirNoteMukhtasar': 'Al-Mukhtasar — QuranEnc terms',
+  'sources.tafsirNoteSaadiTranslated': 'As-Saadi (translated) — QuranEnc terms',
   'sources.srcQuranCom': 'quran.com',
   'sources.srcAlquranCloud': 'alquran.cloud',
+  'sources.srcQuranEnc': 'QuranEnc',
   'sources.transTitle': 'Translations of the meanings',
   'sources.transText':
     'One trusted translation per language, loaded only when chosen. A translation explains the meaning and is not a substitute for the Arabic text.',

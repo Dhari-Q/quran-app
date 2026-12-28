@@ -170,6 +170,8 @@ body {
 .lang-pop {
   min-width: 196px;
   gap: 4px;
+  max-height: min(70vh, 430px);
+  overflow-y: auto;
 }
 .lang-pop .lang-option {
   justify-content: space-between;
@@ -805,7 +807,6 @@ main {
 .page-text,
 .page-basmala,
 .bismillah,
-.tafsir-text,
 .surah-banner h2 {
   direction: rtl;
 }
@@ -865,6 +866,76 @@ main {
   border-color: var(--line);
   color: #fdf6e3;
 }
+.tafsir-select-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+.tafsir-select-row .cmp-toggle {
+  flex: none;
+  font-family: inherit;
+  font-size: 0.78rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: rgba(12, 22, 40, 0.7);
+  cursor: pointer;
+  transition: 0.18s;
+}
+.tafsir-picker {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 0.84rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: rgba(12, 22, 40, 0.85);
+  color: var(--text);
+  cursor: pointer;
+}
+.tafsir-picker:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.tafsir-picker option,
+.tafsir-picker optgroup {
+  background: #0b1424;
+  color: #e8eef8;
+}
+.tafsir-text[dir='ltr'],
+.cmp-head[dir='ltr'],
+.tafsir-source-line[dir='ltr'] {
+  font-family:
+    'Plex Arabic',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+.tafsir-text[dir='ltr'] {
+  direction: ltr;
+  text-align: left;
+  line-height: 1.9;
+}
+.tafsir-text[lang='ur'],
+.tafsir-text[lang='bn'],
+.tafsir-text[lang='ru'],
+.tafsir-text[lang='tr'],
+.tafsir-text[lang='id'] {
+  font-family:
+    'Plex Arabic',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+.tafsir-text[dir='rtl'] {
+  direction: rtl;
+  text-align: right;
+  line-height: 2.05;
+}
 .tafsir-ayah-ref {
   margin-top: 12px;
   font-family: 'Amiri Quran', serif;
@@ -887,9 +958,19 @@ main {
   color: #eafff9 !important;
 }
 .cmp-second {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px dashed var(--line-soft);
+}
+.cmp-second .tafsir-picker {
+  min-width: 120px;
+}
+.cmp-second .cmp-label {
+  margin: 0;
+  white-space: nowrap;
 }
 .cmp-label {
   font-size: 0.74rem;
@@ -1113,11 +1194,12 @@ footer .heart {
   color: var(--gold);
 }
 footer a {
-  color: var(--gold);
-  text-decoration: none;
+  color: #ecd28e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 footer a:hover {
-  text-decoration: underline;
+  color: #fff0c2;
 }
 
 /* ------------------------- دعوة المطوّرين — صفحة الواجهة ------------------------- */
@@ -2589,6 +2671,17 @@ footer a:hover {
   justify-content: center;
   max-width: 720px;
   margin: 0 auto 18px;
+}
+.search-tafsir-select {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 18px;
+  max-width: 720px;
+}
+.search-tafsir-select .tafsir-picker {
+  flex: 0 1 520px;
+  font-size: 0.9rem;
+  padding: 10px 14px;
 }
 .hit-src {
   color: var(--gold);

@@ -1,54 +1,9 @@
 import { useEffect, useState } from 'react'
-import type { Surah, TafsirDef } from '../types'
+import type { Surah } from '../types'
 import { loadTafsirSurah } from '../lib/data'
+import { ARABIC_TAFSIRS, TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { ar, isSajdah } from '../lib/format'
 import { useI18n } from '../i18n/core'
-
-export const TAFSIRS: TafsirDef[] = [
-  {
-    slug: 'ibnkathir',
-    name: 'ابن كثير',
-    full: 'تفسير ابن كثير',
-    author: 'إسماعيل بن عمر بن كثير',
-  },
-  {
-    slug: 'saadi',
-    name: 'السعدي',
-    full: 'تيسير الكريم الرحمن',
-    author: 'عبد الرحمن بن ناصر السعدي',
-  },
-  {
-    slug: 'muyassar',
-    name: 'الميسر',
-    full: 'التفسير الميسر',
-    author: 'مجمع الملك فهد',
-  },
-  {
-    slug: 'tabari',
-    name: 'الطبري',
-    full: 'جامع البيان',
-    author: 'ابن جرير الطبري',
-  },
-  {
-    slug: 'qurtubi',
-    name: 'القرطبي',
-    full: 'الجامع لأحكام القرآن',
-    author: 'أبو عبد الله القرطبي',
-  },
-  {
-    slug: 'jalalayn',
-    name: 'الجلاليين',
-    full: 'تفسير الجلالين',
-    author: 'المحلي والسيوطي',
-  },
-  { slug: 'baghawi', name: 'البغوي', full: 'معالم التنزيل', author: 'البغوي' },
-  {
-    slug: 'waseet',
-    name: 'الوسيط',
-    full: 'التفسير الوسيط',
-    author: 'وهبة الزحيلي',
-  },
-]
 
 interface Props {
   open: boolean
@@ -132,7 +87,7 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
   return (
     <>
       <div className={`scrim ${open ? 'on' : ''}`} onClick={onClose} aria-hidden="true" />
-      <aside className={`tafsir-panel ${open ? 'open' : ''} ${compare ? 'cmp' : ''}`} aria-hidden={!open}>
+      <aside className={`tafsir-panel ${open ? 'open' : ''} ${compare ? 'cmp' : ''}`} aria-hidden={!open} inert={!open}>
         <div className="tafsir-head">
           <div className="row">
             <h3>{t('tafsir.title')}</h3>
@@ -140,18 +95,28 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
               ✕
             </button>
           </div>
-          <div className="tafsir-select" role="tablist" aria-label={t('tafsir.select')}>
-            {TAFSIRS.map((t) => (
-              <button
-                key={t.slug}
-                role="tab"
-                aria-selected={t.slug === slug}
-                className={t.slug === slug ? 'on' : ''}
-                onClick={() => onSlugChange(t.slug)}
-              >
-                {t.name}
-              </button>
-            ))}
+          <div className="tafsir-select-row">
+            <select
+              className="tafsir-picker"
+              aria-label={t('tafsir.select')}
+              value={effSlug}
+              onChange={(e) => onSlugChange(e.target.value)}
+            >
+              <optgroup label={t('tafsir.groupArabic')}>
+                {ARABIC_TAFSIRS.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {x.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t('tafsir.groupTranslated')}>
+                {TRANSLATED_TAFSIRS.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {x.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
             <button
               className={`cmp-toggle ${compare ? 'on' : ''}`}
               aria-pressed={compare}
@@ -162,18 +127,29 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
             </button>
           </div>
           {compare && (
-            <div className="tafsir-select cmp-second" aria-label={t('tafsir.selectSecond')}>
+            <div className="cmp-second">
               <span className="cmp-label">{t('tafsir.with')}</span>
-              {TAFSIRS.filter((t) => t.slug !== slug).map((t) => (
-                <button
-                  key={t.slug}
-                  aria-selected={t.slug === effSlug2}
-                  className={t.slug === effSlug2 ? 'on' : ''}
-                  onClick={() => setSlug2(t.slug)}
-                >
-                  {t.name}
-                </button>
-              ))}
+              <select
+                className="tafsir-picker"
+                aria-label={t('tafsir.selectSecond')}
+                value={effSlug2}
+                onChange={(e) => setSlug2(e.target.value)}
+              >
+                <optgroup label={t('tafsir.groupArabic')}>
+                  {ARABIC_TAFSIRS.filter((x) => x.slug !== effSlug).map((x) => (
+                    <option key={x.slug} value={x.slug}>
+                      {x.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label={t('tafsir.groupTranslated')}>
+                  {TRANSLATED_TAFSIRS.filter((x) => x.slug !== effSlug).map((x) => (
+                    <option key={x.slug} value={x.slug}>
+                      {x.name}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
             </div>
           )}
           {surah && ayahN && (
@@ -207,17 +183,28 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
           ) : compare ? (
             <div className="cmp-grid">
               <section className="cmp-col">
-                <div className="cmp-head">{def.full}</div>
-                <p className="tafsir-text">{text}</p>
+                <div className="cmp-head" lang={def.lang} dir={def.dir}>
+                  {def.full}
+                </div>
+                <p className="tafsir-text" lang={def.lang} dir={def.dir}>
+                  {text}
+                </p>
               </section>
               <section className="cmp-col">
-                <div className="cmp-head">{def2.full}</div>
-                <p className="tafsir-text">{text2 || <span className="loading">{t('tafsir.loadingShort')}</span>}</p>
+                <div className="cmp-head" lang={def2.lang} dir={def2.dir}>
+                  {def2.full}
+                </div>
+                <p className="tafsir-text" lang={def2.lang} dir={def2.dir}>
+                  {text2 || <span className="loading">{t('tafsir.loadingShort')}</span>}
+                </p>
               </section>
             </div>
           ) : (
             <>
               <div
+                className="tafsir-source-line"
+                lang={def.lang}
+                dir={def.dir}
                 style={{
                   fontSize: '0.78rem',
                   color: 'var(--gold)',
@@ -226,7 +213,9 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
               >
                 {def.full} — {def.author}
               </div>
-              <p className="tafsir-text">{text}</p>
+              <p className="tafsir-text" lang={def.lang} dir={def.dir}>
+                {text}
+              </p>
             </>
           )}
         </div>

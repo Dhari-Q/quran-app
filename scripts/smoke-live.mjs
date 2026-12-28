@@ -29,16 +29,29 @@ await panel.locator('.tafsir-text').waitFor({ timeout: 30_000 })
 const waitSurahFile = (slug) =>
   page.waitForResponse((r) => r.url().includes(`/data/tafsir/${slug}/2.json`) && r.ok(), { timeout: 60_000 })
 
+const tafsirPicker = panel.locator('.tafsir-picker').first()
+if ((await tafsirPicker.locator('option').count()) !== 19) throw new Error('reader: expected 19 tafsir choices')
+
 let pending = waitSurahFile('tabari')
-await panel.getByRole('tab', { name: 'الطبري' }).click()
+await tafsirPicker.selectOption('tabari')
 await pending
 await page.waitForFunction(() => (document.querySelector('.tafsir-text')?.textContent ?? '').length > 100)
 
 pending = waitSurahFile('qurtubi')
-await panel.getByRole('tab', { name: 'القرطبي' }).click()
+await tafsirPicker.selectOption('qurtubi')
 await pending
 await page.waitForFunction(() => (document.querySelector('.tafsir-text')?.textContent ?? '').length > 100)
-ok('reader', 'ayah 2:255 deep link + Tabari/Qurtubi')
+
+// ترجمة تفسيرية كاملة (المختصر بالإنجليزية) بالاتجاه الصحيح
+pending = waitSurahFile('mukhtasar-en')
+await tafsirPicker.selectOption('mukhtasar-en')
+await pending
+await page.waitForFunction(() => (document.querySelector('.tafsir-text')?.textContent ?? '').length > 100)
+const tafsirDir = await panel.locator('.tafsir-text').getAttribute('dir')
+const tafsirLang = await panel.locator('.tafsir-text').getAttribute('lang')
+if (tafsirDir !== 'ltr' || tafsirLang !== 'en')
+  throw new Error(`reader: translated tafsir attributes unexpected (${tafsirDir}/${tafsirLang})`)
+ok('reader', 'ayah 2:255 deep link + Tabari/Qurtubi + translated Al-Mukhtasar (en)')
 
 // 3) ترجمة المعاني تحت الآيات
 await context.addInitScript(() => {
@@ -51,20 +64,28 @@ await page.goto(`${BASE}surah/1`, { waitUntil: 'domcontentloaded' })
 await page.waitForFunction(() => document.querySelectorAll('.ayah-trans').length === 7, null, { timeout: 30_000 })
 ok('translation', '7 translated ayahs in Al-Fatiha')
 
-// 4) البحث داخل التفسير
+// 4) البحث داخل التفسير (العربية ثم ترجمة إنجليزية)
 await page.goto(`${BASE}search`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('tab', { name: 'التفسير', exact: true }).click()
+const searchTafsirPicker = page.locator('.search-tafsir-select select')
+if ((await searchTafsirPicker.locator('option').count()) !== 19) throw new Error('search: expected 19 tafsir choices')
+await searchTafsirPicker.selectOption('muyassar')
 await page.locator('.search-wrap input[type="search"]').fill('التقوى')
 await page.locator('.hit-card').first().waitFor({ timeout: 60_000 })
 const hits = await page.locator('.hit-card').count()
-ok('search-tafsir', `${hits} hits`)
+await searchTafsirPicker.selectOption('mukhtasar-en')
+await page.locator('.search-wrap input[type="search"]').fill('mercy')
+await page.waitForFunction(() => document.querySelector('.hit-card .hit-text')?.getAttribute('dir') === 'ltr', null, {
+  timeout: 60_000,
+})
+ok('search-tafsir', `${hits} Arabic hits + translated tafsir search (en, LTR)`)
 
-// 5) البحث في ترجمات المعاني + فتح الآية بالترجمة المختارة
+// 5) البحث في ترجمات المعاني + فتح الآية بالترجمة المختارة + جميع الترجمات
 await page.goto(`${BASE}search`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('tab', { name: 'الترجمة', exact: true }).click()
 await page.locator('.search-tafsirs button').first().waitFor({ timeout: 30_000 })
 const transButtons = await page.locator('.search-tafsirs button').count()
-if (transButtons !== 8) throw new Error(`translations: expected 8 choices, got ${transButtons}`)
+if (transButtons !== 10) throw new Error(`translations: expected 10 choices (all + 9), got ${transButtons}`)
 await page.locator('.search-wrap input[type="search"]').fill('mercy')
 const transHits = page.locator('.hit-card')
 await transHits.first().waitFor({ timeout: 60_000 })
@@ -73,7 +94,18 @@ if (!transHref?.includes('translation=en-sahih')) throw new Error(`translation h
 const transHitCount = await transHits.count()
 await transHits.first().click()
 await page.locator('.ayah.active .ayah-trans').first().waitFor({ timeout: 30_000 })
-ok('search-translation', `${transHitCount} hits, opens ayah with translation`)
+await page.goBack({ waitUntil: 'domcontentloaded' })
+await page.getByRole('tab', { name: 'الترجمة', exact: true }).click()
+await page.locator('.search-tafsirs button').filter({ hasText: 'جميع الترجمات' }).click()
+await page.locator('.search-wrap input[type="search"]').fill('Allah')
+await page
+  .locator('.hit-card .hit-src')
+  .filter({ hasText: 'Saheeh International' })
+  .first()
+  .waitFor({ timeout: 90_000 })
+const allHits = await page.locator('.hit-card').count()
+if (allHits < 20) throw new Error(`all translations: too few hits (${allHits})`)
+ok('search-translation', `${transHitCount} hits, opens ayah with translation; all-translations: ${allHits} hits`)
 
 // 6) صفحة العلامات المرجعية (نزرع علامة في التخزين المحلي)
 await context.addInitScript(() => {
@@ -96,7 +128,15 @@ await page.goto(`${BASE}sources`, { waitUntil: 'domcontentloaded' })
 await page.locator('.source-card').first().waitFor({ timeout: 30_000 })
 const cards = await page.locator('.source-card').count()
 if (cards !== 10) throw new Error(`sources: expected 10 cards, got ${cards}`)
-ok('sources', `${cards} sections`)
+const sourceLists = page.locator('.source-list')
+const tafsirItems = await sourceLists.nth(0).locator('li').count()
+if (tafsirItems !== 19) throw new Error(`sources: expected 19 tafsirs, got ${tafsirItems}`)
+const transItems = await sourceLists.nth(1).locator('li').count()
+if (transItems !== 9) throw new Error(`sources: expected 9 translations, got ${transItems}`)
+const recitersText = await page.locator('.source-card').nth(4).innerText()
+if (!recitersText.includes('ماهر المعيقلي') || !recitersText.includes('ياسر الدوسري'))
+  throw new Error('sources: new reciters missing')
+ok('sources', `${cards} sections, 19 tafsirs, 9 translations, 10 reciters`)
 
 // 8) الأذكار: التصنيفات الست وفئة «أذكار أخرى»
 await page.goto(`${BASE}adhkar`, { waitUntil: 'domcontentloaded' })
@@ -123,20 +163,26 @@ const juzFoot = await page.locator('.page-foot .side').first().innerText()
 if (!juzFoot.includes('٣٠')) throw new Error(`juz: unexpected page footer "${juzFoot}"`)
 ok('juz', '30 juz, last opens page 582')
 
-// 10) قائمة اللغات: أربع لغات، والتبديل إلى الإندونيسية ثم العودة للعربية
+// 10) قائمة اللغات: ثماني لغات، والتبديل إلى الإندونيسية ثم الأوردية ثم العودة للعربية
 await page.locator('.lang-btn').click()
 const langOptions = page.locator('.lang-pop [role="menuitemradio"]')
 await langOptions.first().waitFor({ timeout: 15_000 })
 const langCount = await langOptions.count()
-if (langCount !== 4) throw new Error(`languages: expected 4 choices, got ${langCount}`)
+if (langCount !== 8) throw new Error(`languages: expected 8 choices, got ${langCount}`)
 await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'Bahasa Indonesia' }).click()
 await page.waitForFunction(() => document.documentElement.lang === 'id', null, { timeout: 10_000 })
 if ((await page.locator('.brand-title').innerText()).trim() !== 'Al-Quran Karim')
   throw new Error('languages: Indonesian brand text missing')
 await page.locator('.lang-btn').click()
+await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'اردو' }).click()
+await page.waitForFunction(() => document.documentElement.lang === 'ur', null, { timeout: 10_000 })
+if ((await page.locator('html').getAttribute('dir')) !== 'rtl') throw new Error('languages: Urdu should be RTL')
+if ((await page.locator('.brand-title').innerText()).trim() !== 'قرآن کریم')
+  throw new Error('languages: Urdu brand text missing')
+await page.locator('.lang-btn').click()
 await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'العربية' }).click()
 await page.waitForFunction(() => document.documentElement.lang === 'ar', null, { timeout: 10_000 })
-ok('languages', '4 UI languages; Indonesian switches and returns to Arabic')
+ok('languages', '8 UI languages; Indonesian + Urdu switch and return to Arabic')
 
 await browser.close()
 console.log(`\nlive smoke passed: ${results.length} checks on ${BASE}`)

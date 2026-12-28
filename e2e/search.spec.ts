@@ -22,7 +22,10 @@ test.describe('search', () => {
     test.setTimeout(150_000)
     await page.goto('search')
     await page.getByRole('tab', { name: 'التفسير', exact: true }).click()
-    await expect(page.locator('.search-tafsirs button')).toHaveCount(8)
+    const picker = page.locator('.search-tafsir-select select')
+    await expect(picker.locator('optgroup')).toHaveCount(2)
+    await expect(picker.locator('option')).toHaveCount(19)
+    await picker.selectOption('muyassar')
 
     const input = page.locator('.search-wrap input[type="search"]')
     await input.fill('التقوى')
@@ -33,7 +36,7 @@ test.describe('search', () => {
     expect(await hits.count()).toBeGreaterThan(5)
 
     // picking a split tafsir loads its 114 files with progress and re-indexes
-    await page.getByRole('tab', { name: 'الطبري' }).click()
+    await picker.selectOption('tabari')
     await expect(hits.first()).toContainText('جامع البيان', { timeout: 90_000 })
     await expect(page.locator('.search-count')).not.toBeEmpty()
 
@@ -44,7 +47,32 @@ test.describe('search', () => {
     await expect(page).toHaveURL(/\?a=\d+&tafsir=1$/)
     const panel = page.locator('.tafsir-panel')
     await expect(panel).toHaveClass(/open/)
-    await expect(panel.getByRole('tab', { name: 'الطبري' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.locator('.tafsir-picker').first()).toHaveValue('tabari')
+    await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
+  })
+
+  test('searches a translated tafsir in English with LTR results', async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.goto('search')
+    await page.getByRole('tab', { name: 'التفسير', exact: true }).click()
+    await page.locator('.search-tafsir-select select').selectOption('mukhtasar-en')
+
+    const input = page.locator('.search-wrap input[type="search"]')
+    await input.fill('mercy')
+
+    const hits = page.locator('.hit-card')
+    await expect(hits.first()).toBeVisible({ timeout: 60_000 })
+    await expect(hits.first()).toContainText('English')
+    await expect(hits.first().locator('.hit-text')).toHaveAttribute('dir', 'ltr')
+    expect(await hits.count()).toBeGreaterThan(5)
+
+    const href = await hits.first().getAttribute('href')
+    expect(href).toMatch(/\/surah\/\d+\?a=\d+&tafsir=1$/)
+    await hits.first().click()
+    const panel = page.locator('.tafsir-panel')
+    await expect(panel).toHaveClass(/open/)
+    await expect(panel.locator('.tafsir-picker').first()).toHaveValue('mukhtasar-en')
+    await expect(panel.locator('.tafsir-text')).toHaveAttribute('dir', 'ltr')
     await expect(panel.locator('.tafsir-text')).not.toBeEmpty()
   })
 
@@ -53,7 +81,7 @@ test.describe('search', () => {
     await page.getByRole('tab', { name: 'الترجمة', exact: true }).click()
 
     const picker = page.locator('.search-tafsirs button')
-    await expect(picker).toHaveCount(8)
+    await expect(picker).toHaveCount(10)
     await picker.filter({ hasText: 'English' }).click()
 
     const input = page.locator('.search-wrap input[type="search"]')
@@ -74,6 +102,34 @@ test.describe('search', () => {
     const activeTrans = page.locator('.ayah.active .ayah-trans')
     await expect(activeTrans).toBeVisible()
     await expect(activeTrans).toContainText(/merc/i)
+  })
+
+  test('searches across all translations and attributes each hit', async ({ page }) => {
+    test.setTimeout(150_000)
+    await page.goto('search')
+    await page.getByRole('tab', { name: 'الترجمة', exact: true }).click()
+    await page.locator('.search-tafsirs button').filter({ hasText: 'جميع الترجمات' }).click()
+
+    const input = page.locator('.search-wrap input[type="search"]')
+    await input.fill('Allah')
+
+    const hits = page.locator('.hit-card')
+    await expect(hits.first()).toBeVisible({ timeout: 90_000 })
+    // hits across multiple translations carry their own attribution and match the query
+    await expect(page.locator('.hit-card .hit-src').filter({ hasText: 'Saheeh International' }).first()).toBeVisible()
+    await expect(
+      page
+        .locator('.hit-card .hit-src')
+        .filter({ hasText: /Kemenag|Hamidullah|Diyanet|Basmeih/ })
+        .first(),
+    ).toBeVisible()
+    expect(await hits.count()).toBeGreaterThan(20)
+    const href = await hits.first().getAttribute('href')
+    expect(href).toMatch(/\/surah\/\d+\?a=\d+&translation=[a-z]{2}-[a-z]+$/)
+
+    await hits.first().click()
+    await expect(page.locator('.ayah.active')).toHaveCount(1)
+    await expect(page.locator('.ayah.active .ayah-trans')).toBeVisible()
   })
 
   test('shows a hint for a single-character query', async ({ page }) => {

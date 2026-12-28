@@ -61,8 +61,9 @@ describe('locale fallback', () => {
   })
 
   it('keeps every registered locale safe to use', () => {
-    expect(LOCALES.map((l) => l.code)).toEqual(expect.arrayContaining(['ar', 'en', 'bn', 'id']))
+    expect(LOCALES.map((l) => l.code)).toEqual(['ar', 'en', 'ur', 'id', 'bn', 'tr', 'fr', 'es'])
     for (const locale of LOCALES) {
+      expect(locale.label.trim().length, locale.code).toBeGreaterThan(0)
       for (const [key, value] of Object.entries(locale.dict)) {
         const k = key as DictKey
         expect(typeof value, `${locale.code}:${k}`).toBe('string')
@@ -76,23 +77,28 @@ describe('locale fallback', () => {
     }
   })
 
-  it('falls back from Bengali to English for untranslated keys', () => {
-    const bn = getLocale('bn')
-    expect(bn.dir).toBe('ltr')
-    expect(translate(bn, 'app.brand')).toBe('আল-কুরআনুল কারীম')
-    expect(translate(bn, 'app.sources')).toBe(EN['app.sources'])
-  })
-
-  it('ships a complete Indonesian dictionary', () => {
-    const id = getLocale('id')
-    expect(id.dir).toBe('ltr')
-    expect(id.label).toBe('Bahasa Indonesia')
-    for (const k of Object.keys(AR) as DictKey[]) {
-      expect(id.dict[k], `id:${k}`).toBeTruthy()
+  it('ships complete dictionaries for all non-Arabic UI languages', () => {
+    const arKeys = Object.keys(AR) as DictKey[]
+    const expected: Record<string, { label: string; dir: 'rtl' | 'ltr'; brand: string }> = {
+      en: { label: 'English', dir: 'ltr', brand: 'The Noble Quran' },
+      ur: { label: 'اردو', dir: 'rtl', brand: 'قرآن کریم' },
+      id: { label: 'Bahasa Indonesia', dir: 'ltr', brand: 'Al-Quran Karim' },
+      bn: { label: 'বাংলা', dir: 'ltr', brand: 'আল-কুরআনুল কারীম' },
+      tr: { label: 'Türkçe', dir: 'ltr', brand: "Kur'an-ı Kerim" },
+      fr: { label: 'Français', dir: 'ltr', brand: 'Le Noble Coran' },
+      es: { label: 'Español', dir: 'ltr', brand: 'El Noble Corán' },
     }
-    expect(translate(id, 'app.brand')).toBe('Al-Quran Karim')
-    expect(translate(id, 'app.langMenu')).toBe('Bahasa')
-    expect(translate(id, 'bookmarks.title')).toBe('Penanda')
+    for (const [code, meta] of Object.entries(expected)) {
+      const locale = getLocale(code)
+      expect(locale.label, code).toBe(meta.label)
+      expect(locale.dir, code).toBe(meta.dir)
+      for (const k of arKeys) {
+        expect(locale.dict[k], `${code}:${k}`).toBeTruthy()
+      }
+      expect(translate(locale, 'app.brand'), code).toBe(meta.brand)
+    }
+    expect(translate(getLocale('id'), 'app.langMenu')).toBe('Bahasa')
+    expect(translate(getLocale('id'), 'bookmarks.title')).toBe('Penanda')
   })
 })
 
