@@ -38,12 +38,12 @@ test.describe('responsive layout', () => {
     await expect(page.locator('.reader-head .menu-pop')).toHaveCount(0)
   })
 
-  test('language picker lists all 8 UI languages and switches layout direction', async ({ page }) => {
+  test('language picker lists all 9 UI languages and switches layout direction', async ({ page }) => {
     await page.goto('./')
     await expect(page.locator('.surah-card')).toHaveCount(114)
     await page.locator('.lang-btn').click()
     const options = page.locator('.lang-pop [role="menuitemradio"]')
-    await expect(options).toHaveCount(8)
+    await expect(options).toHaveCount(9)
     await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'English' }).click()
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')

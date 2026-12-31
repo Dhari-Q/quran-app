@@ -61,7 +61,7 @@ describe('locale fallback', () => {
   })
 
   it('keeps every registered locale safe to use', () => {
-    expect(LOCALES.map((l) => l.code)).toEqual(['ar', 'en', 'ur', 'id', 'bn', 'tr', 'fr', 'es'])
+    expect(LOCALES.map((l) => l.code)).toEqual(['ar', 'en', 'ur', 'id', 'bn', 'tr', 'fr', 'es', 'ru'])
     for (const locale of LOCALES) {
       expect(locale.label.trim().length, locale.code).toBeGreaterThan(0)
       for (const [key, value] of Object.entries(locale.dict)) {
@@ -87,6 +87,7 @@ describe('locale fallback', () => {
       tr: { label: 'Türkçe', dir: 'ltr', brand: "Kur'an-ı Kerim" },
       fr: { label: 'Français', dir: 'ltr', brand: 'Le Noble Coran' },
       es: { label: 'Español', dir: 'ltr', brand: 'El Noble Corán' },
+      ru: { label: 'Русский', dir: 'ltr', brand: 'Благородный Коран' },
     }
     for (const [code, meta] of Object.entries(expected)) {
       const locale = getLocale(code)

@@ -3,6 +3,7 @@ import { BN } from './dict/bn'
 import { ES } from './dict/es'
 import { FR } from './dict/fr'
 import { ID } from './dict/id'
+import { RU } from './dict/ru'
 import { TR } from './dict/tr'
 import { UR } from './dict/ur'
 
@@ -37,6 +38,7 @@ export const LOCALES: Locale[] = [
   { code: 'tr', label: 'Türkçe', dir: 'ltr', dict: TR },
   { code: 'fr', label: 'Français', dir: 'ltr', dict: FR },
   { code: 'es', label: 'Español', dir: 'ltr', dict: ES },
+  { code: 'ru', label: 'Русский', dir: 'ltr', dict: RU },
 ]
 
 /** نص المفتاح في اللغة الحالية، ثم الإنجليزية، ثم العربية (احتياطي للترجمات الجزئية) */

@@ -164,7 +164,7 @@ if (tabCount !== 6) throw new Error(`adhkar: expected 6 tabs, got ${tabCount}`)
 await tabs.nth(5).click()
 await page.locator('.dhikr-card').first().waitFor({ timeout: 30_000 })
 const otherCards = await page.locator('.dhikr-card').count()
-if (otherCards < 15) throw new Error(`adhkar: expected at least 15 other adhkar, got ${otherCards}`)
+if (otherCards !== 28) throw new Error(`adhkar: expected 28 other adhkar, got ${otherCards}`)
 ok('adhkar', `6 categories, ${otherCards} other adhkar`)
 
 // 9) فهرس الأجزاء الثلاثين
@@ -218,12 +218,12 @@ if (!Array.isArray(backupJson.data?.['quran.bookmarks.v1']) || backupJson.data['
   throw new Error('storage: backup missing seeded bookmark')
 ok('storage', '3 cards + JSON backup export with user data')
 
-// 12) قائمة اللغات: ثماني لغات، والتبديل إلى الإندونيسية ثم الأوردية ثم العودة للعربية
+// 12) قائمة اللغات: تسع لغات، والتبديل إلى الإندونيسية ثم الأوردية ثم الروسية ثم العودة للعربية
 await page.locator('.lang-btn').click()
 const langOptions = page.locator('.lang-pop [role="menuitemradio"]')
 await langOptions.first().waitFor({ timeout: 15_000 })
 const langCount = await langOptions.count()
-if (langCount !== 8) throw new Error(`languages: expected 8 choices, got ${langCount}`)
+if (langCount !== 9) throw new Error(`languages: expected 9 choices, got ${langCount}`)
 await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'Bahasa Indonesia' }).click()
 await page.waitForFunction(() => document.documentElement.lang === 'id', null, { timeout: 10_000 })
 if ((await page.locator('.brand-title').innerText()).trim() !== 'Al-Quran Karim')
@@ -235,9 +235,15 @@ if ((await page.locator('html').getAttribute('dir')) !== 'rtl') throw new Error(
 if ((await page.locator('.brand-title').innerText()).trim() !== 'قرآن کریم')
   throw new Error('languages: Urdu brand text missing')
 await page.locator('.lang-btn').click()
+await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'Русский' }).click()
+await page.waitForFunction(() => document.documentElement.lang === 'ru', null, { timeout: 10_000 })
+if ((await page.locator('html').getAttribute('dir')) !== 'ltr') throw new Error('languages: Russian should be LTR')
+if ((await page.locator('.brand-title').innerText()).trim() !== 'Благородный Коран')
+  throw new Error('languages: Russian brand text missing')
+await page.locator('.lang-btn').click()
 await page.locator('.lang-pop').getByRole('menuitemradio', { name: 'العربية' }).click()
 await page.waitForFunction(() => document.documentElement.lang === 'ar', null, { timeout: 10_000 })
-ok('languages', '8 UI languages; Indonesian + Urdu switch and return to Arabic')
+ok('languages', '9 UI languages; Indonesian + Urdu + Russian switch and return to Arabic')
 
 await browser.close()
 console.log(`\nlive smoke passed: ${results.length} checks on ${BASE}`)

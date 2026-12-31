@@ -539,11 +539,22 @@ export default function Reader() {
             <button
               className="btn"
               onClick={async () => {
+                const trText = showTrans && transData ? transData[String(num)]?.[selected - 1] : undefined
                 const res = await shareAyahCard({
                   surahName: surah.name,
                   surahNumber: surah.number,
                   ayahN: selected,
                   text: surah.ayahs[selected - 1].text,
+                  translation:
+                    trText && transDef
+                      ? {
+                          text: trText,
+                          dir: transDef.dir,
+                          lang: transDef.code,
+                          label: transDef.label,
+                          author: transDef.author,
+                        }
+                      : null,
                 })
                 if (res === 'downloaded') toast(t('toast.imageDone'))
                 if (res === 'failed') toast(t('toast.imageFailed'))

@@ -1,8 +1,9 @@
 import { ayahLink } from '../components/Toast'
+import { CARD_H, CARD_W, cardAttribution, layoutCard, type CardTranslation } from './cardLayout'
 
 /** أبعاد بطاقة المشاركة (عمودية تناسب واتساب/انستغرام) */
-const W = 1080
-const H = 1350
+const W = CARD_W
+const H = CARD_H
 
 const GOLD = '#d6b25c'
 const GOLD_BRIGHT = '#f2dda0'
@@ -18,6 +19,8 @@ interface CardOpts {
   surahNumber: number
   ayahN: number
   text: string
+  /** ترجمة معاني الآية الحالية (تُضاف تلقائياً إن كانت الترجمة ظاهرة) */
+  translation?: CardTranslation | null
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -28,23 +31,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.arcTo(x, y + h, x, y, r)
   ctx.arcTo(x, y, x + w, y, r)
   ctx.closePath()
-}
-
-/** تقسيم النص إلى أسطر بعرض أقصى (قياس الكلمات) */
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean)
-  const lines: string[] = []
-  let cur = ''
-  for (const w of words) {
-    const cand = cur ? `${cur} ${w}` : w
-    if (!cur || ctx.measureText(cand).width <= maxW) cur = cand
-    else {
-      lines.push(cur)
-      cur = w
-    }
-  }
-  if (cur) lines.push(cur)
-  return lines
 }
 
 /** زخرفة فاصلة: خط ذهبي + معيّن في الوسط */
@@ -103,6 +89,7 @@ async function ensureFonts() {
       document.fonts.load('68px "Amiri Quran"'),
       document.fonts.load('34px "Plex Arabic"'),
       document.fonts.load('600 40px "Plex Arabic"'),
+      document.fonts.load('500 24px "Plex Arabic"'),
     ])
   } catch {
     /* تجاهل — يُستخدم الخط الاحتياطي */
@@ -114,7 +101,7 @@ async function ensureFonts() {
   }
 }
 
-/** يرسم بطاقة الآية ويعيدها كصورة PNG */
+/** يرسم بطاقة الآية (مع الترجمة إن وُجدت) ويعيدها كصورة PNG */
 export async function renderAyahCard(o: CardOpts): Promise<Blob> {
   await ensureFonts()
 
@@ -162,31 +149,39 @@ export async function renderAyahCard(o: CardOpts): Promise<Blob> {
 
   drawDivider(ctx, 246)
 
-  // نص الآية — حجم يتكيف مع الطول كي لا يتجاوز المساحة
-  const maxW = W - 250
-  const areaTop = 300
-  const areaBottom = H - 300
-  const maxH = areaBottom - areaTop
-  const len = o.text.length
-  let size = len <= 90 ? 68 : len <= 180 ? 58 : len <= 300 ? 50 : 44
-  let lines: string[] = []
-  for (; size >= 30; size -= 4) {
-    ctx.font = `${size}px "Amiri Quran", serif`
-    lines = wrapLines(ctx, o.text, maxW)
-    if (lines.length * size * 1.85 <= maxH) break
-  }
-  const lineH = size * 1.85
-  const blockH = lines.length * lineH
-  const startY = areaTop + (maxH - blockH) / 2 + size * 0.9
+  // تخطيط النص: آية عربية + ترجمة اختيارية مع سطر العزو
+  const layout = layoutCard(o.text, o.translation, (s, font) => {
+    ctx.font = font
+    return ctx.measureText(s).width
+  })
 
+  // نص الآية — حجم يتكيف مع الطول كي لا يتجاوز المساحة
+  ctx.direction = 'rtl'
   ctx.fillStyle = TEXT
-  ctx.font = `${size}px "Amiri Quran", serif`
-  lines.forEach((ln, i) => ctx.fillText(ln, W / 2, startY + i * lineH))
+  ctx.font = layout.arabic.font
+  layout.arabic.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, layout.arabicStartY + i * layout.arabic.lineHeight))
+
+  if (layout.translation && layout.dividerY != null) {
+    drawDivider(ctx, layout.dividerY)
+    const tr = layout.translation
+    ctx.direction = o.translation?.dir ?? 'ltr'
+    ctx.fillStyle = '#ece4d2'
+    ctx.font = tr.font
+    tr.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, layout.translationStartY + i * tr.lineHeight))
+
+    if (layout.attribution) {
+      ctx.direction = 'ltr'
+      ctx.fillStyle = 'rgba(214, 178, 92, 0.82)'
+      ctx.font = '500 23px "Plex Arabic", system-ui, sans-serif'
+      ctx.fillText(layout.attribution, W / 2, layout.attributionY)
+    }
+  }
 
   // فاصل سفلي
   drawDivider(ctx, H - 300)
 
   // اسم السورة ورقم الآية
+  ctx.direction = 'rtl'
   ctx.fillStyle = GOLD_BRIGHT
   ctx.font = '600 42px "Plex Arabic", sans-serif'
   ctx.fillText(`${o.surahName} · الآية ${arNum(o.ayahN)}`, W / 2, H - 236)
@@ -215,7 +210,10 @@ export async function shareAyahCard(o: CardOpts): Promise<CardResult> {
   const file = new File([blob], `ayah-${o.surahNumber}-${o.ayahN}.png`, {
     type: 'image/png',
   })
-  const text = `﴿${o.text}﴾\n[${o.surahName}: ${o.ayahN}]\n${ayahLink(o.surahNumber, o.ayahN)}`
+  const trText = o.translation?.text.trim()
+  const attribution = cardAttribution(o.translation)
+  const trLine = trText ? `\n${trText}${attribution ? `\n— ${attribution}` : ''}` : ''
+  const text = `﴿${o.text}﴾${trLine}\n[${o.surahName}: ${o.ayahN}]\n${ayahLink(o.surahNumber, o.ayahN)}`
 
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {

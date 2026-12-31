@@ -37,7 +37,30 @@ test.describe('adhkar page', () => {
 
     await page.locator('.adhkar-tabs button').nth(5).click() // other adhkar
     await expect(page.locator('.dhikr-card').first()).toBeVisible()
-    expect(await page.locator('.dhikr-card').count()).toBeGreaterThanOrEqual(15)
+    await expect(page.locator('.dhikr-card')).toHaveCount(28)
+  })
+})
+
+test.describe('ayah image card', () => {
+  test('downloads a 1080×1350 card including the active translation', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('quran.prefs.v1', JSON.stringify({ translation: 'ru-kuliev' }))
+    })
+    await page.goto('surah/1?a=1')
+    const trans = page.locator('.ayah.active .ayah-trans')
+    await expect(trans).toBeVisible()
+    await expect(trans).toContainText('Во имя Аллаха')
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 30_000 }),
+      page.getByRole('button', { name: '🖼️ صورة' }).click(),
+    ])
+    expect(download.suggestedFilename()).toBe('ayah-1-1.png')
+    const path = await download.path()
+    const png = await readFile(path)
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(png.readUInt32BE(16)).toBe(1080)
+    expect(png.readUInt32BE(20)).toBe(1350)
   })
 })
 
