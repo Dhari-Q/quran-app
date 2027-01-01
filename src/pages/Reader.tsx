@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { globalAyahNumber, loadQuran, loadSurahs, loadTranslation } from '../lib/data'
-import type { QuranData, SurahMeta, TranslationData } from '../types'
+import { globalAyahNumber, loadPages, loadQuran, loadSurahs, loadTranslation } from '../lib/data'
+import type { PagesData, QuranData, SurahMeta, TranslationData } from '../types'
 import { ar, hasBasmalaBanner, isSajdah, stripBasmala } from '../lib/format'
 import { Corner, AyahMedallion } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { OptionsMenu } from '../components/OptionsMenu'
+import { LanguageMenu } from '../components/LanguageMenu'
+import { Arrow, Icon } from '../components/Icon'
 import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
 import { NoteDialog } from '../components/NoteDialog'
 import { karaokeText, nextHideMode, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
 import { BOOKMARK_LIMIT, getPrefs, setLastRead, setPrefs, getBookmarks, toggleBookmark, getNotes } from '../lib/store'
 import { TRANSLATIONS, getTranslation } from '../lib/translations'
+import { useFocusMode } from '../lib/focusMode'
 import { useI18n } from '../i18n/core'
 import type { DictKey } from '../i18n/dict'
 
@@ -34,6 +37,7 @@ export default function Reader() {
 
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [surahs, setSurahs] = useState<SurahMeta[] | null>(null)
+  const [pages, setPages] = useState<PagesData | null>(null)
   const [error, setError] = useState('')
 
   const prefs = useRef(getPrefs())
@@ -66,6 +70,8 @@ export default function Reader() {
   const [noteOpen, setNoteOpen] = useState(false)
   const [notes, setNotes] = useState(() => getNotes())
 
+  useFocusMode(tafsirOpen || noteOpen)
+
   const noteKeys = useMemo(() => new Set(notes.map((n) => `${n.surah}:${n.ayah}`)), [notes])
 
   const toggleHidden = () => {
@@ -78,11 +84,12 @@ export default function Reader() {
 
   useEffect(() => {
     let alive = true
-    Promise.all([loadQuran(), loadSurahs()])
-      .then(([q, s]) => {
+    Promise.all([loadQuran(), loadSurahs(), loadPages()])
+      .then(([q, s, p]) => {
         if (!alive) return
         setQuran(q)
         setSurahs(s)
+        setPages(p)
       })
       .catch((e) => alive && setError(e.message))
     return () => {
@@ -242,11 +249,26 @@ export default function Reader() {
 
   const isBookmarked = selected != null && bookmarks.some((b) => b.surah === num && b.ayah === selected)
 
+  const toggleBookmarkSelected = useCallback(() => {
+    if (selected == null) return
+    const replacesOldest =
+      !bookmarks.some((b) => b.surah === num && b.ayah === selected) && bookmarks.length >= BOOKMARK_LIMIT
+    setBookmarks(toggleBookmark(num, selected))
+    if (replacesOldest) toast(t('bookmarks.limitReached'))
+  }, [bookmarks, num, selected, t])
+
   const globalNum = useMemo(() => {
     if (!surahs || !surah || !currentAyah) return null
     const meta = surahs[num - 1]
     return globalAyahNumber(meta, currentAyah, surahs)
   }, [surahs, surah, currentAyah, num])
+
+  // رقم الجزء للآية المختارة (أو أول السورة)
+  const juz = useMemo(() => {
+    if (!pages) return 0
+    const idx = pages.pages.findIndex((p) => p.ayahs.some(([s, a]) => s === num && a === (selected ?? 1)))
+    return idx >= 0 ? idx + 1 : 0
+  }, [pages, num, selected])
 
   const audioLabel =
     surah && currentAyah ? `${dir === 'rtl' ? surah.name : surah.englishName} — ${ar(currentAyah)}` : ''
@@ -265,21 +287,55 @@ export default function Reader() {
   const revelation = surah.revelationType === 'Medinan' ? t('reader.revelationMedinan') : t('reader.revelationMeccan')
   const showTrans = Boolean(transDef && transState === 'ready' && transData && hideWords === 0 && !hidden)
   const hereBookmarks = bookmarks.filter((b) => b.surah === num)
+  const progressPct = selected ? Math.min(100, Math.round((selected / surah.numberOfAyahs) * 100)) : 0
 
   return (
     <>
       <div className="reader-head">
         <div className="reader-head-inner">
-          <Link className="btn ghost" to="/">
-            ← {t('app.index')}
+          <Link className="btn ghost reader-back" to="/" aria-label={t('app.index')} title={t('app.index')}>
+            <Arrow dir="back" size={16} />
+            <span className="back-label">{t('app.index')}</span>
           </Link>
           <span className="reader-title">
             {dir === 'rtl' ? surah.name : surah.englishName}
             <small>
+              {juz > 0 && <span className="reader-juz">{t('page.juz', { n: ar(juz) })} · </span>}
               {t('page.ayahCount', { n: ar(surah.numberOfAyahs) })} · {revelation}
             </small>
           </span>
           <span className="spacer" />
+          <nav className="reader-surah-nav" aria-label={t('reader.surahNavLabel')}>
+            {prevNum ? (
+              <Link
+                className="btn ghost icon-btn reader-nav-btn"
+                to={`/surah/${prevNum}`}
+                aria-label={`${t('reader.surahPrev')}: ${quran.surahs[prevNum - 1].name}`}
+                title={`${t('reader.surahPrev')}: ${quran.surahs[prevNum - 1].name}`}
+              >
+                <Arrow dir="back" size={16} />
+              </Link>
+            ) : (
+              <span className="reader-nav-btn disabled" aria-hidden="true">
+                <Arrow dir="back" size={16} />
+              </span>
+            )}
+            {nextNum ? (
+              <Link
+                className="btn ghost icon-btn reader-nav-btn"
+                to={`/surah/${nextNum}`}
+                aria-label={`${t('reader.surahNext')}: ${quran.surahs[nextNum - 1].name}`}
+                title={`${t('reader.surahNext')}: ${quran.surahs[nextNum - 1].name}`}
+              >
+                <Arrow dir="forward" size={16} />
+              </Link>
+            ) : (
+              <span className="reader-nav-btn disabled" aria-hidden="true">
+                <Arrow dir="forward" size={16} />
+              </span>
+            )}
+          </nav>
+          <LanguageMenu />
           <OptionsMenu label={t('app.menu')}>
             {(close) => (
               <>
@@ -289,7 +345,7 @@ export default function Reader() {
                     aria-label={t('reader.fontSmaller')}
                     title={t('reader.fontSmaller')}
                   >
-                    {t('reader.fontMinus')}
+                    <Icon name="minus" size={15} />
                   </button>
                   <span>{t('reader.fontLabel')}</span>
                   <button
@@ -297,22 +353,20 @@ export default function Reader() {
                     aria-label={t('reader.fontLarger')}
                     title={t('reader.fontLarger')}
                   >
-                    +
+                    <Icon name="plus" size={15} />
                   </button>
                 </div>
                 <button
                   className={`btn ghost menu-item ${selected && isBookmarked ? 'gold' : ''}`}
                   onClick={() => {
-                    if (selected == null) return
-                    const replacesOldest = !isBookmarked && bookmarks.length >= BOOKMARK_LIMIT
-                    setBookmarks(toggleBookmark(num, selected))
-                    if (replacesOldest) toast(t('bookmarks.limitReached'))
+                    toggleBookmarkSelected()
                     close()
                   }}
                   disabled={selected == null}
                   title={selected == null ? t('reader.bookmarkPickFirst') : t('reader.bookmarkSave')}
                 >
-                  {isBookmarked ? t('reader.bookmarkSaved') : t('reader.bookmark')}
+                  <Icon name="bookmark" size={16} />
+                  <span>{isBookmarked ? t('reader.bookmarkSaved') : t('reader.bookmark')}</span>
                 </button>
                 <button
                   className="btn ghost menu-item"
@@ -325,18 +379,18 @@ export default function Reader() {
                     close()
                   }}
                 >
-                  {t('reader.tafsir')}
+                  <Icon name="bookOpen" size={16} />
+                  <span>{t('reader.tafsir')}</span>
                 </button>
                 <button
                   className="btn ghost menu-item"
                   onClick={() => {
-                    setAutoPlay(true)
-                    setAudioOn(true)
-                    setCurrentAyah(selected ?? 1)
+                    playFrom(selected ?? 1)
                     close()
                   }}
                 >
-                  {t('reader.recite')}
+                  <Icon name="headphones" size={16} />
+                  <span>{t('reader.recite')}</span>
                 </button>
                 <button
                   className={`btn ghost menu-item ${hideWords > 0 ? 'gold' : ''}`}
@@ -346,7 +400,8 @@ export default function Reader() {
                   }}
                   title={t('reader.hideWordsTitle')}
                 >
-                  {t('reader.hideWordsState', { state: t(HIDE_KEYS[hideWords]) })}
+                  <Icon name="eyeOff" size={16} />
+                  <span>{t('reader.hideWordsState', { state: t(HIDE_KEYS[hideWords]) })}</span>
                 </button>
                 <label className="menu-field">
                   <span>{t('reader.translationLabel')}</span>
@@ -370,6 +425,16 @@ export default function Reader() {
             )}
           </OptionsMenu>
         </div>
+        <div
+          className="read-progress"
+          role="progressbar"
+          aria-label={t('reader.progressLabel')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progressPct}
+        >
+          <i style={{ width: `${progressPct}%` }} />
+        </div>
       </div>
 
       <div className="container">
@@ -386,9 +451,21 @@ export default function Reader() {
           {hasBasmalaBanner(num) && <div className="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>}
         </header>
 
-        {hideWords > 0 && <div className="hide-hint">🙈 {t('reader.hideWordsHint')}</div>}
-        {transDef && transState === 'loading' && <div className="hide-hint">⏳ {t('reader.translationLoading')}</div>}
-        {transDef && transState === 'error' && <div className="hide-hint">⚠️ {t('reader.translationError')}</div>}
+        {hideWords > 0 && (
+          <div className="hide-hint">
+            <Icon name="eyeOff" size={15} /> {t('reader.hideWordsHint')}
+          </div>
+        )}
+        {transDef && transState === 'loading' && (
+          <div className="hide-hint">
+            <Icon name="loader" size={15} className="spin" /> {t('reader.translationLoading')}
+          </div>
+        )}
+        {transDef && transState === 'error' && (
+          <div className="hide-hint">
+            <Icon name="warning" size={15} /> {t('reader.translationError')}
+          </div>
+        )}
 
         <div
           className={`mushaf ${showTrans ? 'translating' : ''}`}
@@ -471,114 +548,36 @@ export default function Reader() {
           })}
         </div>
 
-        <nav
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 12,
-            maxWidth: 860,
-            margin: '22px auto 0',
-          }}
-          aria-label={t('reader.surahNavLabel')}
-        >
+        <nav className="surah-bottom-nav" aria-label={t('reader.surahNavLabel')}>
           {prevNum ? (
             <Link className="btn" to={`/surah/${prevNum}`}>
-              ← {quran.surahs[prevNum - 1].name}
+              <Arrow dir="back" size={15} />
+              <span>{quran.surahs[prevNum - 1].name}</span>
             </Link>
           ) : (
             <span />
           )}
           <button className="btn gold" onClick={() => playFrom(1)}>
-            {t('reader.playWholeSurah')}
+            <Icon name="play" size={15} />
+            <span>{t('reader.playWholeSurah')}</span>
           </button>
           {nextNum ? (
             <Link className="btn" to={`/surah/${nextNum}`}>
-              {quran.surahs[nextNum - 1].name} →
+              <span>{quran.surahs[nextNum - 1].name}</span>
+              <Arrow dir="forward" size={15} />
             </Link>
           ) : (
             <span />
           )}
         </nav>
 
-        {selected && (
-          <div
-            style={{
-              maxWidth: 860,
-              margin: '16px auto 0',
-              display: 'flex',
-              gap: 10,
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-            }}
-          >
-            <button className="btn gold" onClick={() => openTafsir(selected)}>
-              {t('reader.openTafsirFor', { n: ar(selected) })}
-            </button>
-            <button
-              className="btn"
-              onClick={() => {
-                playFrom(selected)
-              }}
-            >
-              {t('reader.playAyah', { n: ar(selected) })}
-            </button>
-            <button
-              className="btn"
-              onClick={() => copyAyah(surah.number, surah.name, selected, surah.ayahs[selected - 1].text)}
-              title={t('reader.copyTitle')}
-            >
-              {t('reader.copyAyah')}
-            </button>
-            <button
-              className="btn"
-              onClick={() => shareAyah(surah.number, surah.name, selected, surah.ayahs[selected - 1].text)}
-              title={t('reader.shareTitle')}
-            >
-              {t('reader.share')}
-            </button>
-            <button
-              className="btn"
-              onClick={async () => {
-                const trText = showTrans && transData ? transData[String(num)]?.[selected - 1] : undefined
-                const res = await shareAyahCard({
-                  surahName: surah.name,
-                  surahNumber: surah.number,
-                  ayahN: selected,
-                  text: surah.ayahs[selected - 1].text,
-                  translation:
-                    trText && transDef
-                      ? {
-                          text: trText,
-                          dir: transDef.dir,
-                          lang: transDef.code,
-                          label: transDef.label,
-                          author: transDef.author,
-                        }
-                      : null,
-                })
-                if (res === 'downloaded') toast(t('toast.imageDone'))
-                if (res === 'failed') toast(t('toast.imageFailed'))
-              }}
-              title={t('reader.imageTitle')}
-            >
-              {t('reader.image')}
-            </button>
-            <button
-              className={`btn ${selected != null && noteKeys.has(`${num}:${selected}`) ? 'gold' : ''}`}
-              onClick={() => setNoteOpen(true)}
-              title={t('reader.noteTitle', { n: ar(selected) })}
-            >
-              {selected != null && noteKeys.has(`${num}:${selected}`) ? t('reader.noteHas') : t('reader.noteAdd')}
-            </button>
-          </div>
-        )}
-
         {bookmarks.length > 0 && (
           <div className="reader-bookmarks">
             <div className="reader-bookmarks-head">
               {hereBookmarks.length > 0 && <span>{t('reader.bookmarksHere')}</span>}
               <Link className="btn ghost" to="/bookmarks">
-                {t('reader.allBookmarks', { n: ar(bookmarks.length) })}
+                <Icon name="bookmark" size={15} />
+                <span>{t('reader.allBookmarks', { n: ar(bookmarks.length) })}</span>
               </Link>
             </div>
             {hereBookmarks.length > 0 && (
@@ -609,6 +608,40 @@ export default function Reader() {
         onSlugChange={changeTafsir}
         onClose={() => setTafsirOpen(false)}
         onNavigate={navigateAyah}
+        actions={
+          selected != null
+            ? {
+                onPlay: () => playFrom(selected),
+                onCopy: () => copyAyah(surah.number, surah.name, selected, surah.ayahs[selected - 1].text),
+                onShare: () => shareAyah(surah.number, surah.name, selected, surah.ayahs[selected - 1].text),
+                onImage: async () => {
+                  const trText = showTrans && transData ? transData[String(num)]?.[selected - 1] : undefined
+                  const res = await shareAyahCard({
+                    surahName: surah.name,
+                    surahNumber: surah.number,
+                    ayahN: selected,
+                    text: surah.ayahs[selected - 1].text,
+                    translation:
+                      trText && transDef
+                        ? {
+                            text: trText,
+                            dir: transDef.dir,
+                            lang: transDef.code,
+                            label: transDef.label,
+                            author: transDef.author,
+                          }
+                        : null,
+                  })
+                  if (res === 'downloaded') toast(t('toast.imageDone'))
+                  if (res === 'failed') toast(t('toast.imageFailed'))
+                },
+                onNote: () => setNoteOpen(true),
+                noteHas: noteKeys.has(`${num}:${selected}`),
+                isBookmarked,
+                onToggleBookmark: toggleBookmarkSelected,
+              }
+            : undefined
+        }
       />
 
       <NoteDialog

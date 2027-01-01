@@ -4,6 +4,7 @@ import { TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { RECITERS } from '../lib/reciters'
 import { TRANSLATIONS } from '../lib/translations'
 import { useI18n } from '../i18n/core'
+import { Arrow, Icon } from '../components/Icon'
 import type { DictKey } from '../i18n/dict'
 
 interface TafsirMeta {
@@ -85,7 +86,8 @@ export default function Sources() {
     <div className="container feature-page sources-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 
@@ -95,12 +97,16 @@ export default function Sources() {
       </header>
 
       <section className="feature-card source-card privacy-card">
-        <h3>🔒 {t('sources.privacyTitle')}</h3>
+        <h3>
+          <Icon name="lock" size={18} /> {t('sources.privacyTitle')}
+        </h3>
         <p>{t('sources.privacyText')}</p>
       </section>
 
       <section className="feature-card source-card">
-        <h3>📖 {t('sources.quranTitle')}</h3>
+        <h3>
+          <Icon name="bookOpen" size={18} /> {t('sources.quranTitle')}
+        </h3>
         <p>{t('sources.quranText')}</p>
         <div className="source-links">
           <a href="https://tanzil.net" target="_blank" rel="noreferrer">
@@ -113,7 +119,9 @@ export default function Sources() {
       </section>
 
       <section className="feature-card source-card">
-        <h3>📚 {t('sources.tafsirTitle')}</h3>
+        <h3>
+          <Icon name="library" size={18} /> {t('sources.tafsirTitle')}
+        </h3>
         <p>{t('sources.tafsirText')}</p>
         <ul className="source-list">
           {TAFSIRS.map((tf) => {
@@ -141,7 +149,9 @@ export default function Sources() {
       </section>
 
       <section className="feature-card source-card">
-        <h3>🌐 {t('sources.transTitle')}</h3>
+        <h3>
+          <Icon name="globe" size={18} /> {t('sources.transTitle')}
+        </h3>
         <p>{t('sources.transText')}</p>
         <ul className="source-list">
           {TRANSLATIONS.map((tr) => (
@@ -166,7 +176,9 @@ export default function Sources() {
       </section>
 
       <section className="feature-card source-card">
-        <h3>🎧 {t('sources.reciteTitle')}</h3>
+        <h3>
+          <Icon name="headphones" size={18} /> {t('sources.reciteTitle')}
+        </h3>
         <p>{t('sources.reciteText')}</p>
         <p className="muted">
           {t('sources.recitersLabel')} {reciters}
@@ -182,7 +194,9 @@ export default function Sources() {
       </section>
 
       <section className="feature-card source-card">
-        <h3>🕌 {t('sources.prayerTitle')}</h3>
+        <h3>
+          <Icon name="mosque" size={18} /> {t('sources.prayerTitle')}
+        </h3>
         <p>{t('sources.prayerText')}</p>
         <div className="source-links">
           <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noreferrer">
@@ -192,12 +206,16 @@ export default function Sources() {
       </section>
 
       <section className="feature-card source-card">
-        <h3>📿 {t('sources.adhkarTitle')}</h3>
+        <h3>
+          <Icon name="beads" size={18} /> {t('sources.adhkarTitle')}
+        </h3>
         <p>{t('sources.adhkarText')}</p>
       </section>
 
       <section className="feature-card source-card">
-        <h3>🔤 {t('sources.fontsTitle')}</h3>
+        <h3>
+          <Icon name="type" size={18} /> {t('sources.fontsTitle')}
+        </h3>
         <p>{t('sources.fontsText')}</p>
         <div className="source-links">
           <a href="https://fontsource.org" target="_blank" rel="noreferrer">
@@ -207,22 +225,28 @@ export default function Sources() {
       </section>
 
       <section className="feature-card source-card">
-        <h3>⚙️ {t('sources.ossTitle')}</h3>
+        <h3>
+          <Icon name="code" size={18} /> {t('sources.ossTitle')}
+        </h3>
         <p>{t('sources.ossText')}</p>
         <div className="source-links">
           <a href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
-            {t('sources.github')} ↗
+            {t('sources.github')} <Icon name="external" size={14} />
           </a>
         </div>
       </section>
 
       <section className="feature-card source-card">
-        <h3>⚖️ {t('sources.licenseTitle')}</h3>
+        <h3>
+          <Icon name="scales" size={18} /> {t('sources.licenseTitle')}
+        </h3>
         <p>{t('sources.licenseText')}</p>
       </section>
 
       <section className="feature-card source-card rights-card">
-        <h3>©️ {t('sources.rightsTitle')}</h3>
+        <h3>
+          <Icon name="info" size={18} /> {t('sources.rightsTitle')}
+        </h3>
         <p>{t('sources.rightsText')}</p>
         <div className="rights-names">
           {RIGHTS_ROWS.map((row) => (

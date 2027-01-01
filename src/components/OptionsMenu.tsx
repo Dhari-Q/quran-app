@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Icon } from './Icon'
 
 /**
  * قائمة خيارات مخفية (☰) — تجمع الخيارات الثانوية كي يبقى الشريط نظيفاً.
@@ -45,7 +46,7 @@ export function OptionsMenu({
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
       >
-        ☰
+        <Icon name="menu" size={20} />
       </button>
       {open && (
         <div className="menu-pop" role="menu">

@@ -16,6 +16,7 @@ import {
 } from '../lib/prayer'
 import { useI18n } from '../i18n/core'
 import { toast } from '../components/Toast'
+import { Arrow, Icon } from '../components/Icon'
 import type { DictKey } from '../i18n/dict'
 import type { PrayerPrefs } from '../types'
 
@@ -270,7 +271,8 @@ export default function Prayer() {
     <div className="container feature-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 
@@ -284,7 +286,8 @@ export default function Prayer() {
         <div className="feature-card locate-card">
           <p>{t('prayer.sub')}</p>
           <button className="btn gold" onClick={locate} disabled={locating}>
-            {locating ? t('prayer.locating') : t('prayer.locate')}
+            <Icon name="locate" size={16} />
+            <span>{locating ? t('prayer.locating') : t('prayer.locate')}</span>
           </button>
           {locErr && <p className="form-err">{locErr}</p>}
 
@@ -386,7 +389,8 @@ export default function Prayer() {
                 ) : !compassAsked ? (
                   <>
                     <button className="btn" onClick={enableCompass}>
-                      {t('prayer.qiblaEnableCompass')}
+                      <Icon name="compass" size={16} />
+                      <span>{t('prayer.qiblaEnableCompass')}</span>
                     </button>
                     <div className="qibla-hint">
                       {t('prayer.qiblaNoCompass', {
@@ -428,7 +432,8 @@ export default function Prayer() {
             <div className="field-row">
               <span className="loc-text">{notifyOn ? t('prayer.notifyOn') : t('prayer.notifyOff')}</span>
               <button className={`btn ${notifyOn ? 'gold' : ''}`} onClick={toggleNotify} aria-pressed={notifyOn}>
-                {t('prayer.notify')}
+                <Icon name="bell" size={15} />
+                <span>{t('prayer.notify')}</span>
               </button>
             </div>
             <p className="fineprint">{t('prayer.notifyNote')}</p>

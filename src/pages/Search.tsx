@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { loadQuran, loadSurahs, loadTafsirAll, loadTranslation, TAFSIR_MISSING } from '../lib/data'
-import { getPrefs, setPrefs } from '../lib/store'
+import {
+  addRecentSearch,
+  clearRecentSearches,
+  getLastPage,
+  getLastRead,
+  getPrefs,
+  getRecentSearches,
+  setPrefs,
+} from '../lib/store'
 import { ARABIC_TAFSIRS, TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { TRANSLATIONS, getTranslation } from '../lib/translations'
 import type { QuranData, SurahMeta } from '../types'
 import { ar } from '../lib/format'
 import { SearchEngine, type ResultHit } from '../lib/searchEngine'
+import { Icon, Arrow } from '../components/Icon'
 import { useI18n } from '../i18n/core'
 
 const SUGGESTIONS = ['الرَّحْمَن', 'التَّوْبَة', 'يَوْمِ الْقِيَامَة', 'الصَّبْر', 'الجَنَّة', 'الصَّلَاة']
@@ -63,6 +72,9 @@ export default function Search() {
   const [engine, setEngine] = useState<SearchEngine | null>(null)
   const [mode, setMode] = useState<Mode>('quran')
   const [query, setQuery] = useState('')
+  const [recents, setRecents] = useState<string[]>(() => getRecentSearches())
+  const [last] = useState(() => getLastRead())
+  const [lastPage] = useState(() => getLastPage())
   const [debounced, setDebounced] = useState('')
   const [quran, setQuran] = useState<QuranData | null>(null)
   const [quranReady, setQuranReady] = useState(false)
@@ -338,6 +350,23 @@ export default function Search() {
     setPrefs({ tafsir: slug })
   }
 
+  const lastSurah = last && surahs[last.surah - 1] ? surahs[last.surah - 1] : null
+
+  const rememberSearch = (value: string) => {
+    addRecentSearch(value)
+    setRecents(getRecentSearches())
+  }
+
+  const clearRecents = () => {
+    clearRecentSearches()
+    setRecents([])
+  }
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (query.trim().length >= 2) rememberSearch(query)
+  }
+
   const loadErrorName = transAll ? t('search.translationAll') : transDef.label
   const loadingName = transAll ? t('search.translationAll') : `${transDef.label} — ${transDef.author}`
 
@@ -417,32 +446,88 @@ export default function Search() {
       )}
 
       <div className="search-wrap">
-        <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-          <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <input
-          ref={inputRef}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder}
-          aria-label={t('app.searchTitle')}
-        />
-        {query && (
-          <button className="search-clear" onClick={() => setQuery('')} aria-label={t('search.clearAria')}>
-            ✕
-          </button>
-        )}
+        <form className="search-field" onSubmit={submitSearch} role="search">
+          <Icon name="search" size={18} className="search-icon" />
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={placeholder}
+            aria-label={t('app.searchTitle')}
+          />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => setQuery('')}
+              aria-label={t('search.clearAria')}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </form>
       </div>
 
       <div className="search-suggest">
         {suggestions.map((s) => (
-          <button key={s} className="btn ghost" onClick={() => setQuery(s)}>
+          <button
+            key={s}
+            className="btn ghost"
+            onClick={() => {
+              setQuery(s)
+              rememberSearch(s)
+            }}
+          >
             {s}
           </button>
         ))}
       </div>
+
+      {!query.trim() && quranReady && (
+        <div className="search-empty">
+          {recents.length > 0 && (
+            <section className="recent-searches feature-card" aria-label={t('search.recentTitle')}>
+              <div className="recent-head">
+                <h3>
+                  <Icon name="clock" size={15} /> {t('search.recentTitle')}
+                </h3>
+                <button className="btn ghost recent-clear" onClick={clearRecents}>
+                  <Icon name="trash" size={14} />
+                  <span>{t('search.recentClear')}</span>
+                </button>
+              </div>
+              <div className="recent-chips">
+                {recents.map((r) => (
+                  <button key={r} className="chip recent-chip" onClick={() => setQuery(r)}>
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          {lastSurah && last && (
+            <section className="resume-shortcut feature-card">
+              <div className="resume-shortcut-info">
+                <span className="label">{t('home.resumeLabel')}</span>
+                <span className="value">
+                  {lastSurah.name} — {t('home.ayahOf', { n: ar(last.ayah) })}
+                </span>
+              </div>
+              <div className="cta-row">
+                <Link className="btn gold resume-shortcut-link" to={`/surah/${lastSurah.number}?a=${last.ayah}`}>
+                  <span>{t('home.resumeBtn')}</span>
+                  <Arrow dir="forward" size={15} />
+                </Link>
+                <Link className="btn resume-shortcut-page" to={`/page/${lastPage || 1}`}>
+                  <Icon name="bookOpen" size={15} />
+                  <span>{t('home.pageByPage')}</span>
+                </Link>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {error && <div className="empty">{t('search.loadError', { error })}</div>}
       {(!quran || !quranReady) && !error && (
@@ -494,6 +579,7 @@ export default function Search() {
               key={`${h.surah}:${h.ayah}:${h.transSlug ?? ''}`}
               to={`/surah/${h.surah}?a=${h.ayah}${suffix}`}
               className="hit-card"
+              onClick={() => rememberSearch(query)}
             >
               <span className="hit-ref">
                 {surahName(h.surah)} — {t('home.ayahOf', { n: ar(h.ayah) })}

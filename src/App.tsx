@@ -2,12 +2,14 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import { Suspense, lazy, useEffect } from 'react'
 import Home from './pages/Home'
 import { BrandMark } from './components/Ornaments'
+import { Icon, type IconName } from './components/Icon'
 import { LanguageMenu } from './components/LanguageMenu'
 import { OptionsMenu } from './components/OptionsMenu'
 import { ToastHost, tt } from './components/Toast'
 import { ARABIC_TAFSIRS } from './lib/tafsirs'
 import { getLastPage, getPrayerPrefs, todayKey } from './lib/store'
 import { claimPrayerNotice, prayerNoticeKey, showPrayerNotification } from './lib/prayerNotice'
+import { toggleTheme, useTheme } from './lib/theme'
 import { I18nProvider, useI18n } from './i18n/core'
 import './styles.css'
 
@@ -84,8 +86,55 @@ function PrayerNotifier() {
   return null
 }
 
-function Header() {
+function MenuLink({
+  to,
+  icon,
+  label,
+  title,
+  active,
+  close,
+}: {
+  to: string
+  icon: IconName
+  label: string
+  title?: string
+  active?: boolean
+  close: () => void
+}) {
+  return (
+    <Link
+      className={`btn ghost menu-item${active ? ' active' : ''}`}
+      to={to}
+      title={title ?? label}
+      onClick={close}
+      aria-current={active ? 'page' : undefined}
+    >
+      <Icon name={icon} size={16} />
+      <span>{label}</span>
+    </Link>
+  )
+}
+
+function MenuThemeItem({ close }: { close: () => void }) {
   const { t } = useI18n()
+  const theme = useTheme()
+  return (
+    <button
+      className="btn ghost menu-item"
+      onClick={() => {
+        toggleTheme()
+        close()
+      }}
+    >
+      <Icon name={theme === 'paper' ? 'moon' : 'sun'} size={16} />
+      <span>{t(theme === 'paper' ? 'app.themeToNight' : 'app.themeToPaper')}</span>
+    </button>
+  )
+}
+
+function Header({ pathname }: { pathname: string }) {
+  const { t } = useI18n()
+  const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`))
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -103,46 +152,80 @@ function Header() {
           <OptionsMenu label={t('app.menu')}>
             {(close) => (
               <>
-                <Link className="btn ghost menu-item" to="/search" title={t('app.searchTitle')} onClick={close}>
-                  {t('app.search')}
-                </Link>
-                <Link
-                  className="btn ghost menu-item"
+                <div className="menu-sep labeled">
+                  <span>{t('app.menuRead')}</span>
+                </div>
+                <MenuLink
+                  to="/search"
+                  icon="search"
+                  label={t('app.search')}
+                  title={t('app.searchTitle')}
+                  active={isActive('/search')}
+                  close={close}
+                />
+                <MenuLink
                   to={`/page/${getLastPage() || 1}`}
+                  icon="bookOpen"
+                  label={t('app.mushaf')}
                   title={t('app.mushafTitle')}
-                  onClick={close}
-                >
-                  {t('app.mushaf')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/juz" title={t('app.juzIndexTitle')} onClick={close}>
-                  {t('app.juzIndex')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/" onClick={close}>
-                  {t('app.index')}
-                </Link>
-                <div className="menu-sep" role="separator" />
-                <Link className="btn ghost menu-item" to="/prayer" onClick={close}>
-                  {t('app.prayer')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/wird" onClick={close}>
-                  {t('app.wird')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/adhkar" onClick={close}>
-                  {t('app.adhkar')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/notes" onClick={close}>
-                  {t('app.notes')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/bookmarks" title={t('app.bookmarksTitle')} onClick={close}>
-                  {t('app.bookmarks')}
-                </Link>
-                <Link className="btn ghost menu-item" to="/storage" onClick={close}>
-                  {t('app.storage')}
-                </Link>
-                <div className="menu-sep" role="separator" />
-                <Link className="btn ghost menu-item" to="/sources" onClick={close} title={t('app.sourcesDocTitle')}>
-                  {t('app.sources')}
-                </Link>
+                  active={isActive('/page')}
+                  close={close}
+                />
+                <MenuLink
+                  to="/juz"
+                  icon="layers"
+                  label={t('app.juzIndex')}
+                  title={t('app.juzIndexTitle')}
+                  active={isActive('/juz')}
+                  close={close}
+                />
+                <MenuLink to="/" icon="home" label={t('app.index')} active={isActive('/')} close={close} />
+                <div className="menu-sep labeled">
+                  <span>{t('app.menuTools')}</span>
+                </div>
+                <MenuLink
+                  to="/prayer"
+                  icon="mosque"
+                  label={t('app.prayer')}
+                  active={isActive('/prayer')}
+                  close={close}
+                />
+                <MenuLink to="/wird" icon="calendar" label={t('app.wird')} active={isActive('/wird')} close={close} />
+                <MenuLink
+                  to="/adhkar"
+                  icon="beads"
+                  label={t('app.adhkar')}
+                  active={isActive('/adhkar')}
+                  close={close}
+                />
+                <MenuLink to="/notes" icon="note" label={t('app.notes')} active={isActive('/notes')} close={close} />
+                <MenuLink
+                  to="/bookmarks"
+                  icon="bookmark"
+                  label={t('app.bookmarks')}
+                  title={t('app.bookmarksTitle')}
+                  active={isActive('/bookmarks')}
+                  close={close}
+                />
+                <MenuLink
+                  to="/storage"
+                  icon="storage"
+                  label={t('app.storage')}
+                  active={isActive('/storage')}
+                  close={close}
+                />
+                <div className="menu-sep labeled">
+                  <span>{t('app.menuAbout')}</span>
+                </div>
+                <MenuLink
+                  to="/sources"
+                  icon="scales"
+                  label={t('app.sources')}
+                  title={t('app.sourcesDocTitle')}
+                  active={isActive('/sources')}
+                  close={close}
+                />
+                <MenuThemeItem close={close} />
               </>
             )}
           </OptionsMenu>
@@ -183,37 +266,48 @@ function Footer() {
   )
 }
 
+function AppShell() {
+  const { pathname } = useLocation()
+  // صفحات القراءة لها رأس سياقي واحد خاص بها (بدل رأسين متتاليين)
+  const reading = pathname.startsWith('/surah/') || pathname.startsWith('/page/')
+  return (
+    <>
+      <div className="bg-decor" aria-hidden="true" />
+      <div className="app">
+        {!reading && <Header pathname={pathname} />}
+        <main>
+          <ScrollToTop />
+          <Suspense fallback={<PageLoading />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/surah/:n" element={<Reader />} />
+              <Route path="/page/:n" element={<PageView />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/wird" element={<Wird />} />
+              <Route path="/adhkar" element={<Adhkar />} />
+              <Route path="/notes" element={<Notes />} />
+              <Route path="/bookmarks" element={<Bookmarks />} />
+              <Route path="/juz" element={<Juz />} />
+              <Route path="/sources" element={<Sources />} />
+              <Route path="/storage" element={<Storage />} />
+              <Route path="/prayer" element={<Prayer />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </Suspense>
+        </main>
+        <Footer />
+        <ToastHost />
+        <PrayerNotifier />
+      </div>
+    </>
+  )
+}
+
 export default function App() {
   return (
     <I18nProvider>
       <BrowserRouter basename={basename}>
-        <div className="bg-decor" aria-hidden="true" />
-        <div className="app">
-          <Header />
-          <main>
-            <ScrollToTop />
-            <Suspense fallback={<PageLoading />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/surah/:n" element={<Reader />} />
-                <Route path="/page/:n" element={<PageView />} />
-                <Route path="/search" element={<Search />} />
-                <Route path="/wird" element={<Wird />} />
-                <Route path="/adhkar" element={<Adhkar />} />
-                <Route path="/notes" element={<Notes />} />
-                <Route path="/bookmarks" element={<Bookmarks />} />
-                <Route path="/juz" element={<Juz />} />
-                <Route path="/sources" element={<Sources />} />
-                <Route path="/storage" element={<Storage />} />
-                <Route path="/prayer" element={<Prayer />} />
-                <Route path="*" element={<Home />} />
-              </Routes>
-            </Suspense>
-          </main>
-          <Footer />
-          <ToastHost />
-          <PrayerNotifier />
-        </div>
+        <AppShell />
       </BrowserRouter>
     </I18nProvider>
   )

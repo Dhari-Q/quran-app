@@ -5,6 +5,7 @@ import { getAdhkarProgress, setAdhkarProgress } from '../lib/store'
 import { ar } from '../lib/format'
 import { useI18n } from '../i18n/core'
 import { toast } from '../components/Toast'
+import { Arrow } from '../components/Icon'
 import type { DictKey } from '../i18n/dict'
 
 const CAT_KEYS: Record<AdhkarCategory, DictKey> = {
@@ -56,7 +57,8 @@ export default function Adhkar() {
     <div className="container feature-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 

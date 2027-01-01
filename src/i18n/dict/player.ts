@@ -58,7 +58,7 @@ export const AR_player = {
   'tafsir.groupArabic': 'التفاسير العربية',
   'tafsir.groupTranslated': 'ترجمات التفاسير',
   'tafsir.cmpTitle': 'مقارنة تفسيرين جنباً إلى جنب',
-  'tafsir.cmpToggle': '⚖️ مقارنة',
+  'tafsir.cmpToggle': 'مقارنة',
   'tafsir.selectSecond': 'اختيار التفسير الثاني',
   'tafsir.with': 'مع',
   'tafsir.ayahLabel': '{surah} — الآية {n}',
@@ -68,14 +68,19 @@ export const AR_player = {
   'tafsir.pickAyah': 'اختر آية من المصحف لعرض تفسيرها',
   'tafsir.loading': 'جارٍ تحميل {name}…',
   'tafsir.loadingShort': 'جارٍ تحميل…',
-  'tafsir.prevAyah': '→ الآية السابقة',
-  'tafsir.nextAyah': 'الآية التالية →',
+  'tafsir.prevAyah': 'الآية السابقة',
+  'tafsir.nextAyah': 'الآية التالية',
 
   // card — بطاقة السورة
   'card.ayahCount': '{n} آية',
   'card.meccan': 'مكية',
   'card.medinan': 'مدنية',
   'card.surahNumber': 'سورة {n}',
+  'tafsir.showAyah': 'عرض نص الآية كاملاً',
+  'tafsir.hideAyah': 'طي نص الآية',
+  'tafsir.actionsLabel': 'إجراءات الآية',
+  'card.lastRead': 'آخر قراءة',
+  'card.bookmarked': 'محفوظة',
 } as const
 
 export const EN_player: Record<keyof typeof AR_player, string> = {
@@ -137,7 +142,7 @@ export const EN_player: Record<keyof typeof AR_player, string> = {
   'tafsir.groupArabic': 'Arabic tafsirs',
   'tafsir.groupTranslated': 'Translated tafsirs',
   'tafsir.cmpTitle': 'Compare two tafsirs side by side',
-  'tafsir.cmpToggle': '⚖️ Compare',
+  'tafsir.cmpToggle': 'Compare',
   'tafsir.selectSecond': 'Choose second tafsir',
   'tafsir.with': 'With',
   'tafsir.ayahLabel': '{surah} — ayah {n}',
@@ -147,12 +152,17 @@ export const EN_player: Record<keyof typeof AR_player, string> = {
   'tafsir.pickAyah': 'Choose an ayah from the mushaf to view its tafsir',
   'tafsir.loading': 'Loading {name}…',
   'tafsir.loadingShort': 'Loading…',
-  'tafsir.prevAyah': '← Previous ayah',
-  'tafsir.nextAyah': 'Next ayah →',
+  'tafsir.prevAyah': 'Previous ayah',
+  'tafsir.nextAyah': 'Next ayah',
 
   // card — surah card
   'card.ayahCount': '{n} ayahs',
   'card.meccan': 'Meccan',
   'card.medinan': 'Medinan',
   'card.surahNumber': 'Surah {n}',
+  'tafsir.showAyah': 'Show full ayah text',
+  'tafsir.hideAyah': 'Collapse ayah text',
+  'tafsir.actionsLabel': 'Ayah actions',
+  'card.lastRead': 'Last read',
+  'card.bookmarked': 'Bookmarked',
 }

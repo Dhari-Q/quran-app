@@ -1,6 +1,6 @@
 /** نصوص صفحة حقوق المصادر */
 export const AR_sources = {
-  'sources.title': '⚖️ حقوق المصادر',
+  'sources.title': 'حقوق المصادر',
   'sources.sub': 'من أين تأتي نصوص القرآن والتفاسير والترجمات والتلاوات — وحقوق كل جهة وأصحابها.',
   'sources.privacyTitle': 'خصوصيتك محفوظة',
   'sources.privacyText':
@@ -50,7 +50,7 @@ export const AR_sources = {
 } as const
 
 export const EN_sources: Record<keyof typeof AR_sources, string> = {
-  'sources.title': '⚖️ Sources & rights',
+  'sources.title': 'Sources & rights',
   'sources.sub': 'Where the Quran text, tafsirs, translations and recitations come from — and each party’s rights.',
   'sources.privacyTitle': 'Your privacy is preserved',
   'sources.privacyText':

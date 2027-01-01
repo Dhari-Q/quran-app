@@ -34,6 +34,18 @@
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>المصحف الشريف</title>
+    <script>
+      // تطبيق المظهر المحفوظ قبل أول رسم لتجنّب الوميض
+      try {
+        var p = JSON.parse(localStorage.getItem('quran.prefs.v1') || '{}')
+        if (p.theme === 'paper') {
+          document.documentElement.dataset.theme = 'paper'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f4ecd8')
+        } else {
+          document.documentElement.dataset.theme = 'night'
+        }
+      } catch (e) {}
+    </script>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/amiri-quran-400.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/plex-arabic-400.woff2" crossorigin />
   </head>

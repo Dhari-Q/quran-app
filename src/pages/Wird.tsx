@@ -5,6 +5,7 @@ import { getLastPage, getWird, setWirdPlan } from '../lib/store'
 import { TOTAL_PAGES, last7Days, summarizeWird } from '../lib/wird'
 import { useI18n } from '../i18n/core'
 import { toast } from '../components/Toast'
+import { Arrow } from '../components/Icon'
 import type { DictKey } from '../i18n/dict'
 import type { WirdData } from '../types'
 
@@ -47,7 +48,8 @@ export default function Wird() {
     <div className="container feature-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 

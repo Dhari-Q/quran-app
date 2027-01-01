@@ -5,6 +5,7 @@ import { getBookmarks, removeBookmark } from '../lib/store'
 import { ar, normalizeForSearch } from '../lib/format'
 import { useI18n } from '../i18n/core'
 import { toast } from '../components/Toast'
+import { Arrow, Icon } from '../components/Icon'
 import type { Bookmark, QuranData, SurahMeta } from '../types'
 
 export default function Bookmarks() {
@@ -57,7 +58,8 @@ export default function Bookmarks() {
     <div className="container feature-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 
@@ -67,22 +69,21 @@ export default function Bookmarks() {
       </header>
 
       <div className="search-wrap notes-search">
-        <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-          <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('bookmarks.searchPlaceholder')}
-          aria-label={t('bookmarks.searchAria')}
-        />
-        {query && (
-          <button className="search-clear" onClick={() => setQuery('')} aria-label={t('search.clearAria')}>
-            ✕
-          </button>
-        )}
+        <div className="search-field">
+          <Icon name="search" size={18} className="search-icon" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('bookmarks.searchPlaceholder')}
+            aria-label={t('bookmarks.searchAria')}
+          />
+          {query && (
+            <button className="search-clear" onClick={() => setQuery('')} aria-label={t('search.clearAria')}>
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="notes-bar">

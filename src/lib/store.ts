@@ -8,6 +8,7 @@ const NOTES_KEY = 'quran.notes.v1'
 const WIRD_KEY = 'quran.wird.v1'
 const PRAYER_KEY = 'quran.prayer.v1'
 const ADHKAR_KEY = 'quran.adhkar.v1'
+const RECENT_SEARCH_KEY = 'quran.recentSearch.v1'
 
 const DEFAULT_PREFS: Prefs = {
   tafsir: 'muyassar',
@@ -16,6 +17,7 @@ const DEFAULT_PREFS: Prefs = {
   repeat: 1,
   rate: 1,
   translation: '',
+  theme: 'night',
 }
 const DEFAULT_PRAYER: PrayerPrefs = {
   method: 'UmmAlQura',
@@ -230,4 +232,37 @@ export function getAdhkarProgress(): Record<string, number> {
 
 export function setAdhkarProgress(counts: Record<string, number>) {
   write(ADHKAR_KEY, { date: todayKey(), counts })
+}
+
+/* --------------------------- آخر عمليات البحث --------------------------- */
+
+/** الحد الأقصى لعمليات البحث المحفوظة محلياً */
+export const RECENT_SEARCH_LIMIT = 8
+
+export function getRecentSearches(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCH_KEY)
+    const v = raw ? (JSON.parse(raw) as unknown) : null
+    if (!Array.isArray(v)) return []
+    return v.filter((x): x is string => typeof x === 'string' && x.trim().length >= 2).slice(0, RECENT_SEARCH_LIMIT)
+  } catch {
+    return []
+  }
+}
+
+export function addRecentSearch(query: string): string[] {
+  const q = query.trim()
+  if (q.length < 2) return getRecentSearches()
+  const next = [q, ...getRecentSearches().filter((x) => x !== q)].slice(0, RECENT_SEARCH_LIMIT)
+  write(RECENT_SEARCH_KEY, next)
+  return next
+}
+
+export function clearRecentSearches(): string[] {
+  try {
+    localStorage.removeItem(RECENT_SEARCH_KEY)
+  } catch {
+    /* تجاهل */
+  }
+  return []
 }

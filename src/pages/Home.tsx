@@ -4,6 +4,7 @@ import { loadSurahs } from '../lib/data'
 import type { SurahMeta } from '../types'
 import { SurahCard } from '../components/SurahCard'
 import { Corner, Divider } from '../components/Ornaments'
+import { Arrow, Icon } from '../components/Icon'
 import { ar, normalizeForSearch, surahSearchText } from '../lib/format'
 import { getLastRead, getBookmarks, getLastPage, getWird } from '../lib/store'
 import { summarizeWird } from '../lib/wird'
@@ -82,10 +83,12 @@ export default function Home() {
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Link className="btn gold" to={`/surah/${lastSurah.number}?a=${last!.ayah}`}>
-                {t('home.resumeBtn')}
+                <span>{t('home.resumeBtn')}</span>
+                <Arrow dir="forward" size={15} />
               </Link>
               <Link className="btn" to={`/page/${getLastPage() || 1}`}>
-                {t('home.pageByPage')}
+                <Icon name="bookOpen" size={15} />
+                <span>{t('home.pageByPage')}</span>
               </Link>
             </div>
           </div>
@@ -99,14 +102,17 @@ export default function Home() {
               </div>
             </div>
             <Link className="btn gold" to={`/surah/${lastBookmark.number}?a=${bookmarks[0].ayah}`}>
-              {t('home.openBtn')}
+              <span>{t('home.openBtn')}</span>
+              <Arrow dir="forward" size={15} />
             </Link>
           </div>
         )}
 
         <div className="wird-home">
           <div className="wird-home-info">
-            <div className="label">📅 {t('wird.homeTitle')}</div>
+            <div className="label">
+              <Icon name="calendar" size={15} /> {t('wird.homeTitle')}
+            </div>
             <div className="value">
               {t('wird.homeLine', {
                 read: ar(wird.todayRead),
@@ -137,19 +143,20 @@ export default function Home() {
       <Divider />
 
       <div className="search-wrap">
-        <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-          <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('home.searchPlaceholder')}
-          aria-label={t('home.searchAria')}
-        />
+        <div className="search-field">
+          <Icon name="search" size={18} className="search-icon" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('home.searchPlaceholder')}
+            aria-label={t('home.searchAria')}
+          />
+        </div>
         <Link className="search-deep" to="/search" title={t('home.searchDeepTitle')}>
-          {t('home.searchDeepLabel')}
+          <Icon name="search" size={14} />
+          <span>{t('home.searchDeepLabel')}</span>
+          <Arrow dir="forward" size={14} />
         </Link>
       </div>
 
@@ -180,7 +187,12 @@ export default function Home() {
 
       <div className="surah-grid">
         {filtered.map((s) => (
-          <SurahCard key={s.number} s={s} />
+          <SurahCard
+            key={s.number}
+            s={s}
+            lastRead={last && last.surah === s.number ? last.ayah : null}
+            bookmarked={bookmarks.find((b) => b.surah === s.number)?.ayah ?? null}
+          />
         ))}
       </div>
 
@@ -197,10 +209,14 @@ export default function Home() {
           <p>{t('home.devBody')}</p>
           <div className="dev-invite-actions">
             <a className="btn gold" href="https://github.com/dhariq/quran-app" target="_blank" rel="noreferrer">
-              {t('home.contributeBtn')}
+              <Icon name="code" size={15} />
+              <span>{t('home.contributeBtn')}</span>
+              <Icon name="external" size={14} />
             </a>
             <a className="btn" href="https://github.com/dhariq/quran-app/issues" target="_blank" rel="noreferrer">
-              {t('home.suggestBtn')}
+              <Icon name="info" size={15} />
+              <span>{t('home.suggestBtn')}</span>
+              <Icon name="external" size={14} />
             </a>
           </div>
         </div>

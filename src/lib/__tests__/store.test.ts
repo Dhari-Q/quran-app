@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   BOOKMARK_LIMIT,
+  RECENT_SEARCH_LIMIT,
+  addRecentSearch,
+  clearRecentSearches,
   deleteNote,
   getAdhkarProgress,
   getBookmarks,
@@ -8,6 +11,7 @@ import {
   getNotes,
   getPrayerPrefs,
   getPrefs,
+  getRecentSearches,
   getWird,
   logWirdPage,
   removeBookmark,
@@ -25,9 +29,16 @@ beforeEach(() => {
 })
 
 describe('prefs', () => {
-  it('returns sensible defaults including no translation', () => {
+  it('returns sensible defaults including no translation and the night theme', () => {
     const p = getPrefs()
-    expect(p).toMatchObject({ tafsir: 'muyassar', reciter: 'ar.alafasy', repeat: 1, rate: 1, translation: '' })
+    expect(p).toMatchObject({
+      tafsir: 'muyassar',
+      reciter: 'ar.alafasy',
+      repeat: 1,
+      rate: 1,
+      translation: '',
+      theme: 'night',
+    })
   })
 
   it('merges partial updates and persists them', () => {
@@ -128,6 +139,34 @@ describe('prayer prefs', () => {
     setPrayerPrefs({ lat: 21.42, lng: 39.82 })
     setPrayerPrefs({ notify: true })
     expect(getPrayerPrefs()).toMatchObject({ method: 'UmmAlQura', lat: 21.42, lng: 39.82, notify: true })
+  })
+})
+
+describe('recent searches', () => {
+  it('stores trimmed unique queries, newest first, ignoring short input', () => {
+    expect(getRecentSearches()).toEqual([])
+    expect(addRecentSearch('  ق  ')).toEqual([])
+    addRecentSearch('  الرحمن  ')
+    addRecentSearch('الكهف')
+    addRecentSearch('الرحمن')
+    expect(getRecentSearches()).toEqual(['الرحمن', 'الكهف'])
+  })
+
+  it('caps the history at RECENT_SEARCH_LIMIT and clears it', () => {
+    for (let i = 1; i <= RECENT_SEARCH_LIMIT + 3; i++) addRecentSearch(`بحث ${i}`)
+    const list = getRecentSearches()
+    expect(list).toHaveLength(RECENT_SEARCH_LIMIT)
+    expect(list[0]).toBe(`بحث ${RECENT_SEARCH_LIMIT + 3}`)
+    expect(list).not.toContain('بحث 1')
+    expect(clearRecentSearches()).toEqual([])
+    expect(getRecentSearches()).toEqual([])
+  })
+
+  it('survives corrupted storage', () => {
+    localStorage.setItem('quran.recentSearch.v1', 'not-json')
+    expect(getRecentSearches()).toEqual([])
+    localStorage.setItem('quran.recentSearch.v1', JSON.stringify(['ok', 3, '', 'x', '  صبر  ']))
+    expect(getRecentSearches()).toEqual(['ok', '  صبر  '])
   })
 })
 

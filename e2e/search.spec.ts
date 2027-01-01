@@ -139,4 +139,34 @@ test.describe('search', () => {
     await expect(page.locator('.empty')).toBeVisible()
     await expect(page.locator('.hit-card')).toHaveCount(0)
   })
+
+  test('shows recent searches and a resume shortcut in the empty state', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('quran.recentSearch.v1', JSON.stringify(['الرحمن', 'الكهف']))
+      localStorage.setItem('quran.last.v1', JSON.stringify({ surah: 2, ayah: 255 }))
+      localStorage.setItem('quran.page.v1', '42')
+    })
+    await page.goto('search')
+    await expect(page.locator('.search-field .search-icon')).toBeVisible()
+    const recent = page.locator('.recent-searches')
+    await expect(recent).toBeVisible()
+    await expect(recent.locator('.recent-chip')).toHaveCount(2)
+
+    await recent.locator('.recent-chip').first().click()
+    const input = page.locator('.search-wrap input[type="search"]')
+    await expect(input).toHaveValue('الرحمن')
+    await expect(page.locator('.hit-card').first()).toBeVisible()
+    await page.locator('.search-clear').click()
+    await expect(input).toHaveValue('')
+
+    const resume = page.locator('.resume-shortcut')
+    await expect(resume).toBeVisible()
+    await expect(resume.locator('.resume-shortcut-link')).toHaveAttribute('href', /\/surah\/2\?a=255$/)
+    await expect(resume.locator('.resume-shortcut-info')).toContainText('٢٥٥')
+    await expect(resume.locator('.resume-shortcut-page')).toHaveAttribute('href', /\/page\/42$/)
+
+    await recent.locator('.recent-clear').click()
+    await expect(page.locator('.recent-searches')).toHaveCount(0)
+    await expect(page.locator('.resume-shortcut')).toBeVisible()
+  })
 })

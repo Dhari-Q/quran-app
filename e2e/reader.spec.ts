@@ -46,13 +46,61 @@ test.describe('surah reader', () => {
     expect(stored.tafsir).toBe('mukhtasar-en')
   })
 
-  test('deep link with ?a=2&tafsir=1 selects the ayah and opens tafsir', async ({ page }) => {
+  test('deep link with ?a=2&tafsir=1 selects the ayah, opens tafsir and collapses long ayah text', async ({ page }) => {
     await page.goto('surah/2?a=255&tafsir=1')
     await expect(page.locator('.ayah[data-ayah="255"]')).toHaveClass(/active/)
     const panel = page.locator('.tafsir-panel')
     await expect(panel).toHaveClass(/open/)
-    await expect(panel.locator('.tafsir-ayah-ref')).toContainText('٢٥٥')
+    const ref = panel.locator('.tafsir-ayah-ref')
+    await expect(ref).toContainText('٢٥٥')
+    await expect(ref).toHaveClass(/has-toggle/)
+    await expect(ref).not.toHaveClass(/expanded/)
+    const toggle = ref.locator('.tafsir-ayah-toggle')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
+    await expect(ref).toHaveClass(/expanded/)
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(panel.locator('.tafsir-text')).not.toBeEmpty({ timeout: 30_000 })
+
+    // ayah actions live inside the tafsir panel, not in a separate page row
+    const actions = panel.locator('.tafsir-actions')
+    await expect(actions.locator('button')).toHaveCount(6)
+    await expect(page.locator('.sel-actions')).toHaveCount(1)
+
+    // moving to another ayah collapses the reference again
+    await panel.locator('.tafsir-foot .btn').nth(1).click()
+    await expect(ref).toContainText('٢٥٦')
+    await expect(ref).not.toHaveClass(/expanded/)
+  })
+
+  test('reading header is contextual with progress, juz and surah navigation; focus mode hides it on scroll down', async ({
+    page,
+  }) => {
+    await page.goto('surah/2?a=255')
+    await expect(page.locator('.topbar')).toHaveCount(0)
+    const head = page.locator('.reader-head')
+    await expect(head).toBeVisible()
+    await expect(head.locator('.reader-title')).toContainText('البَقَرَةِ')
+    await expect(head.locator('.reader-juz')).toContainText('الجزء')
+    await expect(page.locator('.read-progress')).toHaveAttribute('aria-valuenow', '89')
+    const navLinks = head.locator('.reader-surah-nav a')
+    await expect(navLinks).toHaveCount(2)
+    await expect(navLinks.first()).toHaveAttribute('href', /\/surah\/1$/)
+    await expect(navLinks.nth(1)).toHaveAttribute('href', /\/surah\/3$/)
+
+    // LTR direction flips the header arrows
+    await page.evaluate(() => localStorage.setItem('quran.lang.v1', 'en'))
+    await page.goto('surah/2')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(head.locator('.reader-surah-nav .dir-arrow path').first()).toHaveAttribute('d', 'M19 12H5')
+    await expect(head.locator('.reader-surah-nav .dir-arrow path').nth(2)).toHaveAttribute('d', 'M5 12h14')
+    await expect(page.locator('.topbar')).toHaveCount(0)
+
+    // focus mode: scrolling down hides the header, scrolling up brings it back
+    await page.evaluate(() => window.scrollTo(0, 900))
+    await expect(page.locator('html')).toHaveClass(/topbar-hidden/)
+    await page.evaluate(() => window.scrollTo(0, 300))
+    await expect(page.locator('html')).not.toHaveClass(/topbar-hidden/)
   })
 
   test('tafsir panel arrow keys follow UI direction (RTL and LTR)', async ({ page }) => {
@@ -140,7 +188,7 @@ test.describe('surah reader', () => {
   })
 
   test('adds a note to an ayah and finds it on the notes page with search', async ({ page }) => {
-    await page.goto('surah/112?a=1')
+    await page.goto('surah/112?a=1&tafsir=1')
     await expect(page.locator('.ayah[data-ayah="1"]')).toHaveClass(/active/)
     const addNote = page.locator('button[title^="ملاحظة على الآية"]')
     await addNote.click()

@@ -46,14 +46,14 @@ test.describe('ayah image card', () => {
     await page.addInitScript(() => {
       localStorage.setItem('quran.prefs.v1', JSON.stringify({ translation: 'ru-kuliev' }))
     })
-    await page.goto('surah/1?a=1')
+    await page.goto('surah/1?a=1&tafsir=1')
     const trans = page.locator('.ayah.active .ayah-trans')
     await expect(trans).toBeVisible()
     await expect(trans).toContainText('Во имя Аллаха')
 
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 30_000 }),
-      page.getByRole('button', { name: '🖼️ صورة' }).click(),
+      page.locator('.tafsir-actions').getByRole('button', { name: 'صورة', exact: true }).click(),
     ])
     expect(download.suggestedFilename()).toBe('ayah-1-1.png')
     const path = await download.path()
@@ -75,6 +75,8 @@ test.describe('bookmarks page', () => {
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quran.bookmarks.v1') ?? '[]'))
     expect(stored[0]).toMatchObject({ surah: 2, ayah: 255 })
 
+    await page.locator('.reader-head .reader-back').click()
+    await expect(page).toHaveURL(/\/quran-app\/?$/)
     await page.locator('.topbar .menu-btn').click()
     await page
       .locator('.topbar .menu-pop')

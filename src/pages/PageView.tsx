@@ -7,12 +7,24 @@ import { AyahMedallion, Corner } from '../components/Ornaments'
 import { TafsirPanel } from '../components/TafsirPanel'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { OptionsMenu } from '../components/OptionsMenu'
+import { LanguageMenu } from '../components/LanguageMenu'
+import { Arrow, Icon } from '../components/Icon'
 import { copyAyah, shareAyah, toast } from '../components/Toast'
 import { shareAyahCard } from '../lib/ayahCard'
 import { NoteDialog } from '../components/NoteDialog'
 import { karaokeText, nextHideMode, renderWords, wordToToken, type HideMode } from '../lib/karaoke'
-import { getPrefs, getNotes, logWirdPage, setLastPage, setPrefs } from '../lib/store'
+import {
+  BOOKMARK_LIMIT,
+  getBookmarks,
+  getPrefs,
+  getNotes,
+  logWirdPage,
+  setLastPage,
+  setPrefs,
+  toggleBookmark,
+} from '../lib/store'
 import { TRANSLATIONS, getTranslation } from '../lib/translations'
+import { useFocusMode } from '../lib/focusMode'
 import { useI18n } from '../i18n/core'
 import type { DictKey } from '../i18n/dict'
 
@@ -75,6 +87,9 @@ export default function PageView() {
   /** نافذة تحرير الملاحظة الشخصية */
   const [noteOpen, setNoteOpen] = useState(false)
   const [notes, setNotes] = useState(() => getNotes())
+  const [bookmarks, setBookmarks] = useState(() => getBookmarks())
+
+  useFocusMode(tafsirOpen || noteOpen)
 
   const noteKeys = useMemo(() => new Set(notes.map((n) => `${n.surah}:${n.ayah}`)), [notes])
 
@@ -252,6 +267,14 @@ export default function PageView() {
       ? `${dir === 'rtl' ? surahs[playing.s - 1].name : surahs[playing.s - 1].englishName} — ${ar(playing.a)}`
       : ''
 
+  const isBookmarked = (s: number, a: number) => bookmarks.some((b) => b.surah === s && b.ayah === a)
+
+  const toggleBookmarkAt = (s: number, a: number) => {
+    const replacesOldest = !isBookmarked(s, a) && bookmarks.length >= BOOKMARK_LIMIT
+    setBookmarks(toggleBookmark(s, a))
+    if (replacesOldest) toast(t('bookmarks.limitReached'))
+  }
+
   /* ------------------------------ بناء محتوى الصفحة ------------------------------ */
   const content = useMemo<ReactNode[]>(() => {
     if (!quran || !page) return []
@@ -359,14 +382,18 @@ export default function PageView() {
     <>
       <div className="reader-head">
         <div className="reader-head-inner">
-          <Link className="btn ghost" to="/">
-            ← {t('app.index')}
+          <Link className="btn ghost reader-back" to="/" aria-label={t('app.index')} title={t('app.index')}>
+            <Arrow dir="back" size={16} />
+            <span className="back-label">{t('app.index')}</span>
           </Link>
           <span className="reader-title">
             {t('page.pageN', { n: ar(pageNum) })}
-            <small>{t('page.pageOfTotal', { n: ar(page.juz) })}</small>
+            <small>
+              <span className="reader-juz">{t('page.pageOfTotal', { n: ar(page.juz) })}</span>
+            </small>
           </span>
           <span className="spacer" />
+          <LanguageMenu />
           <OptionsMenu label={t('app.menu')}>
             {(close) => (
               <>
@@ -391,7 +418,8 @@ export default function PageView() {
                   </button>
                 </form>
                 <Link className="btn ghost menu-item" to="/juz" title={t('app.juzIndexTitle')} onClick={close}>
-                  {t('app.juzIndex')}
+                  <Icon name="layers" size={16} />
+                  <span>{t('app.juzIndex')}</span>
                 </Link>
                 <div className="font-ctrl menu-font" role="group" aria-label={t('reader.fontGroupLabel')}>
                   <button
@@ -399,7 +427,7 @@ export default function PageView() {
                     aria-label={t('reader.fontSmaller')}
                     title={t('reader.fontSmaller')}
                   >
-                    {t('reader.fontMinus')}
+                    <Icon name="minus" size={15} />
                   </button>
                   <span>{t('reader.fontLabel')}</span>
                   <button
@@ -407,7 +435,7 @@ export default function PageView() {
                     aria-label={t('reader.fontLarger')}
                     title={t('reader.fontLarger')}
                   >
-                    +
+                    <Icon name="plus" size={15} />
                   </button>
                 </div>
                 <button
@@ -418,7 +446,8 @@ export default function PageView() {
                   }}
                   title={t('page.reciteFromHere')}
                 >
-                  {t('reader.recite')}
+                  <Icon name="headphones" size={16} />
+                  <span>{t('reader.recite')}</span>
                 </button>
                 <button
                   className={`btn ghost menu-item ${hideWords > 0 ? 'gold' : ''}`}
@@ -428,7 +457,8 @@ export default function PageView() {
                   }}
                   title={t('reader.hideWordsTitle')}
                 >
-                  {t('reader.hideWordsState', { state: t(HIDE_KEYS[hideWords]) })}
+                  <Icon name="eyeOff" size={16} />
+                  <span>{t('reader.hideWordsState', { state: t(HIDE_KEYS[hideWords]) })}</span>
                 </button>
                 <label className="menu-field">
                   <span>{t('reader.translationLabel')}</span>
@@ -454,18 +484,41 @@ export default function PageView() {
                   title={t('page.viewSurahByAyahs', { name: firstSurah.name })}
                   onClick={close}
                 >
-                  {t('page.byAyahs')}
+                  <Icon name="bookOpen" size={16} />
+                  <span>{t('page.byAyahs')}</span>
                 </Link>
               </>
             )}
           </OptionsMenu>
         </div>
+        <div
+          className="read-progress"
+          role="progressbar"
+          aria-label={t('page.pageN', { n: ar(pageNum) })}
+          aria-valuemin={1}
+          aria-valuemax={MAX_PAGE}
+          aria-valuenow={pageNum}
+        >
+          <i style={{ width: `${Math.round((pageNum / MAX_PAGE) * 100)}%` }} />
+        </div>
       </div>
 
       <div className="container">
-        {hideWords > 0 && <div className="hide-hint">🙈 {t('reader.hideWordsHint')}</div>}
-        {transDef && transState === 'loading' && <div className="hide-hint">⏳ {t('reader.translationLoading')}</div>}
-        {transDef && transState === 'error' && <div className="hide-hint">⚠️ {t('reader.translationError')}</div>}
+        {hideWords > 0 && (
+          <div className="hide-hint">
+            <Icon name="eyeOff" size={15} /> {t('reader.hideWordsHint')}
+          </div>
+        )}
+        {transDef && transState === 'loading' && (
+          <div className="hide-hint">
+            <Icon name="loader" size={15} className="spin" /> {t('reader.translationLoading')}
+          </div>
+        )}
+        {transDef && transState === 'error' && (
+          <div className="hide-hint">
+            <Icon name="warning" size={15} /> {t('reader.translationError')}
+          </div>
+        )}
         <div
           className="page-sheet"
           style={{ fontSize: `${fontSize}rem` }}
@@ -515,72 +568,15 @@ export default function PageView() {
 
         <nav className="page-nav" aria-label={t('page.navLabel')}>
           <button className="btn" onClick={() => go(-1)} disabled={pageNum <= 1}>
-            {t('page.prev')}
+            <Arrow dir="back" size={15} />
+            <span>{t('page.prev')}</span>
           </button>
           <div className="page-nav-hint">{t('page.navHint')}</div>
           <button className="btn gold" onClick={() => go(1)} disabled={pageNum >= MAX_PAGE}>
-            {t('page.next')}
+            <span>{t('page.next')}</span>
+            <Arrow dir="forward" size={15} />
           </button>
         </nav>
-
-        {sel && selSurah && (
-          <div className="sel-actions">
-            <button className="btn gold" onClick={() => setTafsirOpen(true)}>
-              {t('reader.openTafsirFor', { n: ar(sel.a) })}
-            </button>
-            <button className="btn" onClick={() => playFrom(sel.s, sel.a)}>
-              {t('reader.playAyah', { n: ar(sel.a) })}
-            </button>
-            <button
-              className="btn"
-              onClick={() => copyAyah(selSurah.number, selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
-              title={t('reader.copyTitle')}
-            >
-              {t('reader.copyAyah')}
-            </button>
-            <button
-              className="btn"
-              onClick={() => shareAyah(selSurah.number, selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text)}
-              title={t('reader.shareTitle')}
-            >
-              {t('reader.share')}
-            </button>
-            <button
-              className="btn"
-              onClick={async () => {
-                const trText = showTrans && transData ? transData[String(sel.s)]?.[sel.a - 1] : undefined
-                const res = await shareAyahCard({
-                  surahName: selSurah.name,
-                  surahNumber: selSurah.number,
-                  ayahN: sel.a,
-                  text: selSurah.ayahs[sel.a - 1].text,
-                  translation:
-                    trText && transDef
-                      ? {
-                          text: trText,
-                          dir: transDef.dir,
-                          lang: transDef.code,
-                          label: transDef.label,
-                          author: transDef.author,
-                        }
-                      : null,
-                })
-                if (res === 'downloaded') toast(t('toast.imageDone'))
-                if (res === 'failed') toast(t('toast.imageFailed'))
-              }}
-              title={t('reader.imageTitle')}
-            >
-              {t('reader.image')}
-            </button>
-            <button
-              className={`btn ${sel ? (noteKeys.has(`${sel.s}:${sel.a}`) ? 'gold' : '') : ''}`}
-              onClick={() => setNoteOpen(true)}
-              title={t('reader.noteTitle', { n: ar(sel?.a ?? 1) })}
-            >
-              {sel && noteKeys.has(`${sel.s}:${sel.a}`) ? t('reader.noteHas') : t('reader.noteAdd')}
-            </button>
-          </div>
-        )}
       </div>
 
       <TafsirPanel
@@ -594,6 +590,40 @@ export default function PageView() {
         }}
         onClose={() => setTafsirOpen(false)}
         onNavigate={navigateAyah}
+        actions={
+          sel && selSurah
+            ? {
+                onPlay: () => playFrom(sel.s, sel.a),
+                onCopy: () => copyAyah(selSurah.number, selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text),
+                onShare: () => shareAyah(selSurah.number, selSurah.name, sel.a, selSurah.ayahs[sel.a - 1].text),
+                onImage: async () => {
+                  const trText = showTrans && transData ? transData[String(sel.s)]?.[sel.a - 1] : undefined
+                  const res = await shareAyahCard({
+                    surahName: selSurah.name,
+                    surahNumber: selSurah.number,
+                    ayahN: sel.a,
+                    text: selSurah.ayahs[sel.a - 1].text,
+                    translation:
+                      trText && transDef
+                        ? {
+                            text: trText,
+                            dir: transDef.dir,
+                            lang: transDef.code,
+                            label: transDef.label,
+                            author: transDef.author,
+                          }
+                        : null,
+                  })
+                  if (res === 'downloaded') toast(t('toast.imageDone'))
+                  if (res === 'failed') toast(t('toast.imageFailed'))
+                },
+                onNote: () => setNoteOpen(true),
+                noteHas: noteKeys.has(`${sel.s}:${sel.a}`),
+                isBookmarked: isBookmarked(sel.s, sel.a),
+                onToggleBookmark: () => toggleBookmarkAt(sel.s, sel.a),
+              }
+            : undefined
+        }
       />
 
       <NoteDialog

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/core'
 import { getLocale, LOCALES } from '../i18n/locales'
+import { Icon } from './Icon'
 
 /** قائمة اختيار لغة الواجهة (بدل التبديل الدوري بالضغطات) */
 export function LanguageMenu() {
@@ -35,7 +36,7 @@ export function LanguageMenu() {
         aria-haspopup="menu"
         onClick={() => setOpen((o) => !o)}
       >
-        <span aria-hidden="true">🌐</span>
+        <Icon name="globe" size={16} />
         <span className="lang-label">{current.label}</span>
       </button>
       {open && (
@@ -57,11 +58,7 @@ export function LanguageMenu() {
                 }}
               >
                 <span className="lang-name">{l.label}</span>
-                {active && (
-                  <span className="lang-check" aria-hidden="true">
-                    ✓
-                  </span>
-                )}
+                {active && <Icon name="check" size={14} className="lang-check" />}
               </button>
             )
           })}

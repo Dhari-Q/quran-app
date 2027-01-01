@@ -69,13 +69,13 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
 - **بحث شامل**: في نص القرآن، وفي **١٦ تفسيراً**، وفي كل ترجمة على حدة، ووضع **«جميع الترجمات»** الذي
   يجمع النتائج مع إسناد كل نتيجة إلى ترجمتها — وتجري الفهرسة والبحث في **Web Worker** خلفي فلا تتجمّد الواجهة.
 - **٩ لغات لواجهة التطبيق**: العربية · الإنجليزية · الأردية · الإندونيسية · البنغالية · التركية ·
-  الفرنسية · الإسبانية · الروسية — قواميس **كاملة** (٤٢١ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه
+  الفرنسية · الإسبانية · الروسية — قواميس **كاملة** (٤٣٦ مفتاحاً لكل لغة) تُختار من قائمة منسدلة، مع اتجاه
   RTL/LTR تلقائي. يبقى نص القرآن وأسماء السور والتفاسير وأسماء القراء بالعربية دائماً في كل اللغات، وأي مفتاح
   غير مترجم يعود تلقائياً إلى الإنجليزية ثم العربية.
 - **تلاوة بعشرة قراء** مع **تمييز الكلمات أثناء التلاوة** وانتقال تلقائي للآية التالية:
   مشاري العفاسي · عبد الباسط (مرتل) · محمود خليل الحصري · محمد صديق المنشاوي · عبد الرحمن السديس ·
   أبو بكر الشاطري · ماهر المعيقلي · ياسر الدوسري · سعود الشريم · سعد الغامدي.
-- **تنزيل صوت السورة للعمل دون اتصال** (زر ⬇) — استمع في أي مكان بلا إنترنت، وأدر التنزيلات من صفحة التخزين.
+- **تنزيل صوت السورة للعمل دون اتصال** (زر التنزيل) — استمع في أي مكان بلا إنترنت، وأدر التنزيلات من صفحة التخزين.
 - **ترقيات المشغّل**: سرعات (٠٫٧٥×–٢×)، مؤقّت نوم، تكرار الآية (١/٣/٥/∞)، وتكرار نطاق أ–ب.
 - **أذكار من حصن المسلم بتخريج مختصر مدقّق** (٧٦ ذكراً): الصباح والمساء، الاستيقاظ، النوم، ما بعد الصلاة،
   **وأذكار أخرى** (الطعام، اللباس، الخلاء، البيت والمسجد، السفر، السوق، الوضوء، ليلة القدر، الإفطار، العطاس،
@@ -96,8 +96,15 @@ qibla. No accounts, no ads, no tracking, no backend — fully open source, built
   مع بطاقة **«أصحاب الحقوق والمصادر»** بأسمائهم بخط صغير للعزو والتقدير — وذكر الأسماء لا يُسقط حقوقهم
   ولا يمنح ترخيصاً باستخدام محتواهم.
 - **واجهة مركّزة**: كل الخيارات الثانوية (البحث، حجم الخط، العلامة، التفسير، التلاوة، الانتقال لصفحة)
-  داخل قائمة ☰ واحدة — لا شيء يزاحم نص القرآن.
-- **بطاقة آية للتصميم** (زر 🖼) جاهزة للمشاركة — تُدرج ترجمة الآية الحالية تلقائياً إن كانت الترجمة ظاهرة —
+  داخل قائمة ☰ واحدة بأيقونات خطية وبأقسام معنونة وإبراز الصفحة الحالية — لا شيء يزاحم نص القرآن.
+- **تجربة قراءة مصقولة**: رأس قراءة سياقي واحد (رجوع · اسم السورة والجزء · تنقل بين السور · شريط تقدّم رفيع)
+  مع **وضع تركيز** يُخفي الرأس عند النزول ويعيده عند الصعود، و**مظهر ورقي مريح** بجانب الليلي الفاخر
+  (يُحفظ اختيارك)، وأيقونات SVG موحّدة بدل الرموز التعبيرية، وأهداف لمس ≥44px على الجوال.
+- **بحث أذكى**: حقل بحث موحّد بأيقونة واضحة، وآخر عمليات البحث محفوظة محلياً، واختصار «متابعة القراءة»
+  لآخر آية وآخر صفحة مصحف.
+- **بطاقات السور** تُبرز آخر قراءة والسور المحفوظة بشارة ذهبية، **وإجراءات الآية** (علامة · تلاوة · نسخ ·
+  مشاركة · صورة · ملاحظة) داخل لوحة التفسير مع طيّ نص الآية الطويل وفتحه.
+- **بطاقة آية للتصميم** (زر الصورة) جاهزة للمشاركة — تُدرج ترجمة الآية الحالية تلقائياً إن كانت الترجمة ظاهرة —
   ونسخ الآية ومشاركتها، **ورابط آية مباشر** (`/surah/2?a=255&tafsir=1`).
 - **روابط حقيقية لكل سورة** (`/surah/2`) و`/juz` و`/bookmarks` و`/sources` و`/storage` مع صفحات SEO
   (sitemap + Open Graph).
@@ -192,7 +199,7 @@ quran-app/
 │   ├── components/      # المشغّل الصوتي، لوحة التفسير (قائمة ١٦ تفسيراً + مقارنة)، الزخارف، القائمة ☰
 │   ├── workers/         # عامل البحث في الخلفية (Web Worker)
 │   ├── lib/             # البيانات، tafsirs.ts (سجل التفاسير)، translations.ts، البحث ومحرّكه، التمييز، التخزين، النسخ الاحتياطي، الصلاة
-│   ├── i18n/            # ٩ قواميس واجهة كاملة (٤٢١ مفتاحاً) ونظام اللغات والاحتياطي
+│   ├── i18n/            # ٩ قواميس واجهة كاملة (٤٣٦ مفتاحاً) ونظام اللغات والاحتياطي
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # اختبارات الوحدة (Vitest)
 │   └── styles.css       # الهوية البصرية (ليل فاخر + ذهبي)
 ├── e2e/                 # Playwright: home · reader · search · sources · features · cross (تخطيط/إتاحة/دون اتصال)
@@ -256,13 +263,13 @@ quran-app/
   **"All translations"** mode that merges hits with per-hit attribution — indexing and querying run in
   a background **Web Worker** so the UI stays responsive.
 - **9 UI languages** — Arabic, English, Urdu, Indonesian, Bengali, Turkish, French, Spanish and
-  Russian — with **complete dictionaries** (421 keys each), picked from a dropdown, automatic RTL/LTR
+  Russian — with **complete dictionaries** (436 keys each), picked from a dropdown, automatic RTL/LTR
   layout. Quran text, surah names, tafsir and reciter names always stay Arabic; any missing key falls
   back to English, then Arabic.
 - **Recitation by 10 reciters** with **live word-by-word highlighting** and automatic ayah progression:
   Mishary Alafasy, Abdul Basit (Murattal), Mahmoud Khalil Al-Husary, Siddiq Minshawi, Abdurrahman
   As-Sudais, Abu Bakr Ash-Shaatree, Maher Al-Muaiqly, Yasser Al-Dosari, Saud Ash-Shuraim, Sa'd Al-Ghamdi.
-- **Offline recitation audio**: the ⬇ button saves a whole surah on the device — listen anywhere without
+- **Offline recitation audio**: the download button saves a whole surah on the device — listen anywhere without
   internet, and manage downloads from the Storage page.
 - **Player upgrades**: playback speed (0.75×–2×), sleep timer, ayah repeat (1/3/5/∞) and A–B range repeat.
 - **76 adhkar from Hisn al-Muslim with audited brief references**: morning, evening, waking-up, sleep
@@ -287,8 +294,18 @@ quran-app/
   small font for attribution only — listing names neither waives their rights nor grants a licence to
   reuse their content.
 - **Focused, uncluttered UI**: every secondary option (search, font size, bookmark, tafsir, recitation,
-  page jump) is tucked into one ☰ menu — nothing competes with the Quran text.
-- **Ayah image card** (🖼 button) ready to share — it includes the current ayah's translation whenever a
+  page jump) is tucked into one ☰ menu with line icons, labeled sections and active-page highlighting —
+  nothing competes with the Quran text.
+- **Polished reading experience**: one contextual reading header (back · surah & juz · surah navigation ·
+  thin progress bar) with **focus mode** that hides it on scroll down and restores it on scroll up, a
+  **comfortable paper theme** alongside the luxury night one (your choice is saved), unified SVG icons
+  instead of emoji, and ≥44px touch targets on mobile.
+- **Smarter search**: a unified search field with a clear icon, locally saved recent searches, and a
+  "continue reading" shortcut to your last ayah and last mushaf page.
+- **Surah cards** mark your last-read and bookmarked surahs with a gold badge, and **ayah actions**
+  (bookmark · recite · copy · share · image · note) now live inside the tafsir panel alongside a
+  collapsible long-ayah reference.
+- **Ayah image card** (image button) ready to share — it includes the current ayah's translation whenever a
   translation is shown — plus ayah copy & share, and a **direct ayah link** (`/surah/2?a=255&tafsir=1`).
 - **Real routes per surah** (`/surah/2`), `/juz`, `/bookmarks`, `/sources` and `/storage` with SEO pages
   (sitemap + Open Graph).
@@ -386,7 +403,7 @@ quran-app/
 │   ├── components/      # Audio player, tafsir panel (16-tafsir picker + compare), ornaments, ☰ menu
 │   ├── workers/         # Background search worker (Web Worker)
 │   ├── lib/             # Data loading, tafsirs.ts registry, translations.ts, search + engine, karaoke, store, backup, prayer
-│   ├── i18n/            # 9 complete UI dictionaries (421 keys each) and the language/fallback system
+│   ├── i18n/            # 9 complete UI dictionaries (436 keys each) and the language/fallback system
 │   ├── lib/__tests__/ · i18n/dict/__tests__/   # unit tests (Vitest)
 │   └── styles.css       # Visual identity (luxury night + gold)
 ├── e2e/                 # Playwright: home · reader · search · sources · features · cross (layout/a11y/offline)

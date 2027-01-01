@@ -5,6 +5,7 @@ import { getJuzList } from '../lib/juz'
 import { getWird } from '../lib/store'
 import { ar } from '../lib/format'
 import { useI18n } from '../i18n/core'
+import { Arrow } from '../components/Icon'
 import type { PagesData, SurahMeta } from '../types'
 
 export default function Juz() {
@@ -41,7 +42,8 @@ export default function Juz() {
     <div className="container feature-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 

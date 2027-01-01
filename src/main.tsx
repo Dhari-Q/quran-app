@@ -1,6 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { applyTheme, currentTheme } from './lib/theme'
+
+// تطبيق المظهر المحفوظ (ليلي فاخر / ورقي مريح) قبل أول رسم
+applyTheme(currentTheme())
 
 // ترحيل روابط النسخة القديمة (#/surah/2) إلى المسارات الحقيقية (/surah/2)
 if (window.location.hash.startsWith('#/')) {

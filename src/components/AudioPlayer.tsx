@@ -5,6 +5,7 @@ import { getPrefs, setPrefs } from '../lib/store'
 import { ar } from '../lib/format'
 import { downloadAudio, isAudioCached, removeAudio } from '../lib/audioCache'
 import { toast } from './Toast'
+import { Icon } from './Icon'
 import { useI18n } from '../i18n/core'
 import type { AyahTiming, SegmentsData } from '../types'
 
@@ -611,13 +612,13 @@ export function AudioPlayer({
       />
       <div className="player-row">
         <button className="icon-btn" onClick={onPrev} aria-label={t('player.prevAyah')} title={t('player.prev')}>
-          ⏮
+          <Icon name="prev" size={18} />
         </button>
         <button className="icon-btn main" onClick={toggle} aria-label={playing ? t('player.pause') : t('player.play')}>
-          {playing ? '⏸' : '▶'}
+          <Icon name={playing ? 'pause' : 'play'} size={20} />
         </button>
         <button className="icon-btn" onClick={onNext} aria-label={t('player.nextAyah')} title={t('player.next')}>
-          ⏭
+          <Icon name="next" size={18} />
         </button>
         <div className="ayah-label">
           {label}
@@ -643,7 +644,7 @@ export function AudioPlayer({
           ))}
         </select>
         <button className="close" onClick={onClose} aria-label={t('player.close')}>
-          ✕
+          <Icon name="close" size={18} />
         </button>
       </div>
       <div className="player-tools">
@@ -670,7 +671,7 @@ export function AudioPlayer({
           aria-label={t('player.sleep')}
           title={t('player.sleepTitle')}
         >
-          ⏱
+          <Icon name="clock" size={18} />
         </button>
         <button
           className={`icon-btn text ${abActive || abPicking ? 'on' : ''}`}
@@ -688,7 +689,7 @@ export function AudioPlayer({
           aria-label={hidden ? t('player.showText') : t('player.hideText')}
           title={hidden ? t('player.showText') : t('player.hideTextTitle')}
         >
-          {hidden ? '🙈' : '👁'}
+          <Icon name={hidden ? 'eyeOff' : 'eye'} size={18} />
         </button>
         <button
           className={`icon-btn ${hasAudio ? 'on' : ''}`}
@@ -697,13 +698,13 @@ export function AudioPlayer({
           aria-label={hasAudio ? t('player.dlDelete') : t('player.dlDownload')}
           title={hasAudio ? t('player.dlDeleteTitle') : t('player.dlDownloadTitle')}
         >
-          {dlBusy ? '⏳' : hasAudio ? '✓' : '⬇'}
+          <Icon name={dlBusy ? 'loader' : hasAudio ? 'check' : 'download'} size={18} className={dlBusy ? 'spin' : ''} />
         </button>
         {(sleepActive || abForThisSurah) && (
           <div className="player-status" aria-live="off">
             {sleepActive && (
               <span className="status-chip" title={t('player.sleepTitle')}>
-                ⏱ {t('player.sleepLeft', { t: ar(sleepText) })}
+                <Icon name="clock" size={13} /> {t('player.sleepLeft', { t: ar(sleepText) })}
               </span>
             )}
             {abForThisSurah && (

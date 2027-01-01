@@ -51,6 +51,38 @@ describe('dictionary parity', () => {
       expect(EN[k], k).toBeTruthy()
     }
   })
+
+  it('contains the UI polish keys in both languages', () => {
+    const required: DictKey[] = [
+      'app.menuRead',
+      'app.menuTools',
+      'app.menuAbout',
+      'app.themeToPaper',
+      'app.themeToNight',
+      'reader.progressLabel',
+      'reader.surahPrev',
+      'reader.surahNext',
+      'tafsir.showAyah',
+      'tafsir.hideAyah',
+      'tafsir.actionsLabel',
+      'card.lastRead',
+      'card.bookmarked',
+      'search.recentTitle',
+      'search.recentClear',
+    ]
+    for (const k of required) {
+      expect(AR[k], k).toBeTruthy()
+      expect(EN[k], k).toBeTruthy()
+    }
+  })
+
+  it('keeps the recitation labels free of emoji glyphs in every locale', () => {
+    for (const locale of LOCALES) {
+      for (const key of ['reader.recite', 'reader.playWholeSurah'] as const) {
+        expect(translate(locale, key), `${locale.code}:${key}`).not.toMatch(/[▶►▸]/)
+      }
+    }
+  })
 })
 
 describe('locale fallback', () => {

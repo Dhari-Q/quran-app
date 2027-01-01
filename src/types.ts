@@ -62,6 +62,8 @@ export interface Prefs {
   rate: number
   /** ترجمة معاني القرآن المختارة (slug من TRANSLATIONS) أو '' = بدون */
   translation: string
+  /** مظهر القراءة: الليلي الفاخر (الافتراضي) أو الورقي المريح */
+  theme: 'night' | 'paper'
 }
 
 /** ملاحظة شخصية على آية */

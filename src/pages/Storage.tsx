@@ -5,6 +5,7 @@ import { backupFileName, exportBackupJson, importBackup } from '../lib/backup'
 import { ar, formatBytes } from '../lib/format'
 import { useI18n } from '../i18n/core'
 import { toast } from '../components/Toast'
+import { Arrow, Icon } from '../components/Icon'
 
 function hostOf(url: string): string {
   try {
@@ -108,7 +109,8 @@ export default function Storage() {
     <div className="container feature-page">
       <div className="feature-nav">
         <Link className="btn ghost" to="/">
-          ← {t('app.index')}
+          <Arrow dir="back" size={15} />
+          <span>{t('app.index')}</span>
         </Link>
       </div>
 
@@ -118,7 +120,9 @@ export default function Storage() {
       </header>
 
       <section className="feature-card storage-card">
-        <h3>{t('storage.audioTitle')}</h3>
+        <h3>
+          <Icon name="headphones" size={18} /> {t('storage.audioTitle')}
+        </h3>
         <p className="muted">{t('storage.audioHint')}</p>
         {!supported ? (
           <p className="muted storage-note">{t('storage.audioUnsupported')}</p>
@@ -155,7 +159,8 @@ export default function Storage() {
                     onClick={() => void removeOne(item)}
                     aria-label={t('storage.audioDeleteAria', { name: item.name })}
                   >
-                    {t('storage.remove')}
+                    <Icon name="trash" size={14} />
+                    <span>{t('storage.remove')}</span>
                   </button>
                 </li>
               ))}
@@ -165,7 +170,9 @@ export default function Storage() {
       </section>
 
       <section className="feature-card storage-card">
-        <h3>{t('storage.usageTitle')}</h3>
+        <h3>
+          <Icon name="storage" size={18} /> {t('storage.usageTitle')}
+        </h3>
         {usage ? (
           <p className="muted">
             {t('storage.usageText', { used: formatBytes(usage.used), quota: formatBytes(usage.quota) })}
@@ -181,21 +188,26 @@ export default function Storage() {
               void refreshUsage()
             }}
           >
-            {t('storage.refresh')}
+            <Icon name="refresh" size={15} />
+            <span>{t('storage.refresh')}</span>
           </button>
         </div>
       </section>
 
       <section className="feature-card storage-card">
-        <h3>{t('storage.backupTitle')}</h3>
+        <h3>
+          <Icon name="download" size={18} /> {t('storage.backupTitle')}
+        </h3>
         <p className="muted">{t('storage.backupText')}</p>
         <p className="fineprint storage-hint">{t('storage.backupHint')}</p>
         <div className="cta-row">
           <button className="btn gold" onClick={exportBackup}>
-            {t('storage.backupExport')}
+            <Icon name="download" size={15} />
+            <span>{t('storage.backupExport')}</span>
           </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>
-            {t('storage.backupImport')}
+            <Icon name="upload" size={15} />
+            <span>{t('storage.backupImport')}</span>
           </button>
           <input
             ref={fileRef}

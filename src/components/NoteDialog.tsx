@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { deleteNote, getNote, saveNote } from '../lib/store'
 import { ar } from '../lib/format'
 import { toast } from './Toast'
+import { Icon } from './Icon'
 import { useI18n } from '../i18n/core'
 
 interface Props {
@@ -65,7 +66,7 @@ export function NoteDialog({ open, surahNumber, ayahN, ayahText, onClose, onChan
         <div className="note-dialog-head">
           <span className="note-dialog-title">{t('reader.noteTitle', { n: ar(ayahN) })}</span>
           <button className="close-x" onClick={onClose} aria-label={t('notes.cancel')}>
-            ✕
+            <Icon name="close" size={18} />
           </button>
         </div>
         {ayahText && (

@@ -4,6 +4,18 @@ import { loadTafsirSurah } from '../lib/data'
 import { ARABIC_TAFSIRS, TAFSIRS, TRANSLATED_TAFSIRS } from '../lib/tafsirs'
 import { ar, isSajdah } from '../lib/format'
 import { useI18n } from '../i18n/core'
+import { Arrow, Icon } from './Icon'
+
+export interface TafsirAyahActions {
+  onPlay: () => void
+  onCopy: () => void
+  onShare: () => void
+  onImage: () => void
+  onNote: () => void
+  noteHas: boolean
+  isBookmarked: boolean
+  onToggleBookmark: () => void
+}
 
 interface Props {
   open: boolean
@@ -13,9 +25,11 @@ interface Props {
   onSlugChange: (slug: string) => void
   onClose: () => void
   onNavigate: (delta: number) => void
+  /** إجراءات الآية المختارة — تظهر داخل لوحة التفسير بدل شريط منفصل في الصفحة */
+  actions?: TafsirAyahActions
 }
 
-export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, onNavigate }: Props) {
+export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, onNavigate, actions }: Props) {
   const { t, dir } = useI18n()
   const [text, setText] = useState<string>('')
   const [loading, setLoading] = useState(false)
@@ -23,12 +37,18 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
   const [compare, setCompare] = useState(false)
   const [slug2, setSlug2] = useState('muyassar')
   const [text2, setText2] = useState<string>('')
+  const [ayahOpen, setAyahOpen] = useState(false)
   // تطبيع: أي slug غير موجود في القائمة (مثل إعداد قديم محفوظ) → أول تفسير
   const effSlug = TAFSIRS.some((t) => t.slug === slug) ? slug : TAFSIRS[0].slug
   const def = TAFSIRS.find((t) => t.slug === effSlug) ?? TAFSIRS[0]
   // منع اختيار التفسير نفسه في العمود الثاني
   const effSlug2 = slug2 === effSlug ? (TAFSIRS.find((t) => t.slug !== effSlug)?.slug ?? effSlug) : slug2
   const def2 = TAFSIRS.find((t) => t.slug === effSlug2) ?? TAFSIRS[1]
+
+  // طيّ نص الآية عند الانتقال لآية أخرى
+  useEffect(() => {
+    setAyahOpen(false)
+  }, [surah?.number, ayahN])
 
   useEffect(() => {
     if (!open || !surah || !ayahN) {
@@ -86,6 +106,7 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
   }, [open, onClose, onNavigate, dir])
 
   const ayahText = surah && ayahN ? (surah.ayahs[ayahN - 1]?.text ?? '') : ''
+  const hasAyah = Boolean(surah && ayahN)
 
   return (
     <>
@@ -95,7 +116,7 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
           <div className="row">
             <h3>{t('tafsir.title')}</h3>
             <button className="tafsir-close" onClick={onClose} aria-label={t('tafsir.close')}>
-              ✕
+              <Icon name="close" size={18} />
             </button>
           </div>
           <div className="tafsir-select-row">
@@ -126,7 +147,8 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
               title={t('tafsir.cmpTitle')}
               onClick={() => setCompare((c) => !c)}
             >
-              {t('tafsir.cmpToggle')}
+              <Icon name="scales" size={14} />
+              <span>{t('tafsir.cmpToggle')}</span>
             </button>
           </div>
           {compare && (
@@ -155,23 +177,71 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
               </select>
             </div>
           )}
-          {surah && ayahN && (
-            <div className="tafsir-ayah-ref">
-              ﴿ {ayahText} ﴾
-              <div
-                style={{
-                  fontSize: '0.75rem',
-                  color: 'var(--muted)',
-                  marginTop: 6,
-                  fontFamily: 'Plex Arabic',
-                }}
-              >
-                {t('tafsir.ayahLabel', { surah: surah.name, n: ar(ayahN) })}
-                {isSajdah(surah.number, ayahN) ? t('tafsir.sajdah') : ''}
+          {hasAyah && (
+            <div
+              className={`tafsir-ayah-ref${ayahText.length > 110 ? ' has-toggle' : ''}${ayahOpen ? ' expanded' : ''}`}
+            >
+              <div className="tafsir-ayah-text" dir="rtl" lang="ar">
+                ﴿ {ayahText} ﴾
+              </div>
+              <div className="tafsir-ayah-meta">
+                <span>
+                  {t('tafsir.ayahLabel', { surah: surah!.name, n: ar(ayahN!) })}
+                  {isSajdah(surah!.number, ayahN!) ? t('tafsir.sajdah') : ''}
+                </span>
+                {ayahText.length > 110 && (
+                  <button
+                    type="button"
+                    className="tafsir-ayah-toggle"
+                    aria-expanded={ayahOpen}
+                    onClick={() => setAyahOpen((o) => !o)}
+                  >
+                    <Icon name={ayahOpen ? 'chevronUp' : 'chevronDown'} size={14} />
+                    <span>{t(ayahOpen ? 'tafsir.hideAyah' : 'tafsir.showAyah')}</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
         </div>
+
+        {hasAyah && actions && (
+          <div className="sel-actions tafsir-actions" role="group" aria-label={t('tafsir.actionsLabel')}>
+            <button
+              className={`btn ${actions.isBookmarked ? 'gold' : ''}`}
+              onClick={actions.onToggleBookmark}
+              title={actions.isBookmarked ? t('reader.bookmarkSaved') : t('reader.bookmarkSave')}
+              aria-pressed={actions.isBookmarked}
+            >
+              <Icon name="bookmark" size={15} />
+              <span>{t(actions.isBookmarked ? 'reader.bookmarkSaved' : 'reader.bookmark')}</span>
+            </button>
+            <button className="btn" onClick={actions.onPlay} title={t('reader.playAyah', { n: ar(ayahN!) })}>
+              <Icon name="play" size={15} />
+              <span>{t('reader.playAyah', { n: ar(ayahN!) })}</span>
+            </button>
+            <button className="btn" onClick={actions.onCopy} title={t('reader.copyTitle')}>
+              <Icon name="copy" size={15} />
+              <span>{t('reader.copyAyah')}</span>
+            </button>
+            <button className="btn" onClick={actions.onShare} title={t('reader.shareTitle')}>
+              <Icon name="share" size={15} />
+              <span>{t('reader.share')}</span>
+            </button>
+            <button className="btn" onClick={actions.onImage} title={t('reader.imageTitle')}>
+              <Icon name="image" size={15} />
+              <span>{t('reader.image')}</span>
+            </button>
+            <button
+              className={`btn ${actions.noteHas ? 'gold' : ''}`}
+              onClick={actions.onNote}
+              title={t('reader.noteTitle', { n: ar(ayahN!) })}
+            >
+              <Icon name="note" size={15} />
+              <span>{actions.noteHas ? t('reader.noteHas') : t('reader.noteAdd')}</span>
+            </button>
+          </div>
+        )}
 
         <div className="tafsir-body">
           {!surah || !ayahN ? (
@@ -225,10 +295,12 @@ export function TafsirPanel({ open, surah, ayahN, slug, onSlugChange, onClose, o
 
         <div className="tafsir-foot">
           <button className="btn" onClick={() => onNavigate(-1)} disabled={!surah || ayahN! <= 1}>
-            {t('tafsir.prevAyah')}
+            <Arrow dir="back" size={15} />
+            <span>{t('tafsir.prevAyah')}</span>
           </button>
           <button className="btn" onClick={() => onNavigate(1)} disabled={!surah || ayahN! >= surah.numberOfAyahs}>
-            {t('tafsir.nextAyah')}
+            <span>{t('tafsir.nextAyah')}</span>
+            <Arrow dir="forward" size={15} />
           </button>
         </div>
       </aside>
